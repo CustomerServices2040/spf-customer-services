@@ -184,13 +184,13 @@ html[data-bs-active]{
  [data-bs-type] #overview > .hero-copy > .section-kicker {
    display:block;
    margin:0 0 10px;
-   color:#ffdd9b!important;
+   color:#fff!important;
    font-size:calc(clamp(16px,1.28vw,25px)*var(--bs-user-scale,1))!important;
    line-height:1.45!important;
  }
  [data-bs-type] #overview > .hero-copy > h2 {
    margin:0 0 .24em;
-   color:#fff!important;
+   color:#ffe3ed!important;
    font-size:calc(clamp(32px,3.55vw,68px)*var(--bs-user-scale,1))!important;
    line-height:1.18!important;
    text-wrap:balance;
