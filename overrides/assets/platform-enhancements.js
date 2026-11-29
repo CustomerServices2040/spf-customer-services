@@ -32,7 +32,7 @@
     let extra=$("#governorateProductivity",inspector);
     if(!extra && total){
       extra=document.createElement("div"); extra.id="governorateProductivity"; extra.className="governorate-productivity";
-      extra.innerHTML=`<article><span>متوسط الأعمال الشهري لكل موظف</span><b id="govWorkPerEmployee">—</b><small>متوسط يناير–سبتمبر · 9 أشهر</small></article><article><span>المعدل اليومي لكل موظف</span><b id="govDailyPerEmployee">—</b><small>متوسط تقريبي على أساس 198 يومًا من الأحد–الخميس</small></article>`;
+      extra.innerHTML=`<article><span>متوسط الأعمال الشهري لكل موظف</span><b id="govWorkPerEmployee">—</b><small>متوسط يناير–أكتوبر · 10 أشهر</small></article><article><span>المعدل اليومي لكل موظف</span><b id="govDailyPerEmployee">—</b><small>تقدير وفق أساس قالب أكتوبر · 198 يوم عمل</small></article>`;
       total.closest("div")?.parentElement?.appendChild(extra);
     }
     let population=$("#governoratePopulation",inspector);
@@ -122,7 +122,7 @@
       const track=shareCard?.querySelector('.staff-share-track');
       if(track){const percent=Math.min(100,s/236*100);track.style.setProperty('--staff-share',percent+'%');track.setAttribute('aria-valuenow',percent.toFixed(1));}
       const per=$("#govWorkPerEmployee"),daily=$("#govDailyPerEmployee");
-      setText(per,s?fmt(Math.round(w/s/9)):"—");
+      setText(per,s?fmt(Math.round(w/s/10)):"—");
       setText(daily,s?(w/s/198).toFixed(1):"—");
     };
     update();
@@ -279,4 +279,3 @@
   link.href='forum/index.html';link.textContent='ملتقى دوائر المحافظات';
   actions.prepend(link);
 })();
-

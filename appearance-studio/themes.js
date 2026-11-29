@@ -3,9 +3,9 @@
 (()=>{'use strict';
 document.documentElement.dataset.bsType='';
 const themes=new Set(['original','green','navy','burgundy']);let selected='original',queued=false,css='';const roots=new Map(),scanned=new WeakSet();
-if (document.documentElement.hasAttribute('data-forum-appearance')) themes.add('meeting');
+if (document.documentElement.hasAttribute('data-forum-appearance')) themes.add('meeting').add('meeting-dark');
 // The event artwork supplies its own light and dark surfaces.
-const usesSemanticSurfaces = value => value !== 'original' && value !== 'meeting';
+const usesSemanticSurfaces = value => value !== 'original' && value !== 'meeting' && value !== 'meeting-dark';
 const exclude='#busola-visual-editor,#appearance-studio,.as-palette,.bt-picker,svg,.issuer-logo,.brand-logo,.channel-logo,[data-brand],.official-logo,.spf-mark';
 const families={
  media:'.photo-card',

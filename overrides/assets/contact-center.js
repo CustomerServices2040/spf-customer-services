@@ -47,25 +47,25 @@
             '<span class="cc-eyebrow">مركز الاتصال والقنوات الرقمية</span>',
             '<h2>الأداء العام لمركز الاتصال</h2>',
             '<p>قراءة تنفيذية موحّدة لأداء المكالمات وجودة الخدمة والتفاعل الرقمي.</p>',
-            '<div class="cc-period"><span></span> يناير–سبتمبر 2026</div>',
+            '<div class="cc-period"><span></span> يناير–أكتوبر 2026</div>',
           '</div>',
           '<div class="cc-hero-visual" aria-hidden="true"><div class="cc-orbit"><i></i><i></i><i></i><span>'+svg.headset+'</span></div><b>مركز الاتصال</b><small>صوت المتعامل في مسار واحد</small></div>',
         '</header>',
 
         '<div class="cc-primary-grid" aria-label="المؤشرات الرئيسية لمركز الاتصال">',
-          metric(svg.phone,'إجمالي المكالمات الواردة','271,763','مكالمة خلال الفترة','cc-primary'),
-          metric(svg.check,'المكالمات المستلمة','111,740','مكالمة تمت خدمتها','cc-primary'),
-          '<article class="cc-rate-card cc-response-card"><span class="cc-response-label">نسبة الاستجابة</span><strong dir="ltr">97.6%</strong><div class="cc-response-meter" role="meter" aria-label="نسبة الاستجابة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="97.6"><i></i></div></article>',
+          metric(svg.phone,'إجمالي المكالمات الواردة','303,220','مكالمة خلال الفترة','cc-primary'),
+          metric(svg.check,'المكالمات المستلمة','111,740','مكالمة تمت خدمتها حتى سبتمبر','cc-primary'),
+          '<article class="cc-rate-card cc-response-card"><span class="cc-response-label">نسبة الاستجابة حتى سبتمبر</span><strong dir="ltr">97.6%</strong><div class="cc-response-meter" role="meter" aria-label="نسبة الاستجابة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="97.6"><i></i></div></article>',
         '</div>',
 
         '<section class="cc-panel cc-performance">',
           '<div class="cc-panel-heading"><div><span>كفاءة الأداء</span><h3>السرعة والجاهزية التشغيلية</h3></div><span class="cc-section-icon">'+svg.chart+'</span></div>',
           '<div class="cc-performance-grid">',
-            '<article class="cc-level"><div class="cc-mini-ring" style="--cc-rate:93"><strong dir="ltr">93.0%</strong></div><div><b>مستوى الخدمة</b><small>النتيجة الإجمالية للفترة</small></div></article>',
-            metric(svg.clock,'متوسط وقت الانتظار','أربعون ثانية','','cc-compact cc-duration'),
-            metric(svg.clock,'متوسط مدة المكالمة','ثلاث دقائق واثنتان وعشرون ثانية','','cc-compact cc-duration'),
-            metric(svg.phone,'خدمة «اتصل بي»','2,336','طلب اتصال عكسي','cc-compact'),
-            '<article class="cc-satisfaction"><span class="cc-icon">'+svg.smile+'</span><div><span>نسبة رضا المتعاملين</span><strong dir="ltr">86.64%</strong><div class="cc-progress"><i style="width:86.64%"></i></div></div></article>',
+            '<article class="cc-level"><div class="cc-mini-ring" style="--cc-rate:93"><strong dir="ltr">93.0%</strong></div><div><b>مستوى الخدمة</b><small>يناير–سبتمبر 2026</small></div></article>',
+            metric(svg.clock,'متوسط وقت الانتظار','37.6 ثانية','','cc-compact cc-duration'),
+            metric(svg.clock,'متوسط مدة المكالمة','3:29 دقيقة','','cc-compact cc-duration'),
+            metric(svg.phone,'خدمة «اتصل بي»','2,336','طلب اتصال عكسي حتى سبتمبر','cc-compact'),
+            '<article class="cc-satisfaction"><span class="cc-icon">'+svg.smile+'</span><div><span>نسبة رضا المتعاملين</span><strong dir="ltr">86.76%</strong><div class="cc-progress"><i style="width:86.76%"></i></div></div></article>',
           '</div>',
         '</section>',
 
@@ -73,7 +73,7 @@
           '<div class="cc-panel-heading"><div><span>القنوات الرقمية</span><h3>حجم التفاعل واتجاه النمو</h3></div><span class="cc-section-icon">'+svg.share+'</span></div>',
           '<div class="cc-chart-grid">',
             '<article class="cc-chart-card cc-whatsapp">',
-              '<header><span class="cc-brand-mark">'+svg.whatsapp+'</span><div><small>المساعد الذكي · واتساب</small><strong dir="ltr">112,238</strong><span>إجمالي المحادثات</span></div></header>',
+              '<header><span class="cc-brand-mark">'+svg.whatsapp+'</span><div><small>المساعد الذكي · واتساب</small><strong dir="ltr">112,238</strong><span>أبريل–سبتمبر · تفصيل أكتوبر غير متاح</span></div></header>',
               '<div class="cc-bars" aria-label="محادثات واتساب من أبريل إلى سبتمبر 2026">',
                 '<div style="--h:39%"><i></i><b>14,980</b><span>أبريل</span></div>',
                 '<div style="--h:31%"><i></i><b>11,640</b><span>مايو</span></div>',
@@ -84,7 +84,7 @@
               '</div>',
             '</article>',
             '<article class="cc-chart-card cc-x">',
-              '<header><span class="cc-brand-mark">'+svg.x+'</span><div><small>الردود في منصة X</small><strong dir="ltr">3,424</strong><span>إجمالي الردود</span></div></header>',
+              '<header><span class="cc-brand-mark">'+svg.x+'</span><div><small>الردود في منصة X</small><strong dir="ltr">3,737</strong><span>إجمالي الردود حتى أكتوبر · الرسم حتى سبتمبر</span></div></header>',
               '<div class="cc-line-chart" aria-label="الردود الشهرية في منصة X من يناير إلى سبتمبر 2026">',
                 '<svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ccArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CCA862" stop-opacity=".42"/><stop offset="1" stop-color="#CCA862" stop-opacity=".03"/></linearGradient></defs><path d="M20 176 L115 116 L210 98 L305 121 L400 103 L495 99 L590 83 L685 82 L780 43 L780 205 L20 205 Z" fill="url(#ccArea)"/><polyline points="20,176 115,116 210,98 305,121 400,103 495,99 590,83 685,82 780,43"/><g><circle cx="20" cy="176" r="6"/><circle cx="115" cy="116" r="6"/><circle cx="210" cy="98" r="6"/><circle cx="305" cy="121" r="6"/><circle cx="400" cy="103" r="6"/><circle cx="495" cy="99" r="6"/><circle cx="590" cy="83" r="6"/><circle cx="685" cy="82" r="6"/><circle cx="780" cy="43" r="6"/></g></svg>',
                 '<div class="cc-line-values"><span><b>183</b><small>يناير</small></span><span><b>356</b><small>فبراير</small></span><span><b>397</b><small>مارس</small></span><span><b>348</b><small>أبريل</small></span><span><b>387</b><small>مايو</small></span><span><b>396</b><small>يونيو</small></span><span><b>425</b><small>يوليو</small></span><span><b>426</b><small>أغسطس</small></span><span><b>506</b><small>سبتمبر</small></span></div>',
@@ -194,18 +194,7 @@
     tajawob.querySelectorAll('.tajawob-type-grid article').forEach((item,index)=>{
       if(!item.querySelector('.experience-type-icon'))item.insertAdjacentHTML('afterbegin','<i class="experience-type-icon" aria-hidden="true">'+typeIcons[index]+'</i>');
     });
-    // Read the existing monthly table so the chart always follows its authored values.
-    const monthly=tajawob.querySelector('.tajawob-monthly');
-    const rows=monthly?[...monthly.querySelectorAll('tbody tr')]:[];
-    if(rows.length&&!tajawob.querySelector('.tajawob-trend')){
-      const months=rows.map(row=>[...row.cells].map(cell=>cell.textContent.trim()));
-      const maximum=Math.max(...months.map(month=>Number(month[1].replace(/,/g,''))));
-      const trend=document.createElement('figure');
-      trend.className='tajawob-trend';
-      trend.setAttribute('aria-label','الاتجاه الشهري لإجمالي طلبات منصة تجاوب');
-      trend.innerHTML='<header><div><span>اتجاه الطلبات</span><h3>حجم التفاعل عبر الأشهر</h3></div><small>يناير–سبتمبر 2026</small></header><div class="tajawob-trend-bars">'+months.map(month=>'<div style="--month-height:'+(Number(month[1].replace(/,/g,''))/maximum*100).toFixed(2)+'%"><b dir="ltr">'+month[1]+'</b><i></i><span>'+month[0]+'</span></div>').join('')+'</div>';
-      tajawob.querySelector('.tajawob-compare').insertAdjacentElement('beforebegin',trend);
-    }
+
   }
 
   insertContactCenter();
