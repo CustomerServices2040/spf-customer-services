@@ -105,7 +105,7 @@
       root.dataset.motion=config.motion?'on':'off';
       for (const key of ['side','brand','align']) root.dataset[key]=config[key];
       for (const key of ['pitch','scale','logo','gap','shine']) root.style.setProperty('--'+key,config[key]);
-      for (const [key,value] of Object.entries({photo:config.opacity,pos:config.pos+'%',turn:config.speed+'s',radius:config.radius+'px',type:config.font==='inheritStudio'?'var(--bs-user-font,StudioNoto),BusolaWelcome,Tahoma,sans-serif':config.font+',Tahoma,sans-serif',metal:config.metal,base:config.background,veil:config.surface})) {
+      for (const [key,value] of Object.entries({photo:config.opacity,pos:config.pos+'%',turn:config.speed+'s',radius:config.radius+'px',type:config.font==='inheritStudio'?'var(--bs-user-font,"DIN Next LT Arabic"),BusolaWelcome,Tahoma,sans-serif':config.font+',Tahoma,sans-serif',metal:config.metal,base:config.background,veil:config.surface})) {
         if(value!=='' && value!=null) root.style.setProperty('--'+key,value);else root.style.removeProperty('--'+key);
       }
       for (const [selector,key] of Object.entries({'.bw-brand strong':'org','.bw-brand span':'unit','h1':'title','h2':'slogan','.bw-copy p':'intro','.bw-go b':'action'})) get(selector).textContent=config[key];
