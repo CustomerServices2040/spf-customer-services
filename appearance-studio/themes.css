@@ -2,7 +2,7 @@
    layer owns visual properties over legacy unlayered !important declarations. */
 @layer busola;
 html[data-bs-type]{
- --bs-font:StudioNoto,"Noto Sans Arabic",StudioPlex,"IBM Plex Sans Arabic",sans-serif;
+ --bs-font:"DIN Next LT Arabic",StudioPlex,"IBM Plex Sans Arabic",StudioNoto,"Noto Sans Arabic",sans-serif;
  --bs-space-1:4px;--bs-space-2:8px;--bs-space-3:12px;--bs-space-4:16px;--bs-space-6:24px;--bs-space-8:32px;--bs-space-12:48px;--bs-space-16:64px;
  --bs-radius:18px;--bs-radius-sm:12px;--bs-shadow:0 8px 24px #00000014;
  --bs-motion-press:180ms;--bs-motion-menu:250ms;--bs-motion-reveal:420ms;--bs-motion-data:1100ms;--bs-ease:cubic-bezier(.2,.7,.2,1);
