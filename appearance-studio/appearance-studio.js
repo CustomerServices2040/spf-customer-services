@@ -3,7 +3,7 @@
 const forum = document.documentElement.hasAttribute('data-forum-appearance');
 const sharedKey = 'busola.appearance.v1';
 const KEY = forum ? 'busola.forum.appearance.v1' : sharedKey;
-const themes={original:'الأصلي',green:'الأخضر المؤسسي',navy:'الأزرق التنفيذي',burgundy:'العنابي المؤسسي'}, fonts={original:'الخط الموحد — Noto Sans Arabic',plex:'IBM Plex Sans Arabic',noto:'Noto Sans Arabic'};
+const themes={original:'الأصلي',green:'الأخضر المؤسسي',navy:'الأزرق التنفيذي',burgundy:'العنابي المؤسسي'}, fonts={original:'الخط الافتراضي — DIN Next LT Arabic',plex:'IBM Plex Sans Arabic',noto:'Noto Sans Arabic'};
 if (forum) themes.meeting = 'لقاء المدراء';
 const presets=Object.freeze({meeting:{primary:'#490B23',secondary:'#5B7B70',accent:'#490B23',heading:'#490B23',text:'#273833',card:'#FFFFFF',canvas:'#FFFFFF',border:'#C6D0CB'},original:{primary:'#3A564C',secondary:'#6C2947',accent:'#CCA862',heading:'#243F36',text:'#243F36',card:'#FFFFFF',canvas:'#F4F6EF',border:'#BCCDBF'},green:{primary:'#3A564C',secondary:'#304C41',accent:'#CCA862',heading:'#F7F7F3',text:'#F7F7F3',card:'#3A564C',canvas:'#243F36',border:'#718A7D'},navy:{primary:'#1E293B',secondary:'#334155',accent:'#CCA862',heading:'#F7F7F3',text:'#F7F7F3',card:'#1E293B',canvas:'#0F172A',border:'#64748B'},burgundy:{primary:'#6C2947',secondary:'#59213B',accent:'#CCA862',heading:'#F7F7F3',text:'#F7F7F3',card:'#6C2947',canvas:'#45182E',border:'#B78299'}});
 const labels={primary:'اللون الرئيسي',secondary:'اللون الثانوي',accent:'الأرقام والإحصائيات',heading:'العناوين',text:'النصوص',card:'خلفية البطاقات',canvas:'الخلفية العامة',border:'الحدود'};
