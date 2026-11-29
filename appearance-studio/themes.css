@@ -173,6 +173,66 @@ html[data-bs-active]{
  [data-bs-type] :where(.primary-kpi-score){min-width:240px!important}
  @media(min-width:601px){[data-bs-type] .primary-kpi-hero{grid-template-columns:minmax(0,1fr) max-content!important}}
  [data-bs-type] :where(.hero-copy h2){font-size:calc(var(--bs-type-page)*var(--bs-user-scale,1))!important}
+ /* Give the executive overview its own type hierarchy in every theme. */
+ [data-bs-type] #overview > .hero-copy {
+   position:relative;
+   min-inline-size:0;
+   inline-size:100%;
+   box-sizing:border-box;
+   padding:clamp(18px,3vw,48px) clamp(16px,2.3vw,40px);
+   border-inline-start:3px solid #e8c27b;
+   border-radius:14px;
+   background:linear-gradient(110deg,#15262038,#121f1b99);
+ }
+ [data-bs-type] #overview > .hero-copy > .section-kicker {
+   display:block;
+   margin:0 0 10px;
+   color:#ffdd9b!important;
+   font-size:calc(clamp(16px,1.28vw,25px)*var(--bs-user-scale,1))!important;
+   line-height:1.45!important;
+ }
+ [data-bs-type] #overview > .hero-copy > h2 {
+   margin:0 0 .24em;
+   color:#fff!important;
+   font-size:calc(clamp(34px,4.25vw,82px)*var(--bs-user-scale,1))!important;
+   line-height:1.18!important;
+   text-wrap:balance;
+   overflow-wrap:anywhere;
+ }
+ [data-bs-type] #overview > .hero-copy > p {
+   max-inline-size:50ch;
+   margin:0;
+   color:#f4f8f5!important;
+   font-size:calc(clamp(17px,1.45vw,29px)*var(--bs-user-scale,1))!important;
+   line-height:1.65!important;
+   overflow-wrap:anywhere;
+ }
+ [data-bs-type] #overview > .hero-copy > .hero-meta {
+   display:flex;
+   flex-wrap:wrap;
+   gap:8px 10px;
+   margin-block-start:clamp(14px,1.6vw,24px);
+ }
+ [data-bs-type] #overview .hero-meta > span {
+   min-inline-size:0;
+   padding:5px 10px;
+   border:1px solid #ffffff40;
+   border-radius:8px;
+   background:#12201bb3;
+   color:#fff!important;
+   font-size:calc(clamp(13px,1vw,20px)*var(--bs-user-scale,1))!important;
+   line-height:1.5!important;
+   overflow-wrap:anywhere;
+ }
+ [data-bs-type] #overview .hero-meta > span::before,
+ [data-bs-type] #overview .hero-meta > span::after {content:none}
+ @media print {
+   [data-bs-type] #overview > .hero-copy,
+   [data-bs-type] #overview .hero-meta > span {background:none}
+   [data-bs-type] #overview > .hero-copy > :is(h2,p,.section-kicker),
+   [data-bs-type] #overview .hero-meta > span {color:#172d25!important}
+ }
+
  [data-bs-active] :where(.topbar){min-height:88px!important;padding-block:12px!important}
  [data-bs-active] :where(.primary-kpi-score small,[data-bs-kpi] small){color:var(--bs-context-text)!important}
  [data-bs-active] :where(.map-info,.geographic-map-card){--bs-context-text:var(--bs-ink);--bs-context-heading:var(--bs-ink);--bs-context-muted:var(--bs-light-muted)}
