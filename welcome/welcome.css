@@ -1,7 +1,7 @@
 @font-face{font-family:BusolaWelcome;src:url(plex.woff2) format("woff2");font-display:swap}
 @font-face{font-family:BusolaWelcome;src:url(plex-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 .bw {
-  --base:#102d29;--veil:#30544c;--line:#94b1a2;--metal:#cca862;--type:BusolaWelcome,Tahoma,sans-serif;
+  --base:#102d29;--veil:#30544c;--line:#94b1a2;--metal:#cca862;--type:"DIN Next LT Arabic",BusolaWelcome,Tahoma,sans-serif;
   --logo:1;--scale:1;--pitch:1;--gap:1;--photo:.76;--pos:50%;--radius:8px;--shine:.17;--turn:1.65s;
   color-scheme:dark;direction:rtl;isolation:isolate;position:relative;box-sizing:border-box;
   width:100%;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;align-content:start;
