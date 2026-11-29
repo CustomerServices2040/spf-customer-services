@@ -355,3 +355,57 @@ html,body,button,input,select,textarea{font-family:var(--spf-font)!important}
 .tj-scroll th,.tj-scroll td {white-space:nowrap;padding:8px;border-bottom:1px solid #d7dfd9}
 @media(max-width:850px){.tj-analysis{grid-template-columns:1fr}.tj-analysis aside dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tj-analysis aside dl>div{border:0}.tj-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.tj-summary{grid-template-columns:1fr}.tj-summary dl{gap:5px}.tj-summary dl>div{padding-inline-start:7px}.tj-summary dt{font-size:.85rem}.tj-chart{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:14px}.tj-column{height:100px}.tj-analysis aside dl{grid-template-columns:1fr}.tj-kind svg{width:23px;height:23px}}
+
+/* Formal Tajawob analytics and compact challenge layout. */
+#tajawob .tj-analysis > figure {
+  background: radial-gradient(ellipse at top left, #4d7466 0, transparent 60%), linear-gradient(130deg,#183c32,#294e43);
+  color:#fff; border-color:#527566; box-shadow:0 12px 28px #183c3218;
+  padding:clamp(20px,2.6vw,36px); overflow-x:auto;
+}
+#tajawob .tj-analysis figcaption h3 {color:#fff}
+#tajawob .tj-analysis figcaption small {color:#efcf88;font-size:15px}
+#tajawob .tj-chart {
+  grid-template-columns:repeat(10,minmax(42px,1fr)); gap:10px; min-width:510px;
+  background:repeating-linear-gradient(to top,transparent 0,transparent 44px,#ffffff12 45px,transparent 46px);
+  margin-top:22px;padding-top:0;
+}
+#tajawob .tj-column {display:grid;grid-template-rows:26px 180px 26px;height:auto;gap:8px;text-align:center;align-items:end}
+#tajawob .tj-column i {grid-row:2;justify-self:center;align-self:end;width:65%;max-width:44px;min-height:2px;border-radius:7px 7px 2px 2px;background:linear-gradient(to top,#659b86,#b8ddcb);box-shadow:0 0 16px #9bceb51c}
+#tajawob .tj-column:last-child i {background:linear-gradient(to top,#b89346,#f3d991);box-shadow:0 0 20px #e4c47730}
+#tajawob .tj-column bdi {color:#fff;font-size:15px;font-weight:700;white-space:nowrap}
+#tajawob .tj-column small {color:#e5efe8;font-size:13px}
+#tajawob .tj-column:last-child bdi,#tajawob .tj-column:last-child small {color:#f3d991}
+#tajawob .tj-analysis > aside {background:linear-gradient(145deg,#f4ead5,#e6d7b7);border-color:#d5bf91;color:#353e30}
+#tajawob .tj-analysis aside h3 {color:#394737}
+#tajawob .tj-analysis aside dl>div {border-color:#cbb88f;padding-block:14px}
+#tajawob .tj-analysis aside dt {font-size:14px;color:#4e5a48}
+#tajawob .tj-analysis aside dd {font-size:22px;color:#233b31}
+#tajawob .tj-kind {border-top:3px solid #638772;box-shadow:0 4px 14px #22423708}
+#tajawob .tj-kind:nth-child(2) {border-top-color:#754158}
+#tajawob .tj-kind:nth-child(3) {border-top-color:#ac8844}
+#tajawob .tj-kind svg {width:34px;height:34px;padding:5px;border-radius:9px;background:#e9eee5}
+#tajawob .tj-report details {border-radius:12px;border:1px solid #d0dbd2}
+#tajawob .tj-scroll tbody tr:nth-child(even) {background:#edf2eb}
+#tajawob .tj-scroll thead {background:#234b3e;color:#fff}
+#tajawob .tajawob-challenge-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;align-items:stretch}
+#tajawob .tajawob-challenge-grid>article {grid-column:span 2;min-width:0}
+#tajawob .tajawob-challenge-grid>article:nth-child(4),
+#tajawob .tajawob-challenge-grid>article.technical {grid-column:span 3;grid-row:auto}
+#tajawob .tajawob-challenge-grid>article>i {border-radius:10px}
+@media(max-width:850px){
+ #tajawob .tajawob-challenge-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tajawob .tajawob-challenge-grid>article {grid-column:span 1}
+ #tajawob .tajawob-challenge-grid>article:nth-child(3) {grid-column:1/-1}
+ #tajawob .tajawob-challenge-grid>article:nth-child(4),
+ #tajawob .tajawob-challenge-grid>article.technical {grid-column:span 1}
+}
+@media(max-width:620px){
+ #tajawob .tajawob-challenge-grid {grid-template-columns:1fr}
+ #tajawob .tajawob-challenge-grid>article {grid-column:1/-1!important}
+ #tajawob .tj-column {grid-template-rows:24px 120px 24px}
+}
+
+#tajawob .tj-analysis figcaption h3::before{content:"";display:inline-block;width:26px;height:26px;margin-inline-end:9px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020V10h4v10m3%200V4h4v16m3%200v-8h4v8%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+#tajawob .tj-analysis aside h3::before{content:"";display:inline-block;width:26px;height:26px;margin-inline-end:9px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2012a9%209%200%201%201-18%200%209%209%200%201%201%2018%200ZM12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+#tajawob .tajawob-challenge-grid>article.technical h4::before{content:"";display:inline-block;width:26px;height:26px;margin-inline-end:9px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m8%207-5%205%205%205m8-10%205%205-5%205m-3-14-2%2018%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
+#tajawob .tajawob-challenge-grid>article:nth-child(4) h4::before{content:"";display:inline-block;width:26px;height:26px;margin-inline-end:9px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%203%203%206%207%201-5%205%201%207-6-3-6%203%201-7-5-5%207-1Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;}
