@@ -12,7 +12,7 @@
     action:'دخول المنصة', north:'المتعامل', east:'الموظف', south:'الخدمة', west:'المستقبل',
     northMessage:'الإنسان محور اهتمامنا وغاية جهودنا', eastMessage:'كفاءات ممكنة تصنع جودة التجربة',
     southMessage:'خدمات متكاملة تواكب احتياجات المجتمع', westMessage:'رؤية طموحة وابتكار مستدام',
-    domain0:'تجربة المتعامل', domain1:'الخدمات والتواصل', domain2:'الأداء المؤسسي', domain3:'آفاق المستقبل',
+    domain0:'تجربة المتعامل', domain1:'الخدمات والتواصل', domain2:'الأداء المؤسسي', domain3:'التوجهات المستقبلية',
     pitch:1, scale:1, logo:1, gap:1, opacity:.76, pos:50, shine:.17, speed:1.65,
     radius:8, brand:'start', side:'right', align:'start', font:'inheritStudio', picture:'',
     metal:'#cca862', background:'', surface:''
@@ -63,6 +63,7 @@
     const config = {...initial,...options.settings};
     // Upgrade only the unchanged stock copy from the previous welcome.
     const old = {intro:forum?'يجمع ملتقى دوائر المحافظات قيادات المديرية لمناقشة تجربة المتعامل، وتبادل الممارسات، وتحديد أولويات تطوير الخدمة في المحافظات.':'منصة مؤسسية متكاملة تستعرض واقع خدمات المتعاملين، ومنجزاتها، وأداءها، وتوجهاتها المستقبلية، وتدعم تطوير الخدمات واتخاذ القرار.',action:forum?'الدخول إلى الملتقى':'بدء استعراض المنصة',title:forum?'ملتقى المدراء':initial.title,slogan:forum?'خير الناس أنفعهم للناس':'الإنسان غايتنا، والتميز وجهتنا'};
+    if (!forum) old.domain3 = 'آفاق المستقبل';
     for (const [key,value] of Object.entries(old)) if (config[key]===value) config[key]=initial[key];
     const root=document.createElement('section');
     root.className='bw';root.dir='rtl';root.lang='ar';root.dataset.context=forum?'forum':'main';host.append(root);
