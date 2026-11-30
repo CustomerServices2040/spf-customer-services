@@ -100,6 +100,18 @@
     const choice=await loginChoicePanel();
     return choice.mode==="token"?choice.token:githubDeviceLogin();
   }
+  window.BusolaPublishAppearance = async function(document, expectedSha) {
+    if(!editAccessToken)editAccessToken=await authorizeGithub();
+    const endpoint="https://api.github.com/repos/CustomerServices2040/spf-customer-services/contents/overrides/assets/appearance-shared.json";
+    const headers={Authorization:"Bearer "+editAccessToken,Accept:"application/vnd.github+json"};
+    const response=await fetch(endpoint+"?ref=main",{headers,cache:"no-store"});
+    if(!response.ok)throw Error("تعذر قراءة التصميم المركزي");
+    const current=await response.json();
+    if(expectedSha && current.sha!==expectedSha)throw Error("تم تعديل التصميم من جلسة أخرى. أعد تحميل الصفحة قبل الحفظ.");
+    const result=await fetch(endpoint,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Publish shared appearance and visual design",content:encodeBase64(JSON.stringify(document,null,2)+"\\n"),sha:current.sha,branch:"main"})});
+    if(!result.ok){if(result.status===401)editAccessToken="";throw Error("تعذر نشر التصميم. بقيت تعديلاتك للمعاينة، حاول مجددا.");}
+    return (await result.json()).content.sha;
+  };
   function encodeBase64(value){const bytes=new TextEncoder().encode(value);let binary="";bytes.forEach(byte=>binary+=String.fromCharCode(byte));return btoa(binary)}
   async function publishGlobalEdits(token,edits){
     const endpoint=`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GLOBAL_EDITS_PATH}`,headers={Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
