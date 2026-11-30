@@ -1,1 +1,38 @@
-{"version":1}
+{
+  "version": 1,
+  "busola": {
+    "appearance": {
+      "version": 1,
+      "theme": "original",
+      "byTheme": {
+        "original": {
+          "font": "original",
+          "scale": 1,
+          "numbers": 1,
+          "colors": {},
+          "radius": 18,
+          "shadow": 1,
+          "padding": 20,
+          "border": "solid",
+          "cards": false,
+          "motion": "standard"
+        }
+      }
+    },
+    "visual": {
+      "version": 1,
+      "rules": [
+        {
+          "scope": "element",
+          "theme": "original",
+          "id": "/spf-customer-services/legacy/|overview|cw7ey2",
+          "kind": "heading:H2",
+          "section": "/spf-customer-services/legacy/|overview",
+          "props": {
+            "color": "#6C2947"
+          }
+        }
+      ]
+    }
+  }
+}
