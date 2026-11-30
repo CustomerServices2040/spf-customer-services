@@ -108,7 +108,7 @@
     if(!response.ok)throw Error("تعذر قراءة التصميم المركزي");
     const current=await response.json();
     if(expectedSha && current.sha!==expectedSha)throw Error("تم تعديل التصميم من جلسة أخرى. أعد تحميل الصفحة قبل الحفظ.");
-    const result=await fetch(endpoint,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Publish shared appearance and visual design",content:encodeBase64(JSON.stringify(document,null,2)+"\\n"),sha:current.sha,branch:"main"})});
+    const result=await fetch(endpoint,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Publish shared appearance and visual design",content:encodeBase64(JSON.stringify(document,null,2)+"\n"),sha:current.sha,branch:"main"})});
     if(!result.ok){if(result.status===401)editAccessToken="";throw Error("تعذر نشر التصميم. بقيت تعديلاتك للمعاينة، حاول مجددا.");}
     return (await result.json()).content.sha;
   };
