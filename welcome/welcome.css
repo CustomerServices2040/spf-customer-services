@@ -145,3 +145,15 @@
  .bw[data-context=forum] .bw-actions{margin-block-start:.65em;gap:.45em .9em}
  .bw[data-context=forum] .bw-atlas-svg{height:calc(180px * var(--scale))}
 }
+/* Signature 3: deliberate interaction, with the original artwork as the static scene. */
+.bw-dial,.bw-cartography{position:relative}
+.bw-particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.bw-motion-toggle{position:absolute;inset-inline-end:clamp(22px,5.9vw,240px);top:22px;border:1px solid #eed7a65c;border-radius:30px;background:#152c278c;color:#f6e6c2;padding:7px 13px;font-size:14px;z-index:2}
+.bw-interaction-hint{font-size:14px;text-align:center;color:#ebd8b1;opacity:.9;margin:10px 0 0}
+.bw-blueprint{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;mask-image:radial-gradient(circle 100px at var(--reveal-x,50%) var(--reveal-y,50%),#000 20%,transparent 100%);background:repeating-linear-gradient(0deg,transparent 0 23px,#f3dfa628 24px),repeating-linear-gradient(90deg,transparent 0 23px,#f3dfa628 24px)}
+.bw-blueprint svg{width:100%;height:100%;object-fit:contain;filter:sepia(1) saturate(.6) brightness(1.5);mix-blend-mode:screen;opacity:.8}
+.bw-blueprint-active.bw-revealing .bw-blueprint{opacity:.9}
+.bw-leaving .bw-instrument{transform:scale(1.035);transition:transform .26s ease}
+.bw[data-context=forum] .bw-photo{opacity:calc(var(--photo)*.7)}
+@media(min-width:1000px){.bw[data-context=forum] .bw-copy h1{font-size:calc(clamp(44px,4.6vw,176px)*var(--pitch))}}
+@media(max-width:767px),(prefers-reduced-motion:reduce){.bw-particles,.bw-blueprint,.bw-motion-toggle,.bw-interaction-hint{display:none!important}.bw-leaving .bw-instrument{transform:none;transition:none}}

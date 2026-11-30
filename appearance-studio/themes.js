@@ -6,18 +6,18 @@ const themes=new Set(['original','green','navy','burgundy']);let selected='origi
 if (document.documentElement.hasAttribute('data-forum-appearance')) themes.add('meeting').add('meeting-dark');
 // The event artwork supplies its own light and dark surfaces.
 const usesSemanticSurfaces = value => value !== 'original' && value !== 'meeting' && value !== 'meeting-dark';
-const exclude='#busola-visual-editor,#appearance-studio,.as-palette,.bt-picker,svg,.issuer-logo,.brand-logo,.channel-logo,[data-brand],.official-logo,.spf-mark';
+const exclude='#signature-experience,#busola-visual-editor,#appearance-studio,.as-palette,.bt-picker,svg,.issuer-logo,.brand-logo,.channel-logo,[data-brand],.official-logo,.spf-mark';
 const families={
  media:'.photo-card',
  executive:'.executive-hero,.primary-kpi-hero,.cc-hero,.achievement-hero,.recognition-hero,.community-hero-v2,.media-hero-v2,.tajawob-hero,.future-hero,.hero',
  performance:'.metric-card,.component-card,.cc-metric,.cc-rate-card,.cc-service-hours,.risk-summary>article,.workload-metrics>*,.contact-kpi-grid>*,.tajawob-year-card,.kpi,.sav-stat,.media-metric,.media-stat,.operation-metric,.output-item',
- geographic:'.reach-card,.network-card,.map-stat,.inspector-kpis>article,.governorate-work,.work-metrics>article,.population-reading,.premises-metrics>article,.coverage-main',
+ geographic:'.gov-metrics>div,.gov-work,.branch-stat,.branch-secondary,.reach-card,.network-card,.map-stat,.inspector-kpis>article,.governorate-work,.work-metrics>article,.population-reading,.premises-metrics>article,.coverage-main',
  information:'.people-card,.availability-card,.digital-channel-card,.service-catalog,.platform,.community-hero-kpis>*,.community-plan-stats>*,.community-impact-grid>*,.map-page-intro,.hero-stat',
  achievement:'.service-achievement-card,.recognition-card,.media-stat-strip>*',
- project:'.project-card,.future-project-item,.plan-card,.committee-card,.future-projects-card',
+ project:'.future-card,.future-axis,.project-card,.future-project-item,.plan-card,.committee-card,.future-projects-card',
  timeline:'.timeline-card,.roadmap-step',
  comparison:'.semester-visual,.risk-card,.cc-chart-card,.coverage-bars,.unit-bars',
- detail:'#quarter-chart,.cc-capability,.future-project-item,.geographic-map-card,.risk-detail-grid>article,.operational-budget-card,.mission-card,.strategy-card,.method-application,.practice-axis,.practice-item,.org-card,.community-roadmap-card,.community-calendar-card,.community-details,.modal-panel,.privacy-panel,.spf-encrypted-tab-card,.table-wrap,.table-card,.import-panel,.card.challenge,.answer,.sav-panel,.sav-summary,.sav-context,.sav-matrix>article,.sav-timeline>article,.sav-closing,.activity'
+ detail:'.purpose-route article,.purpose-copy,.arrival-copy,.arrival-code,#quarter-chart,.cc-capability,.future-project-item,.geographic-map-card,.risk-detail-grid>article,.operational-budget-card,.mission-card,.strategy-card,.method-application,.practice-axis,.practice-item,.org-card,.community-roadmap-card,.community-calendar-card,.community-details,.modal-panel,.privacy-panel,.spf-encrypted-tab-card,.table-wrap,.table-card,.import-panel,.card.challenge,.answer,.sav-panel,.sav-summary,.sav-context,.sav-matrix>article,.sav-timeline>article,.sav-closing,.activity'
 };
 const numbers={
  hero:'.impact-number>strong,.primary-kpi-score strong,.coverage-total>strong,.cc-primary strong',
@@ -57,7 +57,7 @@ function rules(list,shadow){let out='';for(const rule of list){if(rule.selectorT
    const signature=sheets.map(e=>{let count=0;try{count=e.sheet?.cssRules.length||0}catch{}return(e.href||e.textContent)+':'+count}).join('|');
    if(signature!==state.signature){let css='';for(const sheet of sheets){try{if(sheet.sheet)css+=rules(sheet.sheet.cssRules,root!==document)}catch{}}state.style.textContent=css;state.signature=signature;}
    for(const e of root.querySelectorAll('[style]')){
-    if(e.closest('#busola-visual-editor,#appearance-studio,.as-palette,.bt-picker,svg[data-brand],.issuer-logo,.brand-logo,.channel-logo,.official-logo,.spf-mark,[data-as-color-custom]'))continue;
+    if(e.closest('#signature-experience,#busola-visual-editor,#appearance-studio,.as-palette,.bt-picker,svg[data-brand],.issuer-logo,.brand-logo,.channel-logo,.official-logo,.spf-mark,[data-as-color-custom]'))continue;
     for(const property of ['color','background','background-color','border-color','box-shadow','fill','stroke']){
      const current=e.style.getPropertyValue(property);let record=originals.get(e);
      if(!record?.has(property)&&current&&!current.includes('--bt-')){if(!record){record=new Map();originals.set(e,record)}record.set(property,{value:current,priority:e.style.getPropertyPriority(property)});}
@@ -78,7 +78,7 @@ function rules(list,shadow){let out='';for(const rule of list){if(rule.selectorT
 let originalColorAdapter;
 function customizeOriginal(enabled){if(enabled&&selected==='original'){originalColorAdapter||(originalColorAdapter=makeOriginalColorAdapter());originalColorAdapter.setActive(true)}else originalColorAdapter?.setActive(false)}
 
-function register(root){if(roots.has(root))return;let style=null;if(root!==document){style=document.createElement('style');style.dataset.btGenerated='';style.textContent=css;root.append(style)}roots.set(root,{style});new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.matches('[data-bt-generated],[data-as-generated],#busola-visual-editor,#appearance-studio,.as-palette'))))schedule();if(records.some(r=>r.type==='attributes'||r.type==='characterData'||[...r.addedNodes].some(n=>n.nodeType===3)))requestAnimationFrame(fit)}).observe(root,{childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden'],subtree:true})}
+function register(root){if(roots.has(root))return;let style=null;if(root!==document){style=document.createElement('style');style.dataset.btGenerated='';style.textContent=css;root.append(style)}roots.set(root,{style});new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.matches('[data-bt-generated],[data-as-generated],#signature-experience,#busola-visual-editor,#appearance-studio,.as-palette'))))schedule();if(records.some(r=>r.type==='attributes'||r.type==='characterData'||[...r.addedNodes].some(n=>n.nodeType===3)))requestAnimationFrame(fit)}).observe(root,{childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden'],subtree:true})}
 let fitQueued=false;
 function fit(){if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;const values=[...roots.keys()].flatMap(root=>[...root.querySelectorAll('[data-bs-kpi]')]).filter(e=>e.getClientRects().length);for(const e of values)e.style.removeProperty('--bs-fit');
 // Measure the group after resetting it, then converge after sibling reflow.

@@ -65,5 +65,19 @@ document.addEventListener('paste',e=>{if(!editing||!e.target.isContentEditable)r
 window.addEventListener('beforeunload',e=>{if(editing&&JSON.stringify(working)!==JSON.stringify(saved)){e.preventDefault();e.returnValue=''}});
 const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&[...r.addedNodes].some(n=>n.nodeType===1)))prepare()});observer.observe(document.querySelector('main'),{subtree:true,childList:true});
 const ready=(async()=>{try{const r=await fetch('content-edits.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();saved=clean((await r.json()).edits);working={...saved};updateData(working);loaded=true;$('#edit-content').disabled=false}catch{notice('تعذر تحميل التعديلات المركزية؛ أعد فتح الصفحة قبل التحرير.')}prepare()})();
+// Reuse the forum's verified, memory-only editor session for shared design writes.
+window.BusolaPublishAppearance=async function(design,expectedSha){
+ if(!token)token=await login();
+ const url='https://api.github.com/repos/CustomerServices2040/spf-customer-services/contents/overrides/assets/appearance-shared.json';
+ const response=await fetch(url+'?ref=main',{headers:headers(),cache:'no-store'});
+ if(!response.ok){if(response.status===401)token='';throw Error('تعذر قراءة التصميم المركزي. حاول تسجيل الدخول مجددا.');}
+ const current=await response.json();
+ if(current.sha!==expectedSha)throw Error('تغير التصميم من جلسة أخرى. صدّر مسودتك ثم أعد تحميل الصفحة قبل الحفظ.');
+ // Only the forum entry may change; preserve the latest Busola settings.
+ const next=JSON.parse(decode(current.content));next.forum=design.forum;
+ const result=await fetch(url,{method:'PUT',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({branch:'main',sha:current.sha,message:'Publish governorates forum shared design',content:encode(JSON.stringify(next,null,2)+'\n')})});
+ if(!result.ok){if(result.status===401)token='';throw Error(result.status===409?'تغير التصميم أثناء الحفظ. أعد تحميل الصفحة بعد تصدير مسودتك.':'تعذر نشر التصميم. ما زالت مسودتك متاحة للمحاولة مجددا.');}
+ return (await result.json()).content.sha;
+};
 window.ForumEditor={ready,prepare,value:(k,v)=>own(working,k)?working[k]:v,get editing(){return editing}};
 })();

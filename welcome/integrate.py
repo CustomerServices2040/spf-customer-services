@@ -7,7 +7,7 @@ from html import escape
 from pathlib import Path
 
 
-ASSETS = ("welcome.js", "welcome.css", "human.webp", "human-small.webp", "spf-logo.webp", "plex.woff2", "bridge.js")
+ASSETS = ("welcome.js", "welcome.css", "human.webp", "human-small.webp", "spf-logo.webp", "plex.woff2", "bridge.js", "signature-fx.js")
 HEAD = """
 <style>
 #busola-welcome-host{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;background:#172d27;color:#fff;overflow:auto;z-index:2147483646}
@@ -45,6 +45,7 @@ def integrate(site, source, revision):
         shutil.copy2(source / asset, dest / asset)
     if (source / "plex-bold.woff2").is_file():
         shutil.copy2(source / "plex-bold.woff2", dest / "plex-bold.woff2")
+    shutil.copytree(source / "vendor", dest / "vendor", dirs_exist_ok=True)
     attach(site / "index.html", revision, False)
     attach(site / "forum" / "index.html", revision, True)
 

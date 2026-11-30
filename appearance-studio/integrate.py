@@ -56,3 +56,5 @@ for page in [site/'index.html', site/'leadership.html']:
 
 # Add the welcome after the dashboard and its appearance assets are ready.
 subprocess.run([sys.executable, str(ROOT / "welcome" / "integrate.py"), str(site)], check=True)
+
+subprocess.run([sys.executable, str(ROOT / "signature" / "integrate.py"), str(site)], check=True)

@@ -1,0 +1,8 @@
+.signature-entry{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 12px;border:1px solid var(--bt-gold,#cca862);border-radius:10px;background:var(--bt-deep,#243f36);color:#fff1d1;font:inherit;cursor:pointer;white-space:nowrap}.signature-entry svg{width:22px;height:22px;flex:none}.signature-entry:focus-visible{outline:3px solid #cca862;outline-offset:3px}
+html.signature-guided body{padding-bottom:110px!important}
+html[data-forum-appearance] #forum-tools .as-palette{position:static;margin:0;flex:none}
+html[data-forum-appearance] #forum-tools{flex-wrap:wrap}
+@media(max-width:760px){html.signature-guided body{padding-bottom:160px!important}}
+@media print{.signature-entry,#forum-design-edit{display:none!important}}
+
+html:fullscreen #forum-design-edit,body.presenting #forum-design-edit{display:none!important}

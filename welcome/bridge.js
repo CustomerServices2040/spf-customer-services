@@ -35,7 +35,7 @@
 
   function assets() {
     if (!loading) loading = Promise.all([
-      loadAsset('link', 'welcome.css'), loadAsset('script', 'welcome.js')
+      loadAsset('link', 'welcome.css'), loadAsset('script', 'welcome.js'), loadAsset('script', 'signature-fx.js')
     ]).catch(error => { loading = null; throw error; });
     return loading;
   }

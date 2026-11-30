@@ -122,6 +122,10 @@ jobs:
           node --check _site/legacy/forum/forum.js
           node --check _site/legacy/forum/future.js
           node --check _site/legacy/forum/editor.js
+          node scripts/test_forum_design.cjs
+          node --check _site/legacy/signature/experience.js
+          node --check _site/legacy/welcome/signature-fx.js
+          node --check _site/legacy/assets/visual-editor.js
           node --check scripts/encrypt_two_layer.mjs
           python - <<'PY'
           from html.parser import HTMLParser

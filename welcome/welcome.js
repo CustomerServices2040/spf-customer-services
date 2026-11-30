@@ -133,6 +133,7 @@
       timer=setTimeout(()=>options.onEnter?.(),config.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?260:0);
     }
     render();get('.bw-go').onclick=enter;
+    const signature=window.BusolaSignatureFX?.mount(root,forum);
     function edit(){
       if(!options.admin||document.fullscreenElement||editor)return;
       const original={...config};const dialog=document.createElement('dialog');editor=dialog;dialog.className='bwe';dialog.dir='rtl';dialog.setAttribute('aria-label','تحرير التجربة الافتتاحية');host.append(dialog);
@@ -176,7 +177,7 @@
       dialog.querySelector('[data-save]').onclick=async()=>{try{await options.onSave({...config});close()}catch{dialog.querySelector('[role=status]').textContent='تعذر الحفظ على هذا الجهاز. جرب صورة أصغر ثم أعد الحفظ.'}};
       fields();dialog.showModal();
     }
-    return {edit,destroy(){clearTimeout(timer);editor?.remove();root.remove()}};
+    return {edit,destroy(){signature?.destroy();clearTimeout(timer);editor?.remove();root.remove()}};
   }
   window.BusolaWelcome={mount,variants};
 })();
