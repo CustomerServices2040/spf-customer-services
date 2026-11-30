@@ -63,7 +63,7 @@ async function loadShared(){
  const response=await fetch("https://api.github.com/repos/CustomerServices2040/spf-customer-services/contents/overrides/assets/appearance-shared.json?ref=main",{cache:"no-store"});
  if(!response.ok)throw Error();
  const metadata=await response.json();
- const bytes=Uint8Array.from(atob(metadata.content.replace(/\\s/g,'')),c=>c.charCodeAt(0));
+ const bytes=Uint8Array.from(atob(metadata.content.replace(/\s/g,'')),c=>c.charCodeAt(0));
  sharedDocument=JSON.parse(new TextDecoder().decode(bytes));sharedSha=metadata.sha;
  const entry=sharedDocument[forum?'forum':'busola'];
  if(entry){state=clean(entry.appearance);draft=structuredClone(state);changeTheme(draft.theme);
