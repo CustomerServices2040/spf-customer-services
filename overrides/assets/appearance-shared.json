@@ -34,5 +34,40 @@
         }
       ]
     }
+  },
+  "forum": {
+    "appearance": {
+      "version": 1,
+      "theme": "original",
+      "byTheme": {
+        "original": {
+          "font": "original",
+          "scale": 1,
+          "numbers": 1,
+          "colors": {},
+          "radius": 18,
+          "shadow": 1,
+          "padding": 20,
+          "border": "solid",
+          "cards": false,
+          "motion": "standard"
+        }
+      }
+    },
+    "visual": {
+      "version": 1,
+      "rules": [
+        {
+          "scope": "element",
+          "theme": "original",
+          "id": "/spf-customer-services/legacy/forum/index.html|arrival-reception|1obbj00",
+          "kind": "heading:H1",
+          "section": "/spf-customer-services/legacy/forum/index.html|arrival-reception",
+          "props": {
+            "size": 62
+          }
+        }
+      ]
+    }
   }
 }
