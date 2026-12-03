@@ -54,8 +54,7 @@
 .bw-bearing{transform:rotate(var(--bearing,0deg));transition:transform .52s cubic-bezier(.18,.7,.25,1);direction:ltr}
 .bw-message{direction:rtl;text-align:center;font-size:calc(1em*var(--pitch));color:#fff1d1;margin-block-start:1em;min-height:1.65em}
 .bw-domains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block-start:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding-top:1.05em;gap:.6em}
-.bw-domains div{display:flex;align-items:center;justify-content:center;gap:.65em;min-width:0;color:#f4f2e9}
-.bw-domains div+div{border-inline-start:1px solid color-mix(in srgb,var(--line) 34%,transparent)}.bw-domains svg{color:#e7c887}
+.bw-domains svg{color:#e7c887}
 .bw[data-variant=digital] .bw-lines{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:4em 4em}
 .bw[data-variant=executive] .bw-copy{padding-inline-start:1.35em;border-inline-start:2px solid var(--metal)}
 .bw[data-side=left] .bw-layout{direction:ltr}.bw[data-side=left] .bw-layout>*{direction:rtl}
@@ -96,9 +95,9 @@
  .bw[data-motion=on] .bw-brand{animation:welcome-rise .65s .12s both}
  .bw[data-motion=on] .bw-ring{animation:welcome-ring 1.05s .24s both}
  .bw[data-motion=on]:not(.bw-engaged) .bw-needle{animation:welcome-needle var(--turn) .62s both;direction:ltr}
- .bw[data-motion=on] .bw-copy :is(h1,h2,p){animation:welcome-rise .85s .85s both}
- .bw[data-motion=on] .bw-domains{animation:welcome-rise .75s 2.28s both}
- .bw[data-motion=on] .bw-go{animation:welcome-glint 1s 2.28s both}
+ .bw[data-motion=on] .bw-copy :is(h1,h2,p){animation:welcome-rise .45s .08s both}
+ .bw[data-motion=on] .bw-domains{animation:welcome-rise .35s .16s both}
+ .bw[data-motion=on] .bw-go{animation:welcome-glint .45s .14s both}
  .bw[data-motion=on] .bw-routes{stroke-dasharray:1300;animation:welcome-route var(--turn) 1.05s both}
  .bw[data-motion=on]:not(.bw-engaged) .bw-point{animation:welcome-point .45s calc(.07s * var(--i)) both}
  .bw[data-motion=on].bw-leaving .bw-dial svg{animation:welcome-depart .26s ease-in both}
@@ -124,7 +123,7 @@
  .bw-map{width:min(100%,calc(clamp(268px,40svh,340px)*var(--scale)))}
  .bw-axis{font-size:14px!important;gap:.2em;min-height:40px;padding:.2em .4em}.bw-axis svg{width:1em}
  .bw-message{font-size:.91em;margin-top:.38em}.bw-domains{grid-template-columns:1fr 1fr;row-gap:.6em;padding-top:.65em;font-size:.9em}
- .bw-domains div{justify-content:flex-start}.bw-domains div:nth-child(odd){border:0}.bw-domains div:nth-child(even){padding-inline-start:.8em}
+
  .bw[data-context=forum] h1{max-width:none;font-size:calc(clamp(39px,11vw,60px)*var(--pitch))}
  .bw[data-context=forum] h2{font-size:calc(19px*var(--pitch))}.bw[data-context=forum] .bw-brand{padding-bottom:.65em}
  .bw-atlas{max-width:100%;width:min(100%,25em)}.bw-atlas-svg{height:calc(clamp(215px,36svh,350px)*var(--scale))}
@@ -157,3 +156,8 @@
 .bw[data-context=forum] .bw-photo{opacity:calc(var(--photo)*.7)}
 @media(min-width:1000px){.bw[data-context=forum] .bw-copy h1{font-size:calc(clamp(44px,4.6vw,176px)*var(--pitch))}}
 @media(max-width:767px),(prefers-reduced-motion:reduce){.bw-particles,.bw-blueprint,.bw-motion-toggle,.bw-interaction-hint{display:none!important}.bw-leaving .bw-instrument{transform:none;transition:none}}
+
+.bw-domains button {display:flex;align-items:center;gap:.7em;min-width:0;min-height:46px;padding:.5em .8em;text-align:start;color:#fbf6ea;background:#10291edf;border:1px solid #98a598;border-radius:7px;font:inherit}
+.bw-domains button i {margin-inline-start:auto;color:#edce93;font-style:normal}
+.bw-domains button:hover,.bw-domains button:focus-visible {background:#354d3f;border-color:#f2dcaa}
+.bw-domains button:focus-visible {outline:2px solid #efd494;outline-offset:2px}

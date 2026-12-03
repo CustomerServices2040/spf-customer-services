@@ -69,6 +69,241 @@
     })[character]);
   }
 
+  function addSectionSearch(navigation, targets) {
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "ux-section-search";
+    trigger.textContent = "بحث الأقسام";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    navigation.append(trigger);
+
+    const dialog = document.createElement("dialog");
+    dialog.className = "reading-dialog";
+    dialog.setAttribute("aria-labelledby", "section-search-title");
+    dialog.innerHTML = `<header><h2 data-calculated id="section-search-title">بحث في أقسام المنصة</h2><form method="dialog"><button aria-label="إغلاق البحث">×</button></form></header>
+      <input type="search" aria-label="اسم القسم" placeholder="اكتب اسم القسم أو التبويب" autocomplete="off">
+      <output aria-live="polite"></output><div class="reading-results"></div>`;
+    document.body.append(dialog);
+    const input = dialog.querySelector("input");
+    const results = dialog.querySelector(".reading-results");
+    const normalize = text => text.normalize("NFKC").replace(/[\u064B-\u065F\u0670ـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").trim();
+    function render() {
+      const fragment = document.createDocumentFragment();
+      const words = normalize(input.value).split(/\s+/);
+      let count = 0;
+      targets.forEach(link => {
+        const group = link.closest("details").querySelector("summary").firstChild.textContent;
+        const label = link.textContent.trim();
+        const haystack = normalize(group + " " + label);
+        if (!words.every(word => haystack.includes(word))) return;
+        const row = document.createElement("button");
+        row.type = "button";
+        const title = document.createElement("b");
+        const category = document.createElement("small");
+        title.textContent = label;
+        category.textContent = group;
+        row.append(title, category);
+        row.onclick = () => {
+          dialog.close();
+          link.click();
+          const id = link.hash.slice(1);
+          const heading = document.getElementById(id)?.querySelector("h1,h2");
+          if (heading && !document.querySelector(".spf-secure-modal.open")) {
+            heading.tabIndex = -1;
+            heading.focus({preventScroll:true});
+          }
+        };
+        fragment.append(row);
+        count++;
+      });
+      results.replaceChildren(fragment);
+      dialog.querySelector("output").textContent = count ? `الأقسام المطابقة · ${count}` : "لم نجد قسماً بهذا الاسم. جرّب كلمة أقصر.";
+    }
+    trigger.onclick = () => {input.value = ""; render(); dialog.showModal(); input.focus();};
+    input.addEventListener("input", render);
+    input.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown") {e.preventDefault(); results.querySelector("button")?.focus();}
+      if (e.key === "Enter") {e.preventDefault(); results.querySelector("button")?.click();}
+    });
+    document.addEventListener("keydown", e => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || e.target.isContentEditable ||
+          e.target.closest("input,textarea,select,dialog") || document.querySelector("dialog[open],.modal.open,.spf-secure-modal.open") ||
+          !trigger.getClientRects().length) return;
+      e.preventDefault(); trigger.click();
+    });
+  }
+
+  function connectHeadlineMetrics() {
+    const destinations = [
+      ["channels", "استعرض قنوات الخدمة"],
+      ["coverage", "استعرض شبكة الوصول"],
+      ["performance", "استعرض نتائج الأداء"],
+      ["directorate", "استعرض الكوادر"]
+    ];
+    const cards = document.querySelectorAll("#heroMetrics > .metric-card");
+    destinations.forEach(([id,label], index) => {
+      const link = document.querySelector('.top-navigation a[href="#' + id + '"]');
+      if (!link || !cards[index]) return;
+      const action = document.createElement("button");
+      action.className = "reading-drill";
+      action.type = "button";
+      action.textContent = label + " ←";
+      action.onclick = () => {
+        link.click();
+        const heading = document.getElementById(id)?.querySelector("h1,h2");
+        if (heading) {heading.tabIndex=-1; heading.focus({preventScroll:true});}
+      };
+      cards[index].append(action);
+    });
+  }
+
+  function addWorkforceComparison() {
+    const chart = document.querySelector("#directorate .unit-distribution .unit-bars");
+    if (!chart) return;
+    const sources = Array.from(chart.children).filter(row=>row.querySelector("span b"));
+    if (sources.length < 2) return;
+    const comparison = document.createElement("details");
+    comparison.className = "workforce-compare";
+    comparison.innerHTML = `<summary>قارن عدد الموظفين بين وحدتين</summary><div class="workforce-pair"></div>`;
+    chart.before(comparison);
+    const picks = [];
+    const names = row=>Array.from(row.querySelector("span").childNodes).filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).join(" ").trim();
+    for (let side=0;side<2;side++) {
+      const column = document.createElement("div");
+      const select = document.createElement("select");
+      select.setAttribute("aria-label",side ? "الوحدة الثانية" : "الوحدة الأولى");
+      sources.forEach((row,i)=>select.add(new Option(names(row),String(i))));
+      select.selectedIndex=side;
+      const value = document.createElement("output");
+      const unit = document.createElement("span");
+      unit.dataset.calculated = "true"; unit.textContent = "عدد الموظفين";
+      column.append(select,unit,value); comparison.lastElementChild.append(column);
+      picks.push({select,value});
+      select.addEventListener("change",render);
+    }
+    function render(){
+      picks.forEach(({select,value},i)=>{
+        Array.from(select.options).forEach((option,j)=>{
+          option.disabled = j === picks[1-i].select.selectedIndex;
+          option.textContent = names(sources[j]);
+        });
+        value.textContent = sources[select.selectedIndex].querySelector("b").textContent.trim() || "—";
+      });
+    }
+    comparison.addEventListener("toggle",render);
+    const observer = new MutationObserver(render);
+    observer.observe(chart,{subtree:true,childList:true,characterData:true});
+    render();
+  }
+
+  function addExecutiveComparison() {
+    const overview = document.querySelector("#overview.executive-hero");
+    const cards = Array.from(document.querySelectorAll("#performance .component-card"))
+      .filter(card => card.querySelectorAll(".quarter-result-row > div").length === 2);
+    if (!overview || !cards.length) return;
+    const panel = document.createElement("aside");
+    panel.className = "executive-compare";
+    panel.setAttribute("aria-labelledby", "executive-compare-title");
+    panel.innerHTML = `<h3 id="executive-compare-title" data-calculated>الأداء بين ربعين</h3>
+      <label><select aria-label="مؤشر المقارنة الربعية"></select></label>
+      <div class="executive-plot" aria-live="polite" aria-atomic="true">
+        <div class="executive-bars"></div><output></output>
+      </div><button type="button">تفاصيل الأداء ←</button>`;
+    overview.append(panel);
+    const select = panel.querySelector("select");
+    const rows = panel.querySelector(".executive-bars");
+    const difference = panel.querySelector("output");
+    cards.forEach((card,i) => select.add(new Option("", String(i))));
+    function render() {
+      cards.forEach((card,i) => { select.options[i].textContent = card.querySelector("h3")?.textContent.trim() || "—"; });
+      const source = cards[select.selectedIndex].querySelectorAll(".quarter-result-row > div");
+      rows.replaceChildren();
+      const values = Array.from(source, quarter => {
+        const row = document.createElement("div");
+        const caption = document.createElement("span");
+        const number = document.createElement("bdi");
+        const track = document.createElement("i");
+        const bar = document.createElement("i");
+        caption.dataset.calculated = "true";
+        caption.textContent = quarter.querySelector("small")?.textContent.trim() || "—";
+        number.textContent = quarter.querySelector("b")?.textContent.trim() || "—";
+        const parsed = number.textContent.replace(/[٠-٩]/g, d=>d.charCodeAt(0)-1632)
+          .replace("٫",".").match(/^(\d+(?:\.\d+)?)\s*[%٪]$/);
+        const value = parsed && Number(parsed[1]) <= 100 ? Number(parsed[1]) : null;
+        track.setAttribute("aria-hidden","true");
+        if (value !== null) { bar.style.inlineSize = value + "%"; track.append(bar); }
+        else track.hidden = true;
+        row.append(caption, number, track);
+        rows.append(row);
+        return value;
+      });
+      difference.hidden = values.includes(null);
+      if (!difference.hidden) {
+        const change = Number((values[1] - values[0]).toFixed(2));
+        difference.textContent = change === 0 ? "استقرار بين الربعين" :
+          (change > 0 ? "ارتفاع بمقدار " : "انخفاض بمقدار ") + Math.abs(change) + (Number.isInteger(change) && Math.abs(change) >= 3 && Math.abs(change) <= 10 ? " نقاط مئوية" : " نقطة مئوية");
+      }
+    }
+    select.onchange = render;
+    panel.querySelector("button").onclick = () => {
+      document.querySelector('.top-navigation a[href="#performance"]')?.click();
+      const title = document.querySelector("#performance h2");
+      if (title) { title.tabIndex = -1; title.focus({preventScroll:true}); }
+    };
+    const observer = new MutationObserver(render);
+    cards.forEach(card => observer.observe(card, {childList:true, characterData:true, subtree:true}));
+    render();
+  }
+
+  function addQuarterComparison() {
+    const region = document.querySelector("#performance .kpi-components");
+    if (!region) return;
+    const cards = Array.from(region.querySelectorAll(".component-card")).filter(card => card.querySelector(".quarter-result-row > div"));
+    if (!cards.length) return;
+    const open = document.createElement("button");
+    open.className = "reading-action";
+    open.type = "button";
+    open.textContent = "مقارنة النتائج الربعية";
+    open.setAttribute("aria-haspopup", "dialog");
+    region.before(open);
+    const dialog = document.createElement("dialog");
+    dialog.className = "reading-dialog comparison-dialog";
+    dialog.setAttribute("aria-labelledby", "quarter-comparison-title");
+    dialog.innerHTML = `<header><h2 data-calculated id="quarter-comparison-title">مقارنة النتائج الربعية</h2><form method="dialog"><button aria-label="إغلاق المقارنة">×</button></form></header>
+      <label>المؤشر<select></select></label><div class="reading-chart" aria-live="polite"></div>`;
+    document.body.append(dialog);
+    const select = dialog.querySelector("select");
+    function render() {
+      const chart = dialog.querySelector(".reading-chart");
+      chart.replaceChildren();
+      const card = cards[select.selectedIndex];
+      for (const source of card.querySelectorAll(".quarter-result-row > div")) {
+        const row = document.createElement("div");
+        const title = document.createElement("span");
+        const value = document.createElement("bdi");
+        title.dataset.calculated = "true";
+        title.textContent = source.querySelector("small")?.textContent.trim() || "";
+        value.textContent = source.querySelector("b")?.textContent.trim() || "—";
+        row.append(title, value);
+        const decimal = value.textContent.replace(/[٠-٩]/g, n => n.charCodeAt(0)-1632).replace("٫",".").match(/^(\d+(?:\.\d+)?)\s*[%٪]$/);
+        if (decimal && Number(decimal[1]) <= 100) {
+          const track = document.createElement("div");
+          track.className = "reading-track";
+          track.setAttribute("aria-hidden","true");
+          const bar = document.createElement("i");
+          bar.style.inlineSize = decimal[1]+"%";
+          track.append(bar); row.append(track);
+        }
+        chart.append(row);
+      }
+    }
+    open.onclick = () => {
+      select.replaceChildren(...cards.map((card,i) => new Option(card.querySelector("h3").textContent, String(i))));
+      render(); dialog.showModal();
+    };
+    select.onchange = render;
+  }
+
   function buildGroupedNavigation() {
     const source = $(".top-navigation");
     if (!source || $(".ux-nav-groups")) return;
@@ -145,6 +380,7 @@
     }
     jump.addEventListener("change", () => targets[jump.selectedIndex]?.click());
     navigation.prepend(jump);
+    addSectionSearch(navigation, targets);
     source.after(navigation);
     document.documentElement.classList.add("ux-enhanced");
     const closeOthers = event => {
@@ -392,6 +628,10 @@
     addComparisonBars();
     ensureCurrentRelease();
     buildGroupedNavigation();
+    addQuarterComparison();
+    addExecutiveComparison();
+    addWorkforceComparison();
+    connectHeadlineMetrics();
     const groupedNav = document.querySelector(".ux-nav-groups");
     if (groupedNav) new ResizeObserver(syncPresentationHeader).observe(groupedNav);
     syncPresentationHeader();

@@ -6,6 +6,7 @@
       "theme": "original",
       "byTheme": {
         "original": {
+          "layout": "editorial",
           "font": "original",
           "scale": 1,
           "numbers": 1,

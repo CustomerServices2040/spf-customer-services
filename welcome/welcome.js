@@ -79,7 +79,7 @@
     const bearings=axes.map(key=>'<button type="button" class="bw-axis bw-'+key+'" data-axis="'+key+'">'+icon(key)+'<span></span></button>').join('');
     const instrument='<figure class="bw-instrument"><div class="bw-map">'+bearings+'<div class="bw-dial"></div></div><figcaption class="bw-message" aria-live="polite"></figcaption></figure>';
     const territory='<figure class="bw-atlas"><div class="bw-cartography">'+atlas()+'</div><figcaption><dl class="bw-totals"><div><dt data-office-label></dt><dd data-offices></dd></div><div><dt data-staff-label></dt><dd data-staff></dd></div></dl></figcaption></figure>';
-    const domains='<footer class="bw-domains">'+['north','channel','performance','west'].map(s=>'<div>'+icon(s)+'<span></span></div>').join('')+'</footer>';
+    const domains='<nav class="bw-domains" aria-label="دخول مباشر إلى أقسام البوصلة">'+[['north','methodology'],['channel','channels'],['performance','performance'],['west','projects']].map(([symbol,id])=>'<button type="button" data-chapter="'+id+'">'+icon(symbol)+'<span></span><i aria-hidden="true">←</i></button>').join('')+'</nav>';
     root.innerHTML='<div class="bw-photo"></div><div class="bw-wash"></div><div class="bw-lines"></div>'+brand+'<div class="bw-layout">'+copy+(forum?territory:instrument)+'</div>'+(forum?'':domains);
     const get=selector=>root.querySelector(selector);
     let editor=null, timer=null, current='', active='north', angle=0;
@@ -127,12 +127,13 @@
         selectAxis(active);
       }
     }
-    function enter(){
+    function enter(chapter){
       if(timer!==null)return;
       root.classList.add('bw-leaving');
-      timer=setTimeout(()=>options.onEnter?.(),config.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?260:0);
+      timer=setTimeout(()=>options.onEnter?.(chapter),config.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?260:0);
     }
-    render();get('.bw-go').onclick=enter;
+    render();get('.bw-go').onclick=()=>enter();
+    root.querySelectorAll('.bw-domains button').forEach(button=>button.onclick=()=>enter(button.dataset.chapter));
     const signature=window.BusolaSignatureFX?.mount(root,forum);
     function edit(){
       if(!options.admin||document.fullscreenElement||editor)return;
