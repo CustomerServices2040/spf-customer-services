@@ -157,6 +157,104 @@
     });
   }
 
+  function addWorkforceComparison() {
+    const chart = document.querySelector("#directorate .unit-distribution .unit-bars");
+    if (!chart) return;
+    const sources = Array.from(chart.children).filter(row=>row.querySelector("span b"));
+    if (sources.length < 2) return;
+    const comparison = document.createElement("details");
+    comparison.className = "workforce-compare";
+    comparison.innerHTML = `<summary>قارن عدد الموظفين بين وحدتين</summary><div class="workforce-pair"></div>`;
+    chart.before(comparison);
+    const picks = [];
+    const names = row=>Array.from(row.querySelector("span").childNodes).filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).join(" ").trim();
+    for (let side=0;side<2;side++) {
+      const column = document.createElement("div");
+      const select = document.createElement("select");
+      select.setAttribute("aria-label",side ? "الوحدة الثانية" : "الوحدة الأولى");
+      sources.forEach((row,i)=>select.add(new Option(names(row),String(i))));
+      select.selectedIndex=side;
+      const value = document.createElement("output");
+      const unit = document.createElement("span");
+      unit.dataset.calculated = "true"; unit.textContent = "عدد الموظفين";
+      column.append(select,unit,value); comparison.lastElementChild.append(column);
+      picks.push({select,value});
+      select.addEventListener("change",render);
+    }
+    function render(){
+      picks.forEach(({select,value},i)=>{
+        Array.from(select.options).forEach((option,j)=>{
+          option.disabled = j === picks[1-i].select.selectedIndex;
+          option.textContent = names(sources[j]);
+        });
+        value.textContent = sources[select.selectedIndex].querySelector("b").textContent.trim() || "—";
+      });
+    }
+    comparison.addEventListener("toggle",render);
+    const observer = new MutationObserver(render);
+    observer.observe(chart,{subtree:true,childList:true,characterData:true});
+    render();
+  }
+
+  function addExecutiveComparison() {
+    const overview = document.querySelector("#overview.executive-hero");
+    const cards = Array.from(document.querySelectorAll("#performance .component-card"))
+      .filter(card => card.querySelectorAll(".quarter-result-row > div").length === 2);
+    if (!overview || !cards.length) return;
+    const panel = document.createElement("aside");
+    panel.className = "executive-compare";
+    panel.setAttribute("aria-labelledby", "executive-compare-title");
+    panel.innerHTML = `<h3 id="executive-compare-title" data-calculated>الأداء بين ربعين</h3>
+      <label><select aria-label="مؤشر المقارنة الربعية"></select></label>
+      <div class="executive-plot" aria-live="polite" aria-atomic="true">
+        <div class="executive-bars"></div><output></output>
+      </div><button type="button">تفاصيل الأداء ←</button>`;
+    overview.append(panel);
+    const select = panel.querySelector("select");
+    const rows = panel.querySelector(".executive-bars");
+    const difference = panel.querySelector("output");
+    cards.forEach((card,i) => select.add(new Option("", String(i))));
+    function render() {
+      cards.forEach((card,i) => { select.options[i].textContent = card.querySelector("h3")?.textContent.trim() || "—"; });
+      const source = cards[select.selectedIndex].querySelectorAll(".quarter-result-row > div");
+      rows.replaceChildren();
+      const values = Array.from(source, quarter => {
+        const row = document.createElement("div");
+        const caption = document.createElement("span");
+        const number = document.createElement("bdi");
+        const track = document.createElement("i");
+        const bar = document.createElement("i");
+        caption.dataset.calculated = "true";
+        caption.textContent = quarter.querySelector("small")?.textContent.trim() || "—";
+        number.textContent = quarter.querySelector("b")?.textContent.trim() || "—";
+        const parsed = number.textContent.replace(/[٠-٩]/g, d=>d.charCodeAt(0)-1632)
+          .replace("٫",".").match(/^(\d+(?:\.\d+)?)\s*[%٪]$/);
+        const value = parsed && Number(parsed[1]) <= 100 ? Number(parsed[1]) : null;
+        track.setAttribute("aria-hidden","true");
+        if (value !== null) { bar.style.inlineSize = value + "%"; track.append(bar); }
+        else track.hidden = true;
+        row.append(caption, number, track);
+        rows.append(row);
+        return value;
+      });
+      difference.hidden = values.includes(null);
+      if (!difference.hidden) {
+        const change = Number((values[1] - values[0]).toFixed(2));
+        difference.textContent = change === 0 ? "استقرار بين الربعين" :
+          (change > 0 ? "ارتفاع بمقدار " : "انخفاض بمقدار ") + Math.abs(change) + (Number.isInteger(change) && Math.abs(change) >= 3 && Math.abs(change) <= 10 ? " نقاط مئوية" : " نقطة مئوية");
+      }
+    }
+    select.onchange = render;
+    panel.querySelector("button").onclick = () => {
+      document.querySelector('.top-navigation a[href="#performance"]')?.click();
+      const title = document.querySelector("#performance h2");
+      if (title) { title.tabIndex = -1; title.focus({preventScroll:true}); }
+    };
+    const observer = new MutationObserver(render);
+    cards.forEach(card => observer.observe(card, {childList:true, characterData:true, subtree:true}));
+    render();
+  }
+
   function addQuarterComparison() {
     const region = document.querySelector("#performance .kpi-components");
     if (!region) return;
@@ -531,6 +629,8 @@
     ensureCurrentRelease();
     buildGroupedNavigation();
     addQuarterComparison();
+    addExecutiveComparison();
+    addWorkforceComparison();
     connectHeadlineMetrics();
     const groupedNav = document.querySelector(".ux-nav-groups");
     if (groupedNav) new ResizeObserver(syncPresentationHeader).observe(groupedNav);

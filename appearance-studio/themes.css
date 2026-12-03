@@ -409,3 +409,94 @@ html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) {
   }
   :host-context([data-busola-layout=editorial]) .comm-shell :is(.cards,.grid2) {gap:clamp(16px,2vw,32px)!important}
 }
+
+/* Executive reading spread. The classic theme keeps the original source markup. */
+.executive-compare {display:none}
+@layer busola {
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero:not([hidden]) {
+    --cover-ink:#f8f6ed; --cover-night:var(--bt-deep,#183a30);
+    position:relative; isolation:isolate; overflow:hidden; display:grid!important;
+    grid-template-columns:minmax(0,1.58fr) minmax(280px,1fr)!important;
+    grid-template-rows:auto auto; gap:0!important; padding:0!important;
+    border:1px solid #74887b70!important; border-radius:18px!important;
+    background:var(--cover-night)!important; align-items:stretch!important; text-align:start;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero::before {
+    content:""!important; display:block!important; position:absolute; z-index:-1; inset:0; transform:none!important;
+    height:100%!important; width:100%!important; border:0!important; border-radius:0!important; opacity:1!important;
+    background:linear-gradient(270deg,var(--cover-night) 2%,color-mix(in srgb,var(--cover-night) 84%,transparent) 29%,transparent 55%),
+      url("../welcome/human-small.webp") right center / 67% 100% no-repeat!important;
+    pointer-events:none;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero::after {display:none!important}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .hero-copy {
+    grid-area:1/1; align-self:start; min-width:0; padding:clamp(20px,2.2vw,38px) clamp(22px,3vw,50px) 6px!important;
+    text-align:start!important; z-index:1; max-width:82%;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .hero-copy :is(h2,p,span) {
+    color:var(--cover-ink)!important; -webkit-text-fill-color:currentColor!important; text-shadow:0 1px 8px #10291f99;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .hero-copy h2 {
+    font-size:calc(clamp(25px,2.75vw,52px)*var(--bs-user-scale,1))!important; line-height:1.38!important; margin-block:7px!important;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .hero-copy p {font-size:calc(clamp(14px,1.1vw,19px)*var(--bs-user-scale,1))!important;line-height:1.7!important;max-width:55ch}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .hero-meta {margin-block-start:6px!important;flex-wrap:wrap;gap:6px}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .impact-number {
+    grid-area:2/1; align-self:end; display:flex!important; flex-wrap:wrap; align-items:baseline!important;
+    gap:4px 14px!important; width:auto!important; min-height:0!important; height:auto!important;
+    max-width:100%; padding:12px clamp(22px,3vw,50px) 20px!important; border:0!important;
+    border-radius:0!important; margin:0!important; background:linear-gradient(0deg,#172c22d9,transparent)!important; text-align:start!important;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .impact-number::before,
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .impact-number::after {content:none!important}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .impact-number :is(span,em) {color:#fff!important}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .impact-number strong {order:-1;font-size:calc(clamp(33px,3.8vw,64px)*var(--bs-user-numbers,1))!important;color:#f9dfab!important;line-height:1.15!important}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .impact-number em {flex-basis:100%}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview .executive-compare {
+    display:grid; align-content:center; gap:12px; grid-area:1/2/3/3; min-width:0;
+    padding:clamp(19px,2.15vw,38px); position:relative; z-index:2; background:#f7f5ec; color:#18392f!important; text-align:start;
+  }
+  html[data-bs-type] #overview .executive-compare :is(h3,span,bdi,select,button,output) {color:#18392f!important;-webkit-text-fill-color:currentColor!important}
+  html[data-bs-type] #overview .executive-compare h3 {font-size:calc(clamp(22px,2.2vw,40px)*var(--bs-user-scale,1))!important;line-height:1.4!important;margin:0}
+  .executive-compare select {font:inherit;max-width:100%;width:100%;min-height:40px;padding:4px 10px;border-radius:6px;background:#fff;border:1px solid #96a69c}
+  .executive-bars>div {display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;margin:6px 0 10px}
+  html[data-bs-type] #overview .executive-bars bdi {font-size:clamp(20px,1.65vw,29px)!important;font-weight:700;line-height:1.2;direction:ltr;font-variant-numeric:tabular-nums}
+  .executive-bars>div>i {grid-column:1/-1;background:#d4dcd4;height:7px;border-radius:4px;overflow:hidden}
+  .executive-bars i i {height:100%;display:block;background:#788a7b}
+  .executive-bars>div:last-child i i {background:#275843}
+  .executive-compare output {font-weight:600}
+  .executive-compare button {background:transparent;border:0;border-top:1px solid #beccc0;text-align:start;font:inherit;font-weight:700;cursor:pointer;padding:8px 0 0;min-height:40px}
+  html[data-busola-layout=editorial] #heroMetrics.hero-metrics:not([hidden]) {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1px!important;padding:0!important;background:#bac7bc;border:1px solid #bac7bc;border-radius:12px;overflow:hidden}
+  html[data-busola-layout=editorial] #heroMetrics.hero-metrics .metric-card {
+    border:0!important;border-radius:0!important;min-height:0!important;padding:clamp(14px,1.4vw,24px)!important;
+    background:#f7f7f0!important;box-shadow:none!important;align-content:start!important;gap:6px!important;
+  }
+  html[data-busola-layout=editorial] #heroMetrics.hero-metrics .metric-card :is(span,b,strong,small,button) {color:#25483a!important;-webkit-text-fill-color:currentColor!important}
+  html[data-busola-layout=editorial] #heroMetrics.hero-metrics .metric-card strong {font-size:calc(clamp(29px,3vw,56px)*var(--bs-user-numbers,1))!important;line-height:1.28!important}
+  html[data-busola-layout=editorial] #heroMetrics.hero-metrics .reading-drill {background:transparent!important;text-align:start;justify-self:start}
+  @media(max-width:900px) {
+    html[data-busola-layout=editorial] #heroMetrics.hero-metrics:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  }
+  @media(max-width:700px) {
+    html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero:not([hidden]) {grid-template-columns:minmax(0,1fr)!important}
+    html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero::before {background:linear-gradient(270deg,#183a30ed 5%,#183a30af 54%,#183a3020),url("../welcome/human-small.webp") center top/auto 300px no-repeat!important}
+    html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero .hero-copy {max-width:94%}
+    html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview .executive-compare {grid-area:3/1;gap:6px}
+  }
+  @media(max-width:440px) {
+    html[data-busola-layout=editorial] #heroMetrics.hero-metrics:not([hidden]) {grid-template-columns:minmax(0,1fr)!important}
+  }
+}
+@layer busola {
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview .executive-compare {display:grid!important}
+  @media(min-width:701px) {
+    html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero::before {
+      inset:0 auto 0 38%!important;width:39%!important;
+      background:linear-gradient(90deg,transparent 38%,var(--cover-night) 100%),url("../welcome/human-small.webp") 95% center/cover no-repeat!important;
+    }
+  }
+}
+html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero {scroll-margin-block-start:calc(var(--presentation-header-height,125px) + var(--presentation-nav-height,85px) + 12px)!important}
+@media(max-width:700px) {
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview.executive-hero::before {border-radius:0!important}
+}

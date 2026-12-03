@@ -167,3 +167,85 @@ dialog.forum-route-panel {
   html[data-bs-type] dialog.forum-route-panel {--bs-context-text:#273e32;--bs-context-muted:#53665b;--bs-context-heading:#490b23}
   html[data-bs-type] dialog.forum-route-panel [data-next] {--bs-context-text:white}
 }
+
+/* The audience sees the meeting artwork on entry and the geographic horizon in the overview. */
+@layer busola {
+  html[data-forum-appearance] #overview .forum-purpose {
+    position:relative;isolation:isolate;overflow:hidden;
+    background:linear-gradient(105deg,transparent,#28453de8 64%),url("assets/meeting-table.webp") center/cover!important;
+    border-radius:clamp(16px,2vw,32px)!important;
+  }
+  html[data-forum-appearance] #overview .purpose-head {display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(200px,.85fr)!important;gap:clamp(12px,2.4vw,44px)!important;align-items:stretch!important}
+  html[data-forum-appearance] #overview .purpose-copy {display:grid;align-content:center;justify-items:start;gap:9px}
+  html[data-forum-appearance] #overview .purpose-copy h1 {font-size:calc(clamp(31px,3.8vw,76px)*var(--bs-user-scale,1))!important;line-height:1.32!important;margin:0!important}
+  html[data-forum-appearance] #overview .purpose-horizon {
+    position:relative;isolation:isolate;overflow:hidden;display:grid!important;align-content:end!important;justify-items:start!important;
+    width:100%!important; min-height:clamp(155px,14vw,235px)!important; text-align:start!important;
+    padding:clamp(14px,1.7vw,28px)!important;background:#faf4e5!important;border:0!important;border-radius:12px!important;
+  }
+  html[data-forum-appearance] #overview .purpose-horizon::before {
+    content:"";position:absolute;z-index:-1;inset:5% 30% 5% 1%;
+    background:url("assets/oman.png") left center / contain no-repeat;opacity:.49;
+  }
+  html[data-forum-appearance] #overview .purpose-horizon :is(strong,span,small) {color:#303c32!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 0 8px #fff9e9}
+  html[data-forum-appearance] #overview .purpose-horizon strong {font-size:calc(clamp(24px,2.8vw,52px)*var(--bs-user-numbers,1))!important;line-height:1.4!important}
+  html[data-forum-appearance] #overview .purpose-horizon>svg {display:none}
+  html[data-forum-appearance] #overview .purpose-route article {position:relative;background:#1a312bdc!important;border:1px solid #82968a!important;border-block-start:3px solid #d6c393!important}
+  html[data-forum-appearance] #overview .purpose-route article p {color:#ebf3e9!important;-webkit-text-fill-color:currentColor!important}
+  html[data-forum-appearance] #arrival-reception .arrival-stage {background:linear-gradient(90deg,#253c33a8,#30203072),url("assets/meeting-table.webp") center/cover!important}
+  html[data-forum-appearance] .forum-program-open {background:#fff7e8!important;border:1px solid #c5b58e!important;color:#3f2230!important;-webkit-text-fill-color:currentColor!important;border-radius:7px!important;min-height:42px;font:inherit;font-weight:700;padding:6px 16px;cursor:pointer}
+  html[data-forum-appearance] #forum-tools .forum-program-open {min-height:36px;padding:4px 10px;font-size:.87em!important}
+  html[data-forum-appearance] #overview .forum-step-open {position:absolute;inset-inline-end:9px;inset-block-start:8px;min-width:38px;min-height:38px;border:1px solid #adbaae;background:#213c33!important;color:#fff!important;border-radius:50%;cursor:pointer;font-size:18px}
+  html[data-forum-appearance] #overview .purpose-card-top {padding-inline-end:36px}
+  .forum-editing .forum-step-open,.forum-editing .forum-program-open {display:none}
+  @media(max-width:700px){
+    html[data-forum-appearance] #overview .purpose-head {grid-template-columns:1fr!important}
+    html[data-forum-appearance] #overview .purpose-horizon {min-height:104px!important}
+    html[data-forum-appearance] #overview .purpose-horizon::before {inset:1% 45% 1% 4%}
+  }
+}
+.forum-program {width:min(1100px,94vw);max-height:90vh;box-sizing:border-box;overflow:auto;padding:0;border:1px solid #b4b6a9;border-radius:18px;background:#f8f5ed;color:#253b32;box-shadow:0 25px 90px #132b2680}
+.forum-program::backdrop {background:#15271fbc}
+.forum-program header {display:flex;align-items:center;justify-content:space-between;padding:12px clamp(14px,2vw,32px);border-bottom:1px solid #cacfc5}
+.forum-program button {font:inherit;cursor:pointer;min-height:42px}
+.forum-program header button {width:42px;border:1px solid #a6b2a8;border-radius:50%;background:white;color:#273a31}
+.program-spread {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(215px,1fr)}
+.program-spread article {display:grid;align-content:center;justify-items:start;padding:clamp(24px,4vw,68px);background:linear-gradient(90deg,#34253048,#172f29f2),url("assets/meeting-table.webp") center/cover;min-height:320px}
+.program-list {padding:clamp(12px,2vw,28px);display:grid;align-content:center}
+.program-list button {display:flex;align-items:center;gap:12px;text-align:start;border:0;border-block-end:1px solid #d2d8cf;color:#314b3b;background:transparent;padding:8px 12px}
+.program-list button[aria-pressed=true] {background:#dae6d9;box-shadow:inset -4px 0 #416846;font-weight:700}
+.program-list bdi {font-variant-numeric:tabular-nums;font-size:.85em}
+.program-enter {border:0;border-radius:7px;padding:7px 17px;background:#ead6a9;color:#2e3327;font-weight:700;margin-block-start:18px}
+.forum-program button:focus-visible,.forum-step-open:focus-visible,.forum-program-open:focus-visible {outline:3px solid #b48b31;outline-offset:2px}
+@layer busola {
+  html[data-forum-appearance] dialog.forum-program :is(header,header strong,.program-list button,.program-enter) {color:#263f32!important;-webkit-text-fill-color:currentColor!important}
+  html[data-forum-appearance] dialog.forum-program article :is(h2,p,small) {color:white!important;-webkit-text-fill-color:currentColor!important}
+  html[data-forum-appearance] dialog.forum-program article h2 {font-size:calc(clamp(34px,4.2vw,74px)*var(--bs-user-scale,1))!important;line-height:1.4!important;margin:8px 0}
+  html[data-forum-appearance] dialog.forum-program article p {font-size:calc(clamp(17px,1.5vw,28px)*var(--bs-user-scale,1))!important;line-height:1.65;margin:0}
+}
+@media(max-width:650px) {
+  .program-spread {grid-template-columns:minmax(0,1fr)}
+  .program-spread article {min-height:180px}
+  .program-list {grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .program-list button {padding:8px 6px;gap:5px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-appearance-motion=off]) .page.active :is(.purpose-head,.visual-intro,.practices-intro,.activity-identity,.arrival-copy) {animation:forum-heading-enter 350ms cubic-bezier(.2,.8,.2,1) both}
+  @keyframes forum-heading-enter {from {transform:translateY(10px);opacity:.62}}
+}
+.gov-compare {margin:14px 0 20px;background:#f6f5ed;color:#233e31;border:1px solid #a6b7a9;border-radius:10px}
+.gov-compare summary {padding:14px 18px;cursor:pointer;font-weight:700}
+.gov-compare-body {padding:0 clamp(12px,2vw,28px) 18px}
+.gov-compare-inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gov-compare-inputs label {display:grid;gap:5px;font-size:.9em}
+.gov-compare-inputs select {font:inherit;color:#243e31;background:white;min-width:0;min-height:42px;border:1px solid #a8bcac;border-radius:6px}
+.gov-compare table {table-layout:fixed;width:100%;border-collapse:collapse;margin-top:12px;text-align:start}
+.gov-compare caption {text-align:start;padding-block:10px;font-weight:700}
+.gov-compare :is(th,td) {text-align:start;padding:9px 4px;border-bottom:1px solid #ced8cf}
+.gov-compare td {font-variant-numeric:tabular-nums}
+.gov-compare td::after {content:"";display:block;height:4px;margin-block-start:4px;width:var(--pair-width,0%);background:#48795e}
+.gov-compare td:nth-child(3)::after {background:#874d61}
+@layer busola {
+  html[data-forum-appearance] #overview button.forum-route-start {background:#f5efdf!important;color:#304537!important;-webkit-text-fill-color:currentColor!important;border:1px solid #bcae8e!important}
+  html[data-forum-appearance] nav.main-nav button.active {color:#223e33!important;-webkit-text-fill-color:currentColor!important;background:#dfeadf!important}
+}
