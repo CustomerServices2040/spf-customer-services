@@ -155,8 +155,42 @@ let active=0,open=-1;const root=document.getElementById('future-experience');if(
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function offset(axis,index){let n=1;for(let i=0;i<axis;i++)n+=axes[i].items.length;return n+index}
 function render(){const axis=axes[active];root.dataset.editScope='future.20261104.axis.'+active;root.innerHTML=`<div class="future-hero"><div><span class="future-kicker" data-forum-edit="future.20261104.hero.kicker">رؤية تمتد من المتعامل إلى المجتمع</span><h2 data-forum-edit="future.20261104.hero.title">نحو حماية اجتماعية<br><em>أقرب، أذكى، وأكثر أثرًا</em></h2><p data-forum-edit="future.20261104.hero.description">تبدأ التوجهات من احتياجات المتعامل وتمتد إلى الموظف والبيانات التي تدعم تقديم الخدمة.</p></div></div><div class="future-axis-nav" role="tablist" aria-label="محاور التوجهات">${axes.map((a,i)=>`<button class="future-axis ${i===active?'active':''}" data-axis="${i}" role="tab" aria-selected="${i===active}"><small>0${i+1}</small><span>${esc(window.ForumEditor.value("future.20261104.axis."+i+".short",a.short))}</span><b dir="ltr">${a.items.length}</b></button>`).join('')}</div><div class="future-focus"><header><div><span>المحور ${active+1} من ${axes.length}</span><h2 data-forum-edit="future.20261104.axis.${active}.title">${esc(axis.title)}</h2><p data-forum-edit="future.20261104.axis.${active}.description">${esc(axis.description)}</p></div><strong dir="ltr">${axis.items.length}<small>توجهات</small></strong></header><div class="future-grid">${axis.items.map((item,i)=>`<article class="future-card ${i===open?'open':''}" data-future="${i}" tabindex="0" role="button" aria-expanded="${i===open}"><b dir="ltr">${String(offset(active,i)).padStart(2,'0')}</b><h3 data-forum-edit="future.20261104.axis.${active}.item.${i}.title">${esc(item[0])}</h3><p data-forum-edit="future.20261104.axis.${active}.item.${i}.description">${esc(item[1])}</p><span>${i===open?'إخفاء التفاصيل −':'عرض التفاصيل +'}</span></article>`).join('')}</div></div>`;
- root.querySelectorAll('[data-axis]').forEach(b=>b.onclick=()=>{active=Number(b.dataset.axis);open=-1;render()});
- root.querySelectorAll('[data-future]').forEach(card=>{const toggle=()=>{const n=Number(card.dataset.future);open=open===n?-1:n;render()};card.onclick=e=>{if(!window.ForumEditor.editing)toggle()};card.onkeydown=e=>{if(!e.target.isContentEditable&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle()}}});
+ const tabs = [...root.querySelectorAll('[data-axis]')];
+ function selectAxis(index) {
+   active=index; open=-1; render();
+   root.querySelector('[data-axis="'+index+'"]').focus({preventScroll:true});
+ }
+ tabs.forEach((button,index)=>{
+   button.tabIndex=index===active?0:-1;
+   button.onclick=()=>selectAxis(index);
+   button.onkeydown=event=>{
+     const target={ArrowLeft:(index+1)%tabs.length,ArrowRight:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+     if(target===undefined||event.target.isContentEditable)return;
+     event.preventDefault();event.stopPropagation();selectAxis(target);
+   };
+ });
+ root.querySelectorAll('[data-future]').forEach(card=>{
+   function toggle(){
+     if(window.ForumEditor.editing)return;
+     const index=Number(card.dataset.future);
+     const wasOpen=root.querySelector('.future-card.open');
+     open=open===index?-1:index;
+     // Keep the original editable nodes and the keyboard focus in place.
+     for(const item of new Set([wasOpen,card])){
+       if(!item)continue;
+       const expanded=Number(item.dataset.future)===open;
+       item.classList.toggle('open',expanded);
+       item.setAttribute('aria-expanded',String(expanded));
+       item.querySelector(':scope > span').textContent=expanded?'إخفاء التفاصيل −':'عرض التفاصيل +';
+     }
+   }
+   card.onclick=toggle;
+   card.onkeydown=event=>{
+     if(!event.target.isContentEditable&&(event.key==='Enter'||event.key===' ')){
+       event.preventDefault();toggle();
+     }
+   };
+ });
 window.ForumEditor.prepare();
 }
 document.addEventListener("forum:content-applied",render);

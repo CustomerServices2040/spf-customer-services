@@ -90,7 +90,7 @@
   window.addEventListener("popstate",()=>applyChapter(indexFromHash(location.hash),{historyMode:"replace",scroll:true}));
 
   document.addEventListener("keydown",event=>{
-    if(event.target?.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName||"")||document.querySelector(".modal.open"))return;
+    if(event.target?.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName||"")||document.querySelector(".modal.open,dialog[open]"))return;
     if(event.key==="ArrowLeft")applyChapter(current+1,{historyMode:"push",scroll:true});
     if(event.key==="ArrowRight")applyChapter(current-1,{historyMode:"push",scroll:true});
   });

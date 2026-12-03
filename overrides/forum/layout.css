@@ -116,3 +116,54 @@ html[data-forum-appearance] :is(.future-axis-nav,.stage-track) button:focus-visi
  html[data-forum-appearance] :is(.site-header,body>main,.main-nav){max-width:min(93vw,3300px)}
  html[data-forum-appearance] .page :is(.purpose-copy,.arrival-copy,.activity-identity) h1{font-size:clamp(54px,2.5vw,110px)}
 }
+
+/* Projection view follows the live language and sequence of the overview. */
+.forum-route-start {display:block;margin:16px 0;min-block-size:44px}
+.forum-editing .forum-route-start {display:none}
+dialog.forum-route-panel {
+  --route-wine:#490b23; color-scheme:light; color:#253c33; background:#faf7f2;
+  width:min(960px,calc(100vw - 24px)); max-height:90dvh; overflow:auto;
+  border:1px solid #cad2cb; border-radius:22px; padding:clamp(20px,4vw,64px);
+  box-shadow:0 32px 110px #172e2852; text-align:start;
+}
+.forum-route-panel::backdrop {background:#132921b8}
+.forum-route-panel :is(header,footer,.route-markers) {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.forum-route-panel header h2 {font-size:clamp(18px,2.2vw,28px);color:var(--route-wine);margin:0}
+.forum-route-panel button {font:inherit;cursor:pointer;border:1px solid #a8b7ae;background:#fff;color:#273e32;border-radius:8px;min-height:44px;padding:6px 18px}
+.forum-route-panel header button {border-radius:50%;inline-size:44px;padding:0;font-size:22px}
+.forum-route-panel .route-markers {margin-block:clamp(16px,3vh,32px);gap:8px}
+.forum-route-panel .route-markers button {
+  flex:1; position:relative; border:none; border-block-end:4px solid #c5cfc6; border-radius:0;
+  background:transparent; color:#506157; font-variant-numeric:tabular-nums;
+}
+.forum-route-panel .route-markers button[aria-current=step] {border-color:var(--route-wine);color:var(--route-wine);font-weight:700}
+.route-reading {padding-block:clamp(8px,2vh,28px);min-block-size:clamp(170px,30vh,360px)}
+.forum-route-panel .route-reading small {color:#54685c;font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+.forum-route-panel .route-reading h3 {font-size:clamp(38px,6vw,92px);color:var(--route-wine);line-height:1.45;margin:4px 0}
+.forum-route-panel .route-reading p {font-size:clamp(20px,2.6vw,38px);line-height:1.65;color:#273e32;margin:0}
+.forum-route-panel footer {margin-block-start:20px;border-block-start:1px solid #c5cfc6;padding-block-start:16px}
+.forum-route-panel footer [data-next] {background:var(--route-wine);color:white;border-color:var(--route-wine)}
+.forum-route-panel button:disabled {opacity:.46;cursor:default}
+.forum-route-panel button:focus-visible {outline:3px solid #936e23;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-appearance-motion=off]) .page.active :is(.purpose-route article,.future-card.open p,.work-row em) {animation:forum-detail-arrive 280ms ease-out backwards}
+  html:not([data-appearance-motion=off]) .purpose-route article:nth-of-type(2) {animation-delay:45ms}
+  html:not([data-appearance-motion=off]) .purpose-route article:nth-of-type(3) {animation-delay:90ms}
+  html:not([data-appearance-motion=off]) .purpose-route article:nth-of-type(4) {animation-delay:135ms}
+  html:not([data-appearance-motion=off]) .main-nav button:active {transform:translateY(1px)}
+  html:not([data-appearance-motion=off]) .forum-route-panel button {transition:background-color 140ms,border-color 140ms}
+}
+@keyframes forum-detail-arrive {from{opacity:.65;transform:translateX(7px)}}
+@media print {.forum-route-start,.forum-route-panel{display:none!important}}
+
+/* Match the specificity of the shared typography layer at projection sizes. */
+@layer busola {
+  html[data-bs-type] dialog.forum-route-panel .route-reading h3 {
+    font-size:calc(clamp(42px,6vw,92px)*var(--bs-user-scale,1))!important; color:#490b23!important;
+  }
+  html[data-bs-type] dialog.forum-route-panel .route-reading p {
+    font-size:calc(clamp(20px,2.6vw,38px)*var(--bs-user-scale,1))!important; color:#273e32!important;
+  }
+  html[data-bs-type] dialog.forum-route-panel {--bs-context-text:#273e32;--bs-context-muted:#53665b;--bs-context-heading:#490b23}
+  html[data-bs-type] dialog.forum-route-panel [data-next] {--bs-context-text:white}
+}

@@ -1577,3 +1577,53 @@ html .ux-nav-groups details.active summary::before{content:"";width:.5em;height:
  html.bs-focus-active body .ux-nav-groups:has(.ux-nav-jump){display:none}
 }
 @media print{.ux-nav-jump{display:none!important}}
+
+/* Section finder and quarter inspector, both backed by the current page. */
+.ux-section-search,.reading-action {
+  min-block-size:44px; padding:6px 16px; border:1px solid #819c8d; border-radius:8px;
+  font:inherit; font-weight:650; cursor:pointer; white-space:nowrap;
+}
+.ux-section-search {background:#f4f1e7;color:#213f34}
+.reading-action {background:#214a40;color:white;margin-block:12px}
+@media(min-width:1101px){
+  .ux-nav-groups:has(.ux-section-search){grid-template-columns:repeat(7,minmax(0,1fr)) auto}
+}
+@media(max-width:1000px){
+  html body .ux-nav-groups:has(.ux-section-search):has(.ux-nav-jump){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  html.bs-focus-active body .ux-nav-groups:has(.ux-section-search){display:none}
+}
+dialog.reading-dialog {
+  color-scheme:light; background:#fafaf5; color:#172f2a; border:1px solid #c5d0c8;
+  inline-size:min(620px,calc(100vw - 24px)); max-block-size:min(78dvh,760px);
+  padding:clamp(16px,3vw,32px); border-radius:20px; box-shadow:0 24px 84px #102b2545;
+  overflow:auto; overscroll-behavior:contain; text-align:start;
+}
+.reading-dialog::backdrop {background:#102920a6}
+.reading-dialog header,.reading-results button,.reading-chart>div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reading-dialog h2 {margin:0;font-size:clamp(21px,3vw,30px);color:#172f2a}
+.reading-dialog header button {inline-size:44px;block-size:44px;font-size:24px;border:0;background:#e6ece6;color:#172f2a;border-radius:50%;cursor:pointer}
+.reading-dialog :is(input,select) {inline-size:100%;min-height:48px;margin-block:16px 8px;padding-inline:14px;border:1px solid #82998d;background:white;border-radius:9px;color:#172f2a}
+.reading-dialog output {display:block;color:#53685c;font-size:14px;margin-block:6px}
+.reading-results button {inline-size:100%;border:0;border-block-end:1px solid #ced6ca;background:transparent;color:#172f2a;padding:12px 8px;text-align:start;cursor:pointer}
+.reading-results button:is(:hover,:focus-visible){background:#e7eee8}
+.reading-results small {color:#50665b;text-align:end}
+.reading-chart>div {flex-wrap:wrap;padding-block:18px;border-block-end:1px solid #ced6ca}
+.reading-chart bdi {font-size:1.5em;font-weight:700;font-variant-numeric:tabular-nums}
+.reading-track {width:100%;height:12px;background:#dfe7df;border-radius:99px;overflow:hidden}
+.reading-track i {display:block;height:100%;background:#396556;transform-origin:right}
+.reading-chart>div:nth-child(even) .reading-track i {background:#775336}
+.reading-dialog :focus-visible,.ux-section-search:focus-visible,.reading-action:focus-visible {outline:3px solid #927021;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-appearance-motion=off]) .reading-track i {animation:reading-grow 280ms ease-out}
+  html:not([data-appearance-motion=off]) .reading-dialog[open] {animation:reading-enter 180ms ease-out}
+}
+@keyframes reading-grow {from{transform:scaleX(0)}}
+@keyframes reading-enter {from{transform:translateY(8px);opacity:.7}}
+@media print {.reading-dialog,.ux-section-search,.reading-action{display:none!important}}
+#heroMetrics .reading-drill {
+  display:inline-flex;align-items:center;align-self:stretch;justify-content:space-between;
+  min-height:44px;margin-block-start:auto;padding:8px 0 0;border:0;border-block-start:1px solid currentColor;
+  border-radius:0;background:none;color:inherit;text-align:start;font:inherit;font-weight:650;cursor:pointer;
+}
+#heroMetrics .reading-drill:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media print {#heroMetrics .reading-drill{display:none!important}}

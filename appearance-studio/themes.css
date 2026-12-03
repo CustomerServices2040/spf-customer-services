@@ -299,3 +299,113 @@ html[data-bs-type] #methodology .journey-strip li b{
  html[data-bs-type] #methodology .journey-strip li{grid-template-columns:2.3em 1fr;text-align:start;justify-items:start;align-items:center}
  html[data-bs-type] #methodology .journey-strip li:not(:last-child)::after{inset-inline-start:calc(5px + 1em);top:50%;width:2px;height:100%}
 }
+
+/* Layouts use the current palette. Rules only address visible dashboard grids. */
+html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) {
+  --reading-ink:var(--bt-brand,#214a40);
+  --reading-paper:var(--bt-canvas,#f5f3eb);
+  --reading-line:var(--bt-line,#ced6ca);
+}
+@layer busola {
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview:not([hidden]) {
+    display:grid!important; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;
+    align-items:center!important; gap:clamp(20px,4vw,76px)!important;
+    padding:clamp(24px,3.5vw,64px)!important; border-radius:20px!important;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas])[data-busola-theme=original] #overview {
+    background:var(--bt-deep,#214a40)!important; color:white!important;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas])[data-busola-theme=original] #overview :is(h2,p,span,small,em) {
+    color:inherit; -webkit-text-fill-color:currentColor;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview .impact-number {
+    border-inline-start:1px solid #b6c5b280; padding-inline-start:clamp(14px,2.4vw,42px);
+  }
+  html[data-busola-layout=editorial] #heroMetrics:not([hidden]) {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:clamp(12px,1.8vw,26px)!important;
+  }
+  html[data-busola-layout=editorial] #heroMetrics .metric-card {
+    align-items:start!important; text-align:start!important; padding:clamp(18px,2.2vw,38px)!important;
+    border-inline-start:4px solid var(--bt-gold,#a78545)!important;
+    border-radius:var(--bs-user-radius,14px)!important;
+  }
+  html[data-busola-layout=editorial] #heroMetrics .metric-card :is(strong,.metric-top,.trend) {
+    margin-inline:0!important; text-align:start!important; justify-content:space-between!important;
+  }
+  html[data-busola-layout=editorial] :is(.mission-grid,.channel-story-grid,.community-story-grid-v2,.coverage-layout) {
+    grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important; align-items:start;
+  }
+  html[data-busola-layout=editorial] .section-block .section-heading {
+    border-block-end:1px solid var(--reading-line); padding-block-end:var(--bs-space-4); margin-block-end:var(--bs-space-6);
+  }
+  html[data-busola-layout=atlas] #heroMetrics:not([hidden]) {
+    grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:8px!important;
+  }
+  html[data-busola-layout=atlas] #heroMetrics .metric-card {
+    border-radius:var(--bs-user-radius,8px)!important; border-block-start:4px solid var(--bt-gold,#a78545)!important;
+    padding:var(--bs-user-padding,16px)!important;
+  }
+  html[data-busola-layout=atlas] #heroMetrics .metric-card>strong {font-variant-numeric:tabular-nums; letter-spacing:-.025em}
+  html[data-busola-layout=atlas] :is(.risk-cards,.recognition-grid,.service-achievement-grid,.report-catalog,.practices-grid) {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
+    gap:var(--bs-space-3)!important; align-items:stretch;
+  }
+  html[data-busola-layout=atlas] .section-block .section-heading {
+    border-inline-start:4px solid var(--bt-gold,#a78545); padding-inline-start:var(--bs-space-4);
+  }
+  html[data-busola-layout=atlas] :is(th,td) {font-variant-numeric:tabular-nums; padding-block:.55em}
+  @media(max-width:1000px) {
+    html[data-busola-layout=atlas] #heroMetrics:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  }
+  @media(max-width:700px) {
+    html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview:not([hidden]),
+    html[data-busola-layout=editorial] :is(.mission-grid,.channel-story-grid,.community-story-grid-v2,.coverage-layout) {
+      grid-template-columns:minmax(0,1fr)!important;
+    }
+    html:is([data-busola-layout=editorial],[data-busola-layout=atlas]) #overview .impact-number {
+      border-inline-start:0; border-block-start:1px solid #b6c5b280; padding-block-start:16px; padding-inline-start:0;
+    }
+    html[data-busola-layout=editorial] #heroMetrics:not([hidden]) {grid-template-columns:minmax(0,1fr)!important}
+  }
+  @media(max-width:520px) {
+    html[data-busola-layout=atlas] #heroMetrics:not([hidden]) {grid-template-columns:minmax(0,1fr)!important}
+  }
+}
+
+@layer busola {
+  html[data-busola-layout=editorial][data-busola-theme=original] #overview :is(.hero-copy,.impact-number),
+  html[data-busola-layout=atlas][data-busola-theme=original] #overview :is(.hero-copy,.impact-number) {min-width:0;isolation:isolate}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas])[data-busola-theme=original] #overview .impact-number {
+    width:auto!important; max-width:100%; min-height:0!important; height:auto!important; justify-self:stretch;
+    border:0!important; border-inline-start:1px solid #b4c5b7!important; border-radius:0!important;
+    background:none!important; box-shadow:none!important; padding:12px clamp(16px,2.5vw,42px)!important;
+  }
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas])[data-busola-theme=original] #overview .impact-number::before,
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas])[data-busola-theme=original] #overview .impact-number::after {content:none!important}
+  html:is([data-busola-layout=editorial],[data-busola-layout=atlas])[data-busola-theme=original] #overview .impact-number strong {
+    color:var(--bt-gold,#e8d4a6)!important; -webkit-text-fill-color:currentColor!important;
+  }
+  html[data-busola-layout=atlas] #overview:not([hidden]) {grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;padding:clamp(18px,2.4vw,38px)!important}
+  html[data-busola-layout=atlas] #overview h2 {font-size:calc(clamp(25px,2.7vw,44px)*var(--bs-user-scale,1))!important}
+  html[data-busola-layout=atlas] #overview .impact-number strong {font-size:calc(clamp(38px,4.4vw,68px)*var(--bs-user-numbers,1))!important}
+  @media(max-width:700px) {
+    html[data-busola-layout=atlas] #overview:not([hidden]){grid-template-columns:1fr!important}
+    html:is([data-busola-layout=editorial],[data-busola-layout=atlas])[data-busola-theme=original] #overview .impact-number {
+      border-inline-start:0!important; border-block-start:1px solid #b4c5b7!important;
+    }
+  }
+}
+
+@layer busola {
+  html[data-busola-layout=editorial] :is(#projects .future-projects-grid,#risk-register .risk-cards,#achievements .timeline) {
+    gap:var(--bs-space-6)!important;
+  }
+  html[data-busola-layout=editorial] :is(.catalog-heading,.achievement-section-heading,.recognition-results-head,.tajawob-challenges-heading) {
+    border-block-end:1px solid var(--reading-line); padding-block-end:12px;
+  }
+  html[data-busola-layout=atlas] :is(.future-projects-grid,.cc-grid,.risk-cards,.tj-analysis) {gap:12px!important}
+  :host-context([data-busola-layout=atlas]) .comm-shell :is(.kpis,.platforms,.initiatives) {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important; gap:12px!important;
+  }
+  :host-context([data-busola-layout=editorial]) .comm-shell :is(.cards,.grid2) {gap:clamp(16px,2vw,32px)!important}
+}
