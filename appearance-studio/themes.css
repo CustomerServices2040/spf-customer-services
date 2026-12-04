@@ -10,9 +10,9 @@ html[data-bs-type]{
  --bs-type-hero:clamp(48px,6vw,88px);--bs-type-kpi:clamp(36px,4.2vw,60px);--bs-type-secondary:clamp(26px,2.5vw,34px);--bs-type-table:clamp(16px,1.25vw,18px);
 }
 
-html[data-busola-theme=green][data-bs-active]{--bs-accent:#E5C486;--bs-canvas:#243F36;--bs-surface:#3A564C;--bs-raised:#304C41;--bs-muted:#D5E0D9;--bs-light:#F7F7F3;--bs-ink:#172D25;--bs-light-muted:#475B51;--bs-line:#718A7D;--bs-light-line:#B7C8BE;--bs-series:#98BDAA;--bs-series-secondary:#D9C8D0}
-html[data-busola-theme=navy][data-bs-active]{--bs-accent:#D9B777;--bs-canvas:#0F172A;--bs-surface:#1E293B;--bs-raised:#334155;--bs-muted:#CBD5E1;--bs-light:#F7F7F3;--bs-ink:#0F172A;--bs-light-muted:#475569;--bs-line:#64748B;--bs-light-line:#A6B2C3;--bs-series:#94A3B8;--bs-series-secondary:#A5BCCF}
-html[data-busola-theme=burgundy][data-bs-active]{--bs-accent:#E1BA8A;--bs-canvas:#45182E;--bs-surface:#6C2947;--bs-raised:#59213B;--bs-muted:#EADBE2;--bs-light:#F5EEF1;--bs-ink:#45182E;--bs-light-muted:#71515F;--bs-line:#B78299;--bs-light-line:#C5AAB7;--bs-series:#DBAFBF;--bs-series-secondary:#B4C6BB}
+html[data-busola-theme=green][data-bs-active]{--bs-accent:#F0CC83;--bs-canvas:#243F36;--bs-surface:#3A564C;--bs-raised:#304C41;--bs-muted:#D5E0D9;--bs-light:#EDF4EF;--bs-ink:#172D25;--bs-light-muted:#43584C;--bs-accent-ink:#765015;--bs-line:#718A7D;--bs-light-line:#B7C8BE;--bs-series:#98BDAA;--bs-series-secondary:#D9C8D0}
+html[data-busola-theme=navy][data-bs-active]{--bs-accent:#F3CF83;--bs-canvas:#0F172A;--bs-surface:#1E293B;--bs-raised:#334155;--bs-muted:#CBD5E1;--bs-light:#F0F4FA;--bs-ink:#142238;--bs-light-muted:#41546B;--bs-accent-ink:#795015;--bs-line:#64748B;--bs-light-line:#A6B2C3;--bs-series:#94A3B8;--bs-series-secondary:#A5BCCF}
+html[data-busola-theme=burgundy][data-bs-active]{--bs-accent:#F2CA88;--bs-canvas:#45182E;--bs-surface:#6C2947;--bs-raised:#59213B;--bs-muted:#EADBE2;--bs-light:#F8EEF2;--bs-ink:#431C30;--bs-light-muted:#674452;--bs-accent-ink:#775015;--bs-line:#B78299;--bs-light-line:#C5AAB7;--bs-series:#DBAFBF;--bs-series-secondary:#B4C6BB}
 html[data-bs-active]{
  --bs-text:#F7F7F3;--bs-accent:#CCA862;--bs-accent-ink:#75551B;
  --green:var(--bs-surface);--green-2:var(--bs-canvas);--gold:var(--bs-accent);--gold-2:var(--bs-accent);--purple:var(--bs-series-secondary);--ink:var(--bs-text);--muted:var(--bs-muted);--surface:var(--bs-surface);--line:var(--bs-line);--bs-context-text:var(--bs-text);--bs-context-heading:var(--bs-user-heading,var(--bs-text));--bs-context-muted:var(--bs-muted);--bs-context-accent:var(--bs-accent);--bs-context-surface:var(--bs-surface);--bs-context-soft:var(--bs-raised);--bs-context-line:var(--bs-line);
@@ -298,4 +298,31 @@ html[data-bs-type] #methodology .journey-strip li b{
  html[data-bs-type] #methodology .journey-strip ol{grid-template-columns:1fr}
  html[data-bs-type] #methodology .journey-strip li{grid-template-columns:2.3em 1fr;text-align:start;justify-items:start;align-items:center}
  html[data-bs-type] #methodology .journey-strip li:not(:last-child)::after{inset-inline-start:calc(5px + 1em);top:50%;width:2px;height:100%}
+}
+
+/* The optional institutional palettes use a dark canvas, tinted reading cards and
+   two gold tones. Large metrics lead; supporting copy keeps its reading color. */
+@media screen {
+ @layer busola {
+  html[data-bs-active] :is(#heroMetrics>.metric-card,.contact-kpi-grid>*,.workload-metrics>*,.cc-metric,.media-stat-strip>article,.forum-masthead~main .page-intro,[data-bs-component].hero-stat) {
+   --bs-context-text:var(--bs-ink);--bs-context-heading:var(--bs-ink);
+   --bs-context-muted:var(--bs-light-muted);--bs-context-accent:var(--bs-accent-ink);
+   --bs-context-surface:var(--bs-light);--bs-context-line:var(--bs-light-line);
+   --bs-context-soft:color-mix(in srgb,var(--bs-light) 90%,var(--bs-surface));
+   background:var(--bs-context-surface)!important;border-color:var(--bs-context-line)!important;
+  }
+  html[data-bs-active] :is(#heroMetrics>.metric-card,.contact-kpi-grid>*,.workload-metrics>*,.cc-metric,.media-stat-strip>article,[data-bs-component].hero-stat) {
+   box-shadow:inset 0 3px var(--bs-accent)!important;
+  }
+  html[data-bs-active] :is([data-bs-kpi],[data-bs-kpi] :is(b,strong,em,[data-motion-number]),.workload-metrics .workload-number,.gov-metrics strong,.work-row b,.branch-secondary strong,.hero-stat>strong,.future-orbit>strong) {
+   color:var(--bs-context-accent)!important;
+   -webkit-text-fill-color:currentColor!important;
+  }
+  html[data-bs-active] [data-bs-kpi] small {color:var(--bs-context-muted)!important}
+  html[data-bs-active] #overview > .hero-copy > h2 {color:var(--bs-context-text)!important}
+  html[data-bs-active] #overview .hero-meta > span {color:var(--bs-context-accent)!important}
+  html[data-bs-active] :is(.micro-bar>i,.cc-progress>i,.cc-response-track>i,.work-row>i>em) {
+   background:var(--bs-context-accent)!important;
+  }
+ }
 }

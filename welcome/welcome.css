@@ -163,7 +163,10 @@
   --base:var(--bs-canvas,#243f36);
   --veil:var(--bs-user-card,var(--bs-surface,#3a564c));
   --line:var(--bs-line,#718a7d);
-  --metal:var(--bs-accent,#e5c486);
+  --metal:var(--bs-accent,#f0cc83);
+}
+.bw[data-context]:is([data-theme=green],[data-theme=navy],[data-theme=burgundy]) :is(.bw-totals dd,.bw-copy h2){
+  color:var(--metal);
 }
 .bw[data-context]:is([data-theme=green],[data-theme=navy],[data-theme=burgundy]) .bw-wash{
   background:linear-gradient(110deg,color-mix(in srgb,var(--veil) 40%,transparent) 0%,
