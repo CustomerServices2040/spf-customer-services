@@ -10,20 +10,16 @@
   let last=0,start=0,until=0,slow=0,measured=0,previous=0,loaded=false;
   const point={x:9,y:9},smooth={x:9,y:9};
   const canvas=document.createElement('canvas');canvas.className='bw-particles';canvas.setAttribute('aria-hidden','true');
-  const control=document.createElement('button');control.className='bw-motion-toggle';control.type='button';control.textContent='تثبيت المشهد';control.setAttribute('aria-pressed','false');
-  const hint=document.createElement('p');hint.className='bw-interaction-hint';hint.textContent=forum?'حرك المؤشر لاستكشاف امتداد الأثر':'حرك المؤشر حول البوصلة';
-  root.querySelector('figure').append(hint);root.querySelector('.bw-brand').after(control);
-  const weak=()=>small.matches||navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
+  const weak=()=>!forum&&(small.matches||navigator.connection?.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2));
   const allowed=()=>!disposed&&!unavailable&&!paused&&!weak()&&!media.matches&&root.dataset.motion!=='off'&&!document.hidden&&visible;
   function stop(){cancelAnimationFrame(raf);raf=0;if(renderer)canvas.hidden=true;root.classList.remove('bw-blueprint-active');}
-  function sync(){const can=allowed();control.hidden=unavailable||weak()||media.matches||root.dataset.motion==='off';hint.hidden=!can;control.textContent=paused?'تفعيل التفاعل':'تثبيت المشهد';control.setAttribute('aria-pressed',String(paused));if(!can)stop();else if(forum)root.classList.add('bw-blueprint-active');else if(loaded)wake();}
-  control.onclick=()=>{paused=!paused;sync();};
+  function sync(){if(!allowed())stop();else if(forum)root.classList.add('bw-blueprint-active');else if(loaded)wake();}
   let reveal=null;
   if(forum){
    reveal=document.createElement('div');reveal.className='bw-blueprint';reveal.setAttribute('aria-hidden','true');
    const artwork=target.querySelector('svg').cloneNode(true);artwork.querySelectorAll('defs,g').forEach(e=>e.remove());artwork.querySelector('image')?.removeAttribute('filter');reveal.append(artwork);target.append(reveal);
   }
-  function move(e){if(!allowed())return;const b=target.getBoundingClientRect();const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;if(forum){target.style.setProperty('--reveal-x',x*100+'%');target.style.setProperty('--reveal-y',y*100+'%');root.classList.add('bw-revealing');}else{point.x=(x-.5)*2.4;point.y=(.5-y)*2.4;wake();}}
+  function move(e){if(!allowed()||e.pointerType==='touch')return;const b=target.getBoundingClientRect();const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;if(forum){target.style.setProperty('--reveal-x',x*100+'%');target.style.setProperty('--reveal-y',y*100+'%');root.classList.add('bw-revealing');}else{point.x=(x-.5)*2.4;point.y=(.5-y)*2.4;wake();}}
   function leave(){point.x=point.y=9;root.classList.remove('bw-revealing');if(!forum&&allowed())wake();}
   target.addEventListener('pointermove',move,{passive:true});target.addEventListener('pointerleave',leave);
   function wake(){if(!allowed()||!renderer)return;canvas.hidden=false;until=performance.now()+1800;if(!raf){previous=0;raf=requestAnimationFrame(frame);}}
@@ -44,14 +40,14 @@
     scene.add(new T.Points(geometry,material));three={scene,camera};target.append(canvas);loaded=true;start=performance.now();
     const resize=()=>{if(disposed||!renderer)return;const b=target.getBoundingClientRect();renderer.setSize(Math.max(1,b.width),Math.max(1,b.height),false);wake();};observer=new ResizeObserver(resize);observer.observe(target);resize();
     canvas.addEventListener('webglcontextlost',lost);
-   }catch{unavailable=true;paused=true;stop();control.hidden=true;hint.hidden=true;renderer?.dispose();renderer=null;}
+   }catch{unavailable=true;paused=true;stop();renderer?.dispose();renderer=null;}
   }
-  function lost(e){e.preventDefault();unavailable=true;paused=true;sync();control.hidden=true;}
+  function lost(e){e.preventDefault();unavailable=true;paused=true;sync();}
   const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();});intersection.observe(target);
   const mutation=new MutationObserver(sync);mutation.observe(root,{attributes:true,attributeFilter:['data-motion']});
   media.addEventListener('change',sync);small.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
   sync();init();
-  return {destroy(){disposed=true;stop();observer?.disconnect();intersection.disconnect();mutation.disconnect();media.removeEventListener('change',sync);small.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);target.removeEventListener('pointermove',move);target.removeEventListener('pointerleave',leave);canvas.removeEventListener('webglcontextlost',lost);geometry?.dispose();material?.dispose();renderer?.dispose();canvas.remove();control.remove();hint.remove();reveal?.remove();}};
+  return {destroy(){disposed=true;stop();observer?.disconnect();intersection.disconnect();mutation.disconnect();media.removeEventListener('change',sync);small.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);target.removeEventListener('pointermove',move);target.removeEventListener('pointerleave',leave);canvas.removeEventListener('webglcontextlost',lost);geometry?.dispose();material?.dispose();renderer?.dispose();canvas.remove();reveal?.remove();}};
  }
  window.BusolaSignatureFX={mount};
 })();

@@ -6,3 +6,6 @@ html.as-studio-open .hero-metrics{grid-template-columns:repeat(auto-fit,minmax(m
 
 @media(max-width:700px){html.as-enabled .topbar{grid-template-columns:38px minmax(0,1fr) 120px!important}html.as-enabled .topbar .as-palette{width:36px;height:40px;min-width:36px}html.as-enabled .topbar .top-actions{min-width:120px;gap:6px!important}html.as-enabled .page-heading{overflow-wrap:break-word}}
 html.presentation-fullscreen.as-enabled .topbar .top-actions>.as-palette{display:grid!important;visibility:visible!important}
+
+#appearance-studio .as-swatches-balanced{display:grid;grid-template-columns:6fr 3fr 1fr;gap:0;overflow:hidden;width:min(100%,114px);border-radius:4px}
+#appearance-studio .as-swatches-balanced i{width:100%;border-radius:0}

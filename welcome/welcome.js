@@ -20,7 +20,7 @@
   const forumDefaults = {
     ...defaults, title:'ملتقى دوائر المحافظات', slogan:'رؤية واحدة، وجهود متكاملة، وأثر ممتد.',
     intro:'ملتقى يجمع القيادات المؤسسية والميدانية لتوحيد الجهود، وتبادل الخبرات، ورسم ملامح المستقبل.',
-    action:'دخول الملتقى', registration:'تسجيل وصول المشاركين', officeLabel:'دوائر الحماية الاجتماعية بالمحافظات',
+    action:'دخول الملتقى', officeLabel:'دوائر الحماية الاجتماعية بالمحافظات',
     staffLabel:'موظفو دوائر المحافظات', opacity:.45
   };
   // Map positions are in the coordinate system of the approved 724 × 940 map.
@@ -75,7 +75,7 @@
       <image href="${asset('../forum/assets/meeting-logo.png')}" width="595" height="187" filter="url(#bw-forum-ink)"/>
     </svg>` : `<img src="${asset('spf-logo.webp')}" alt="شعار صندوق الحماية الاجتماعية">`;
     const brand='<header class="bw-brand">'+logoMarkup+'<div><strong></strong><span></span></div></header>';
-    const copy='<div class="bw-copy"><h1></h1><h2></h2><p></p><div class="bw-actions"><button class="bw-go" type="button" autofocus><b></b></button>'+(forum?'<a class="bw-checkin">'+icon('gate')+'<span></span></a>':'')+'</div></div>';
+    const copy='<div class="bw-copy"><h1></h1><h2></h2><p></p><div class="bw-actions"><button class="bw-go" type="button" autofocus><b></b></button></div></div>';
     const bearings=axes.map(key=>'<button type="button" class="bw-axis bw-'+key+'" data-axis="'+key+'">'+icon(key)+'<span></span></button>').join('');
     const instrument='<figure class="bw-instrument"><div class="bw-map">'+bearings+'<div class="bw-dial"></div></div><figcaption class="bw-message" aria-live="polite"></figcaption></figure>';
     const territory='<figure class="bw-atlas"><div class="bw-cartography">'+atlas()+'</div><figcaption><dl class="bw-totals"><div><dt data-office-label></dt><dd data-offices></dd></div><div><dt data-staff-label></dt><dd data-staff></dd></div></dl></figcaption></figure>';
@@ -96,7 +96,6 @@
       const offices = Object.entries(records || {}).filter(([key]) => key !== 'all');
       get('[data-offices]').textContent = offices.length || provinces.length;
       get('[data-staff]').textContent = records?.all?.staff ?? 169;
-      get('.bw-checkin').href=asset('../forum/arrival/checkin.html');
     } else {
       for (const b of root.querySelectorAll('[data-axis]')) b.onclick=()=>{root.classList.add('bw-engaged');selectAxis(b.dataset.axis)};
     }
@@ -106,7 +105,7 @@
       root.dataset.motion=config.motion?'on':'off';
       for (const key of ['side','brand','align']) root.dataset[key]=config[key];
       for (const key of ['pitch','scale','logo','gap','shine']) root.style.setProperty('--'+key,config[key]);
-      for (const [key,value] of Object.entries({photo:config.opacity,pos:config.pos+'%',turn:config.speed+'s',radius:config.radius+'px',type:config.font==='inheritStudio'?'var(--bs-user-font,"DIN Next LT Arabic"),BusolaWelcome,Tahoma,sans-serif':config.font+',Tahoma,sans-serif',metal:config.metal,base:config.background,veil:config.surface})) {
+      for (const [key,value] of Object.entries({photo:config.opacity,pos:config.pos+'%',turn:config.speed+'s',radius:config.radius+'px',type:config.font==='inheritStudio'?'var(--bs-user-font,"DIN Next LT Arabic"),BusolaWelcome,Tahoma,sans-serif':config.font+',Tahoma,sans-serif',metal:/^(green|navy|burgundy)$/.test(root.dataset.theme)&&config.metal===defaults.metal?'':config.metal,base:config.background,veil:config.surface})) {
         if(value!=='' && value!=null) root.style.setProperty('--'+key,value);else root.style.removeProperty('--'+key);
       }
       for (const [selector,key] of Object.entries({'.bw-brand strong':'org','.bw-brand span':'unit','h1':'title','h2':'slogan','.bw-copy p':'intro','.bw-go b':'action'})) get(selector).textContent=config[key];
@@ -115,7 +114,6 @@
       photo.style.backgroundImage=/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(config.picture)?'url('+config.picture+')':'';
       const figure=get('figure');figure.hidden=!config.compass;root.classList.toggle('bw-text-only',figure.hidden);
       if (forum) {
-        get('.bw-checkin span').textContent=config.registration;
         get('[data-office-label]').textContent=config.officeLabel;
         get('[data-staff-label]').textContent=config.staffLabel;
         get('.bw-atlas figcaption').hidden=!config.concepts;
@@ -139,7 +137,7 @@
       const original={...config};const dialog=document.createElement('dialog');editor=dialog;dialog.className='bwe';dialog.dir='rtl';dialog.setAttribute('aria-label','تحرير التجربة الافتتاحية');host.append(dialog);
       dialog.innerHTML='<h2>تحرير التجربة الافتتاحية</h2><div class="fields"></div><p role="status"></p><footer><button type="button" data-save>حفظ</button><button type="button" data-reset>استعادة الافتراضي</button><button type="button" data-close>إلغاء</button></footer>';
       const groups=[
-        ['المحتوى',[...(!forum?[['variant','التصور',variants]]:[]),['org','اسم المؤسسة'],['unit','اسم المديرية'],['title','العنوان'],['slogan','العبارة المؤسسية'],['intro','الوصف'],...(forum?[['registration','رابط المشارك'],['officeLabel','عنوان عدد الدوائر'],['staffLabel','عنوان عدد الموظفين']]:axes.flatMap((key,i)=>[[key,'اسم المحور · '+defaults[key]],[key+'Message','رسالة '+defaults[key]],['domain'+i,'مجال المنصة · '+(i+1)]])),['action','زر الدخول']]],
+        ['المحتوى',[...(!forum?[['variant','التصور',variants]]:[]),['org','اسم المؤسسة'],['unit','اسم المديرية'],['title','العنوان'],['slogan','العبارة المؤسسية'],['intro','الوصف'],...(forum?[['officeLabel','عنوان عدد الدوائر'],['staffLabel','عنوان عدد الموظفين']]:axes.flatMap((key,i)=>[[key,'اسم المحور · '+defaults[key]],[key+'Message','رسالة '+defaults[key]],['domain'+i,'مجال المنصة · '+(i+1)]])),['action','زر الدخول']]],
         ['المظهر',[['font','الخط',{inheritStudio:'خط المنصة',BusolaWelcome:'IBM Plex Sans Arabic',Tahoma:'Tahoma',Arial:'Arial'}],['pitch','حجم النص',[.8,1.3,.05]],['background','لون الخلفية','color'],['surface','لون التدرج','color'],['metal','لون الإبراز','color'],['scale',forum?'حجم الخريطة':'حجم البوصلة',[.7,1.15,.05]],['side','توزيع الرسم والنص',{right:'اعتيادي',left:'معكوس'}],['logo','حجم الشعار',[.7,1.5,.05]],['brand','موضع الشعار',{start:'يمين',end:'يسار'}],['align','محاذاة النص',{start:'يمين',center:'وسط'}],['gap','المسافات',[.6,1.4,.1]],['radius','استدارة الزر',[0,40,1]]]],
         ['الصورة والحركة',[['picture','استبدال الصورة','file'],['pos','موضع الصورة',[0,100,1]],['opacity','شفافية الصورة',[0,1,.01]],['shine','التوهج',[0,.5,.01]],['speed','مدة حركة الرسم بالثواني',[.4,2.5,.1]]]],
         ['الظهور',[['enabled','تفعيل الواجهة'],['motion','تفعيل الحركة'],['photo','الصورة'],['crest','الشعار'],['compass',forum?'الخريطة':'البوصلة'],['concepts','المفاهيم']]]

@@ -104,3 +104,23 @@ html[data-busola-theme="meeting-dark"] body {
   background: var(--bt-canvas, #243a32) url("assets/meeting-table.webp") center / cover no-repeat fixed;
   background-blend-mode: normal;
 }
+
+/* Same organization lockup and divider as the welcome screen. */
+:is(.forum-masthead,.forum-participant-brand) .meeting-brand-copy{
+  display:grid;min-width:0;gap:2px;line-height:1.45;padding-inline-start:clamp(7px,1vw,14px);
+  border-inline-start:1px solid #b6c3bc;
+}
+:is(.forum-masthead,.forum-participant-brand) .meeting-brand-copy :is(b,small){display:block;white-space:normal}
+html[data-forum-appearance] .forum-participant-brand img.meeting-logo{display:block;width:clamp(76px,13vw,165px);height:auto;object-fit:contain;border:0;padding:0}
+html[data-forum-appearance] .forum-participant-brand{color:#273833;background:white}
+html[data-forum-appearance] .forum-participant-brand .meeting-brand-copy :is(b,small){color:#273833}
+@media(max-width:430px){
+  .forum-masthead .meeting-brand-copy b{font-size:clamp(12px,3.65vw,17px)}
+  .forum-masthead .meeting-brand-copy small{font-size:clamp(9px,2.6vw,11px)}
+}
+
+/* Keep the photographic dark variant subdued under existing light reading surfaces. */
+html[data-busola-theme="meeting-dark"] body{
+  background-color:var(--bt-canvas,#243a32);
+  background-image:linear-gradient(#243a32df,#243a32eb),url("assets/meeting-table.webp");
+}

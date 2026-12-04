@@ -10,9 +10,9 @@ html[data-bs-type]{
  --bs-type-hero:clamp(48px,6vw,88px);--bs-type-kpi:clamp(36px,4.2vw,60px);--bs-type-secondary:clamp(26px,2.5vw,34px);--bs-type-table:clamp(16px,1.25vw,18px);
 }
 
-html[data-busola-theme=green]{--bs-canvas:#243F36;--bs-surface:#3A564C;--bs-raised:#304C41;--bs-muted:#D5E0D9;--bs-light:#F7F7F3;--bs-ink:#172D25;--bs-light-muted:#475B51;--bs-line:#718A7D;--bs-light-line:#B7C8BE;--bs-series:#98BDAA;--bs-series-secondary:#D9C8D0}
-html[data-busola-theme=navy]{--bs-canvas:#0F172A;--bs-surface:#1E293B;--bs-raised:#334155;--bs-muted:#CBD5E1;--bs-light:#F7F7F3;--bs-ink:#0F172A;--bs-light-muted:#475569;--bs-line:#64748B;--bs-light-line:#A6B2C3;--bs-series:#94A3B8;--bs-series-secondary:#A5BCCF}
-html[data-busola-theme=burgundy]{--bs-canvas:#45182E;--bs-surface:#6C2947;--bs-raised:#59213B;--bs-muted:#EADBE2;--bs-light:#F5EEF1;--bs-ink:#45182E;--bs-light-muted:#71515F;--bs-line:#B78299;--bs-light-line:#C5AAB7;--bs-series:#DBAFBF;--bs-series-secondary:#B4C6BB}
+html[data-busola-theme=green][data-bs-active]{--bs-accent:#E5C486;--bs-canvas:#243F36;--bs-surface:#3A564C;--bs-raised:#304C41;--bs-muted:#D5E0D9;--bs-light:#F7F7F3;--bs-ink:#172D25;--bs-light-muted:#475B51;--bs-line:#718A7D;--bs-light-line:#B7C8BE;--bs-series:#98BDAA;--bs-series-secondary:#D9C8D0}
+html[data-busola-theme=navy][data-bs-active]{--bs-accent:#D9B777;--bs-canvas:#0F172A;--bs-surface:#1E293B;--bs-raised:#334155;--bs-muted:#CBD5E1;--bs-light:#F7F7F3;--bs-ink:#0F172A;--bs-light-muted:#475569;--bs-line:#64748B;--bs-light-line:#A6B2C3;--bs-series:#94A3B8;--bs-series-secondary:#A5BCCF}
+html[data-busola-theme=burgundy][data-bs-active]{--bs-accent:#E1BA8A;--bs-canvas:#45182E;--bs-surface:#6C2947;--bs-raised:#59213B;--bs-muted:#EADBE2;--bs-light:#F5EEF1;--bs-ink:#45182E;--bs-light-muted:#71515F;--bs-line:#B78299;--bs-light-line:#C5AAB7;--bs-series:#DBAFBF;--bs-series-secondary:#B4C6BB}
 html[data-bs-active]{
  --bs-text:#F7F7F3;--bs-accent:#CCA862;--bs-accent-ink:#75551B;
  --green:var(--bs-surface);--green-2:var(--bs-canvas);--gold:var(--bs-accent);--gold-2:var(--bs-accent);--purple:var(--bs-series-secondary);--ink:var(--bs-text);--muted:var(--bs-muted);--surface:var(--bs-surface);--line:var(--bs-line);--bs-context-text:var(--bs-text);--bs-context-heading:var(--bs-user-heading,var(--bs-text));--bs-context-muted:var(--bs-muted);--bs-context-accent:var(--bs-accent);--bs-context-surface:var(--bs-surface);--bs-context-soft:var(--bs-raised);--bs-context-line:var(--bs-line);

@@ -157,3 +157,17 @@
 .bw[data-context=forum] .bw-photo{opacity:calc(var(--photo)*.7)}
 @media(min-width:1000px){.bw[data-context=forum] .bw-copy h1{font-size:calc(clamp(44px,4.6vw,176px)*var(--pitch))}}
 @media(max-width:767px),(prefers-reduced-motion:reduce){.bw-particles,.bw-blueprint,.bw-motion-toggle,.bw-interaction-hint{display:none!important}.bw-leaving .bw-instrument{transform:none;transition:none}}
+
+/* Use the same canvas / card / accent roles as the selected studio preset. */
+.bw[data-context]:is([data-theme=green],[data-theme=navy],[data-theme=burgundy]){
+  --base:var(--bs-canvas,#243f36);
+  --veil:var(--bs-user-card,var(--bs-surface,#3a564c));
+  --line:var(--bs-line,#718a7d);
+  --metal:var(--bs-accent,#e5c486);
+}
+.bw[data-context]:is([data-theme=green],[data-theme=navy],[data-theme=burgundy]) .bw-wash{
+  background:linear-gradient(110deg,color-mix(in srgb,var(--veil) 40%,transparent) 0%,
+    color-mix(in srgb,var(--base) 78%,var(--veil)) 60%,var(--base) 92%);
+}
+.bw[data-context=forum][data-theme=meeting-dark]{--base:#243a32;--veil:#364d44;--line:#a9bcaf}
+.bw[data-context=forum][data-theme=meeting-dark] .bw-wash{background:linear-gradient(110deg,#364d4455,#243a32cc 59%,#243a32)}

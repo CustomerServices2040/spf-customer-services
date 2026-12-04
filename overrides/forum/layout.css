@@ -116,3 +116,43 @@ html[data-forum-appearance] :is(.future-axis-nav,.stage-track) button:focus-visi
  html[data-forum-appearance] :is(.site-header,body>main,.main-nav){max-width:min(93vw,3300px)}
  html[data-forum-appearance] .page :is(.purpose-copy,.arrival-copy,.activity-identity) h1{font-size:clamp(54px,2.5vw,110px)}
 }
+
+/* Numbered tab labels hug their own content rather than filling the title column. */
+html[data-forum-appearance] main .page :is(.page-intro,.practices-intro,.activity-identity,.purpose-copy) .eyebrow{
+  align-self:flex-start;justify-self:start;inline-size:fit-content;max-inline-size:100%;
+}
+
+/* Keep the three service numbers aligned and consistently scaled at all widths. */
+html[data-forum-appearance] #map .branch-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+html[data-forum-appearance] #map .branch-stat-grid .branch-stat{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(2.2em,auto) 1fr;
+  justify-items:center;align-items:center;align-content:center;min-block-size:150px;
+  grid-row:auto;text-align:center;transform:none;padding:14px 9px;gap:5px 0;
+}
+html[data-forum-appearance] #map .branch-stat-grid .branch-stat .stat-symbol{position:static;inset:auto;grid-row:1;margin:0}
+html[data-forum-appearance] #map .branch-stat-grid .branch-stat>span:not(.stat-symbol){display:block;grid-row:2;min-height:0;padding:0;text-align:center}
+html[data-forum-appearance] #map .branch-stat-grid .branch-stat>strong{
+  display:flex;grid-row:3;align-items:center;justify-content:center;margin:0;inline-size:100%;
+  font-variant-numeric:tabular-nums;letter-spacing:normal;text-align:center;
+  font-size:calc(clamp(27px,3vw,46px)*var(--bs-user-numbers,1));line-height:1.15;
+}
+@media(max-width:580px){
+  html[data-forum-appearance] #map .branch-stat-grid{grid-template-columns:minmax(0,1fr)}
+  html[data-forum-appearance] #map .branch-stat-grid .branch-stat{min-block-size:128px}
+}
+@layer busola{
+  html[data-forum-appearance][data-bs-active] #map .branch-insights{
+    background:var(--bs-canvas)!important;border-color:var(--bs-line)!important;
+    --bs-context-text:var(--bs-text);--bs-context-muted:var(--bs-muted);--bs-context-heading:var(--bs-text);
+  }
+  html[data-forum-appearance][data-bs-active] #map .branch-stat-grid .branch-stat{
+    background:var(--bs-user-card,var(--bs-surface))!important;border-color:var(--bs-line)!important;box-shadow:none;
+    --bs-context-text:var(--bs-text);--bs-context-muted:var(--bs-muted);--bs-context-heading:var(--bs-text);
+  }
+  html[data-forum-appearance][data-bs-active] #map .branch-stat-grid .branch-stat>strong{
+    color:var(--bs-accent)!important;font-size:calc(clamp(27px,3vw,46px)*var(--bs-user-numbers,1))!important;
+  }
+  html[data-forum-appearance][data-bs-active] #map .branch-stat-grid .branch-stat>span:not(.stat-symbol){
+    color:var(--bs-context-text)!important;
+  }
+}
