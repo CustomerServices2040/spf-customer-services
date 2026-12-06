@@ -174,3 +174,9 @@
 }
 .bw[data-context=forum][data-theme=meeting-dark]{--base:#243a32;--veil:#364d44;--line:#a9bcaf}
 .bw[data-context=forum][data-theme=meeting-dark] .bw-wash{background:linear-gradient(110deg,#364d4455,#243a32cc 59%,#243a32)}
+
+
+.bw-domains button {display:flex;align-items:center;gap:.7em;min-width:0;min-height:46px;padding:.5em .8em;text-align:start;color:#fbf6ea;background:#10291edf;border:1px solid #98a598;border-radius:7px;font:inherit}
+.bw-domains button i {margin-inline-start:auto;color:#edce93;font-style:normal}
+.bw-domains button:hover,.bw-domains button:focus-visible {background:#354d3f;border-color:#f2dcaa}
+.bw-domains button:focus-visible {outline:2px solid #efd494;outline-offset:2px}

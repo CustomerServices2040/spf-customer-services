@@ -40,6 +40,59 @@
   const ordinal=n=>arabic(n).padStart(2,'٠');
   const attr=(item,field)=>'data-forum-edit="'+editKey(item.id,field)+'"';
 
+  // Read the current editorial values each time the presenter opens or filters the index.
+  const directory = document.createElement('dialog');
+  directory.className = 'ft-directory';
+  directory.setAttribute('aria-labelledby','ft-directory-title');
+  directory.innerHTML = `<header><h2 id="ft-directory-title">فهرس التوجّهات</h2>
+    <form method="dialog"><button type="submit" aria-label="إغلاق الفهرس">×</button></form></header>
+    <label>ابحث في التوجّهات والمبادرات<input type="search" autocomplete="off" dir="rtl"></label>
+    <output aria-live="polite"></output><div class="ft-directory-results"></div>`;
+  document.body.append(directory);
+  const search = directory.querySelector('input');
+  const results = directory.querySelector('.ft-directory-results');
+  const fold = text => String(text).normalize('NFKC').replace(/[\u064B-\u065F\u0670ـ]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).toLowerCase();
+  function updateDirectory() {
+    const words = fold(search.value.trim()).split(/\s+/);
+    const fragment = document.createDocumentFragment();
+    let count = 0;
+    model.forEach((axis, ai) => {
+      const name = window.ForumEditor?.value('future.axis.'+ai+'.title',axis.title) ?? axis.title;
+      const group = document.createElement('section');
+      const heading = document.createElement('h3');
+      heading.textContent = name;
+      group.append(heading);
+      for (const item of axis.items) {
+        const title = value(item,'title');
+        const terms = fold([item.id,ordinal(item.id),name,title,value(item,'project')].join(' '));
+        if (!words.every(word=>terms.includes(word))) continue;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.dataset.direction = String(item.id);
+        const number = document.createElement('bdi');
+        number.textContent = ordinal(item.id);
+        row.append(number,document.createTextNode(title));
+        group.append(row);
+        count++;
+      }
+      if (group.childElementCount > 1) fragment.append(group);
+    });
+    results.replaceChildren(fragment);
+    directory.querySelector('output').textContent = count ? 'عدد النتائج · '+arabic(count) : 'لا توجد نتائج. جرّب اسم المبادرة أو رقم التوجّه.';
+  }
+  search.addEventListener('input',updateDirectory);
+  search.addEventListener('keydown',event=>{
+    if (event.key==='ArrowDown') {event.preventDefault(); results.querySelector('button')?.focus();}
+    if (event.key==='Enter') {event.preventDefault(); results.querySelector('button')?.click();}
+  });
+  results.addEventListener('click',event=>{
+    const row = event.target.closest('[data-direction]');
+    if (!row) return;
+    directory.close();
+    select(Number(row.dataset.direction));
+  });
+
   function mapMarkup(){
     const cards=model.map((axis,ai)=>`
       <button type="button" class="ft-tile" style="--ft-index:${ai}" data-axis="${ai}" aria-label="المحور ${arabic(ai+1)}، ${esc(window.ForumEditor?.value("future.axis."+ai+".title",axis.title)??axis.title)}، ${arabic(axis.items.length)} توجهات">
@@ -48,7 +101,7 @@
         <span class="ft-tilefoot"><span>${arabic(axis.items.length)} توجّهات</span><span class="ft-arrow" aria-hidden="true">←</span></span>
       </button>`).join('');
     return `<header class="ft-hero">
-      <div><span class="ft-kicker">خريطة المحاور</span><h1>التوجهات المستقبلية</h1><p>اختر محورًا لاستعراض توجّهاته ومبادراته.</p></div>
+      <div><span class="ft-kicker">خريطة المحاور</span><h1>التوجهات المستقبلية</h1><p>اختر محورًا لاستعراض توجّهاته ومبادراته.</p><button type="button" class="ft-index-open" data-directory aria-haspopup="dialog">فهرس التوجّهات</button></div>
       <dl class="ft-stats"><div><dt>محاور</dt><dd>${arabic(model.length)}</dd></div><div><dt>توجّهًا</dt><dd>${arabic(all.length)}</dd></div></dl>
     </header><nav class="ft-map" aria-label="خريطة المحاور">${cards}</nav>`;
   }
@@ -100,7 +153,10 @@
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b||!root.contains(b)||b.disabled)return;
-    if(b.hasAttribute('data-back'))back();
+    if(e.target.closest('[contenteditable="true"]'))return;
+    if(b.hasAttribute('data-directory')){
+      search.value='';updateDirectory();directory.showModal();search.focus();
+    }else if(b.hasAttribute('data-back'))back();
     else if(b.hasAttribute('data-axis'))select(model[Number(b.dataset.axis)].items[0].id);
     else if(b.hasAttribute('data-item'))select(Number(b.dataset.item));
     else if(b.hasAttribute('data-move'))select(current+Number(b.dataset.move));
