@@ -84,3 +84,70 @@
  #future-experience .ft-nextbar button{padding:5px;font-size:.82rem}
  #future-experience .ft-list{grid-template-columns:1fr}
 }
+
+/* Managers Forum identity. Scope every colour and layout change to this tab. */
+#future-experience{
+ --ft-wine:#490b23;--ft-forest:#273f37;--ft-ink:#283933;--ft-muted:#52615a;
+ --ft-paper:#f7f0e9;--ft-panel:#fffdfa;--ft-border:#dfd3c9;--ft-gold:#f2cf87;
+ --ft-goldink:#795014;--ft-strong:var(--ft-wine);--ft-light:#fffaf3;
+}
+#future-experience[data-ft-axis="0"],#future-experience [data-axis="0"]{--axis-ink:#671937;--axis-end:#87294d;--axis-soft:#f8e9ef}
+#future-experience[data-ft-axis="1"],#future-experience [data-axis="1"]{--axis-ink:#244a3c;--axis-end:#3d6757;--axis-soft:#e9f2eb}
+#future-experience[data-ft-axis="2"],#future-experience [data-axis="2"]{--axis-ink:#67401f;--axis-end:#87562b;--axis-soft:#f8eedd}
+#future-experience[data-ft-axis="3"],#future-experience [data-axis="3"]{--axis-ink:#164e55;--axis-end:#2a646d;--axis-soft:#e7f2f2}
+#future-experience[data-ft-axis="4"],#future-experience [data-axis="4"]{--axis-ink:#5b315c;--axis-end:#794676;--axis-soft:#f4eaf5}
+#future-experience[data-ft-axis="5"],#future-experience [data-axis="5"]{--axis-ink:#343d64;--axis-end:#4c5884;--axis-soft:#ecedf6}
+#future-experience .ft-head{border-color:#d1b7bd;border-block-end:3px solid #b98339;background:linear-gradient(100deg,#f8e8ed,#fff8ee 57%,#f6e8ec)}
+#future-experience .ft-context{color:var(--ft-wine)}
+#future-experience .ft-context::before{content:"";width:103px;height:33px;flex:none;background:url("assets/meeting-logo.png") center / contain no-repeat}
+#future-experience .ft-rule{background:#a66b24}
+#future-experience .ft-maplead{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#233d34 0%,#394c42 29%,#490b23 67%,#6b1735 100%);box-shadow:0 14px 30px #42152b26;border-block-end:4px solid #bc8a42}
+#future-experience .ft-maplead::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;background:repeating-radial-gradient(ellipse at 3% 112%,transparent 0 26px,#f2cf872b 27px 28px,transparent 29px 47px)}
+#future-experience .ft-mapstats span{border-color:#f3ce896b;background:#211b2199;color:var(--ft-light)}
+#future-experience .ft-map{gap:12px;margin-block-start:14px}
+#future-experience .ft-map .ft-tile{color:var(--ft-light);text-align:start;position:relative;isolation:isolate;overflow:hidden;min-height:157px;padding:14px 16px;border:1px solid var(--axis-ink);border-radius:14px;background:linear-gradient(125deg,var(--axis-end),var(--axis-ink) 72%);box-shadow:0 7px 15px #30212522}
+#future-experience .ft-tile::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(circle at 10% 3%,transparent 0 13px,#fff3d51a 14px 15px,transparent 16px 30px)}
+#future-experience .ft-tile:hover:not(:disabled){border-color:var(--ft-wine);box-shadow:0 0 0 2px var(--ft-gold),0 9px 19px #30212530}
+#future-experience .ft-tilemarks bdi{background:var(--ft-gold);color:#39250f;min-width:39px;min-height:33px}
+#future-experience .ft-tilemarks svg{color:var(--ft-gold);width:38px;height:38px}
+#future-experience .ft-tilecount{border-block-start:1px solid #fffaf362;padding-block-start:6px;color:var(--ft-light)}
+#future-experience .ft-axisrail{background:#f3e4e8;border:1px solid #e3cbd2}
+#future-experience .ft-axisrail button{background:var(--axis-soft);color:var(--axis-ink);border-color:color-mix(in srgb,var(--axis-ink) 32%,white);position:relative;border-block-end:3px solid var(--axis-ink)}
+#future-experience .ft-axisrail button bdi{background:#fff;color:var(--axis-ink)}
+#future-experience .ft-axisrail button[aria-current],#future-experience .ft-list button[aria-current]{background:var(--axis-ink);color:var(--ft-light);border-color:var(--axis-ink);box-shadow:inset 0 -3px 0 var(--ft-gold)}
+#future-experience .ft-axisrail button[aria-current] bdi,#future-experience .ft-list button[aria-current] bdi{color:#39250f;background:var(--ft-gold)}
+#future-experience .ft-stage{box-shadow:0 10px 24px #45253721;border-color:#d5bec3}
+#future-experience .ft-stagehead{position:relative;isolation:isolate;overflow:hidden;min-height:82px;color:var(--ft-light);background:linear-gradient(115deg,var(--axis-end),var(--axis-ink) 40%,var(--ft-wine) 100%);border-block-end:4px solid #bf8b40}
+#future-experience .ft-stagehead::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(circle at 3% 93%,transparent 0 15px,#f2cf8726 16px 17px,transparent 18px 32px)}
+#future-experience .ft-axisfull{font-size:clamp(1.04rem,1.95vw,1.48rem)}
+#future-experience .ft-icon{display:flex;align-items:center;gap:8px;flex:none;color:var(--ft-gold);background:#2a14284d;padding:6px 8px;border:1px solid #f2cf875f;border-radius:10px}
+#future-experience .ft-icon bdi{font-size:1.32rem;font-weight:700}
+#future-experience .ft-slide{background:linear-gradient(162deg,var(--axis-soft),var(--ft-panel) 43%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:10px 13px}
+#future-experience .ft-slide :is(h2,.ft-loc,.ft-details){grid-column:1/-1}
+#future-experience .ft-slide h2{color:var(--ft-wine);border-inline-start:5px solid #b68239;padding-inline-start:12px;margin-block:2px 3px}
+#future-experience .ft-loc span{background:var(--axis-soft);border:1px solid color-mix(in srgb,var(--axis-ink) 35%,white);border-radius:999px;padding:3px 9px;color:var(--axis-ink)}
+#future-experience .ft-loc span:first-child{background:var(--axis-ink);color:var(--ft-light);border:none}
+#future-experience .ft-loc span:first-child bdi{color:var(--ft-gold)}
+#future-experience .ft-slide :is(.ft-project,.ft-actions){margin:0;padding:10px 12px;border-radius:10px}
+#future-experience .ft-slide .ft-project{background:#f8e7ee;border-color:var(--ft-wine);color:var(--ft-wine)}
+#future-experience .ft-slide .ft-actions{background:var(--axis-soft);border-color:var(--axis-ink);color:var(--axis-ink)}
+#future-experience .ft-project span{color:var(--ft-wine)}
+#future-experience .ft-actions span{color:var(--axis-ink)}
+#future-experience .ft-nextbar{background:#f7ebed;border-color:#e4ccd4}
+#future-experience .ft-nextbar [data-move="1"]{background:var(--ft-wine);color:var(--ft-light)}
+#future-experience .ft-list{background:var(--axis-soft);border-color:color-mix(in srgb,var(--axis-ink) 27%,white)}
+#future-experience .ft-list h3,#future-experience .ft-list p,#future-experience .ft-list button:not([aria-current]) bdi{color:var(--axis-ink)}
+#future-experience .ft-list button:not([aria-current]) bdi{background:var(--axis-soft)}
+#future-experience button:focus-visible,#future-experience summary:focus-visible{outline:2px solid #fff;box-shadow:0 0 0 4px #795014;outline-offset:0}
+@media(prefers-reduced-motion:no-preference){#future-experience .ft-tile{transition:box-shadow .18s ease,border-color .18s ease}}
+@media(max-width:640px){
+ #future-experience .ft-slide{grid-template-columns:1fr}
+ #future-experience .ft-map .ft-tile{padding:10px;min-height:140px}
+ #future-experience .ft-tilemarks svg{width:29px;height:29px}
+ #future-experience .ft-context::before{width:80px;height:28px}
+ #future-experience .ft-icon{gap:4px;padding:5px}
+ #future-experience .ft-icon svg{width:25px;height:25px}
+}
+/* The base Forum wrapper is a grid; use a compact full-width toolbar on the projector. */
+#future-experience:fullscreen{display:block}
+#future-experience:fullscreen .ft-head,#future-experience:fullscreen .ft-content{width:100%}
