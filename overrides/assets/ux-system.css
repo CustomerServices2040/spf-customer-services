@@ -1577,3 +1577,17 @@ html .ux-nav-groups details.active summary::before{content:"";width:.5em;height:
  html.bs-focus-active body .ux-nav-groups:has(.ux-nav-jump){display:none}
 }
 @media print{.ux-nav-jump{display:none!important}}
+
+/* Keep the productivity value and its label centered at every inspector width. */
+#channels #governorates-map #governorateProductivity article {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+#channels #governorates-map #governorateProductivity article > span {
+  width: 100% !important;
+  max-width: 100%;
+  text-align: center !important;
+}

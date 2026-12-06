@@ -76,6 +76,7 @@ jobs:
       - name: Apply the last saved repository updates to restored platform
         shell: bash
         run: |
+          git apply patches/workload-card-layout.patch
           cp -R overrides/. _site/legacy/
           python patches/patch_index.py _site/legacy/index.html
           cp communications/integrated.js _site/legacy/assets/communications.js

@@ -326,3 +326,36 @@ html[data-bs-type] #methodology .journey-strip li b{
   }
  }
 }
+
+@layer busola {
+ @media (min-width: 1051px) {
+  #performance .workload-groups { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+ }
+ /* Six supporting metrics fill pairs, or a single column when the numbers need more room. */
+ #performance .contact-kpi-grid {
+  --contact-number-size: calc(var(--bs-type-kpi, 36px) * var(--bs-user-numbers, 1));
+  --contact-gap: 12px;
+  gap: var(--contact-gap) !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(
+   calc((100% - var(--contact-gap)) / 2), calc(4.15 * var(--contact-number-size) + 32px)
+  )), 1fr)) !important;
+ }
+ #performance .contact-kpi-grid > div {
+  grid-column: auto !important;
+  min-width: 0;
+  padding: 16px !important;
+ }
+ #performance .contact-kpi-grid > .contact-satisfaction-metric {
+  grid-column: 1 / -1 !important;
+  border: 2px solid var(--bs-accent, #cca862) !important;
+ }
+ #performance .contact-kpi-grid > div > strong {
+  font-size: calc(var(--contact-number-size) * var(--bs-fit, 1)) !important;
+  direction: ltr;
+ }
+ #performance .contact-kpi-grid > div > :is(span, small) {
+  font-size: calc(var(--bs-type-support, 14px) * var(--bs-user-scale, 1)) !important;
+  line-height: 1.5 !important;
+  text-align: center;
+ }
+}

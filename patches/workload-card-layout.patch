@@ -1,0 +1,26 @@
+diff --git a/overrides/assets/platform-enhancements.js b/overrides/assets/platform-enhancements.js
+index c10962a..54099d7 100644
+--- a/overrides/assets/platform-enhancements.js
++++ b/overrides/assets/platform-enhancements.js
+@@ -34,3 +34,3 @@
+       extra=document.createElement("div"); extra.id="governorateProductivity"; extra.className="governorate-productivity";
+-      extra.innerHTML=`<article><span>متوسط الأعمال الشهري لكل موظف</span><b id="govWorkPerEmployee">—</b><small>متوسط يناير–أكتوبر · 10 أشهر</small></article><article><span>المعدل اليومي لكل موظف</span><b id="govDailyPerEmployee">—</b><small>تقدير وفق أساس قالب أكتوبر · 198 يوم عمل</small></article>`;
++      extra.innerHTML=`<article><span>متوسط الأعمال الشهري لكل موظف</span><b id="govWorkPerEmployee">—</b></article><article><span>المعدل اليومي لكل موظف</span><b id="govDailyPerEmployee">—</b></article>`;
+       total.closest("div")?.parentElement?.appendChild(extra);
+diff --git a/patches/patch_index.py b/patches/patch_index.py
+index 9e90bcb..5641368 100644
+--- a/patches/patch_index.py
++++ b/patches/patch_index.py
+@@ -277,3 +277,11 @@ performance_section = '''        <section class="section-block performance-prior
+               <div class="workload-group-head"><div class="icon-title"><svg class="card-icon"><use href="#pi-headset"/></svg><div><span>مركز الاتصال</span><h3>المكالمات وجودة الاستجابة والتفاعل</h3></div></div><b>7 مؤشرات</b></div>
+-              <div class="contact-kpi-grid"><div class="contact-primary-metric"><svg class="contact-lead-icon"><use href="#pi-headset"/></svg><strong>303,220</strong><span>مكالمة مستلمة</span></div><div class="contact-satisfaction-metric"><svg class="contact-metric-icon"><use href="#pi-smile"/></svg><strong>86.76%</strong><span>الرضا عن الخدمة الهاتفية</span><small>المؤشر الأهم</small></div><div><svg class="contact-metric-icon"><use href="#pi-inbox"/></svg><strong>99%</strong><span>مستوى الخدمة</span><small>سبتمبر 2026</small></div><div><svg class="contact-metric-icon"><use href="#pi-clock"/></svg><strong>37.6</strong><span>ثانية متوسط الانتظار</span></div><div><svg class="contact-metric-icon"><use href="#pi-timer"/></svg><strong>3:29</strong><span>متوسط مدة المكالمة</span></div><div class="contact-wide"><svg class="contact-metric-icon"><use href="#pi-bot"/></svg><strong>112,238</strong><span>محادثة عبر المساعد الذكي · التفصيل حتى سبتمبر</span></div><div class="contact-x-metric"><img src="assets/channels/x.png" alt="منصة X"><strong>3,737</strong><span>خدمات مقدمة عبر منصة X</span><small>حساب عناية المتعاملين</small></div></div>
++              <div class="contact-kpi-grid">
++                <div class="contact-satisfaction-metric"><svg class="contact-metric-icon"><use href="#pi-smile"/></svg><strong data-edit-key="#performance>div:7>article:2>div:2>div:2>strong:1">86.76%</strong><span data-edit-key="#performance>div:7>article:2>div:2>div:2>span:1">الرضا عن الخدمة الهاتفية</span></div>
++                <div class="contact-primary-metric"><svg class="contact-lead-icon"><use href="#pi-headset"/></svg><strong data-edit-key="#performance>div:7>article:2>div:2>div:1>strong:1">303,220</strong><span data-edit-key="#performance>div:7>article:2>div:2>div:1>span:1">مكالمة مستلمة</span></div>
++                <div><svg class="contact-metric-icon"><use href="#pi-inbox"/></svg><strong>99%</strong><span>مستوى الخدمة</span><small>سبتمبر 2026</small></div>
++                <div><svg class="contact-metric-icon"><use href="#pi-clock"/></svg><strong>37.6</strong><span>ثانية متوسط الانتظار</span></div>
++                <div><svg class="contact-metric-icon"><use href="#pi-timer"/></svg><strong>3:29</strong><span>متوسط مدة المكالمة</span></div>
++                <div class="contact-wide"><svg class="contact-metric-icon"><use href="#pi-bot"/></svg><strong>112,238</strong><span>محادثة عبر المساعد الذكي · التفصيل حتى سبتمبر</span></div>
++                <div class="contact-x-metric"><img src="assets/channels/x.png" alt="منصة X"><strong>3,737</strong><span>خدمات مقدمة عبر منصة X</span><small>حساب عناية المتعاملين</small></div>
++              </div>
+             </article>
