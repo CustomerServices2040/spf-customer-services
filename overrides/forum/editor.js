@@ -14,6 +14,74 @@ function updateData(values){Object.keys(window.FORUM_DATA).forEach(k=>delete win
  const g=window.FORUM_DATA.governorates,fields=['staff','transactions','community','field','proactive','selfService','appointments','whatsapp','qr'];for(const key of fields)g.all[key]=Object.entries(g).filter(([id])=>id!=='all').reduce((sum,[,g])=>sum+Number(g[key]),0);
 }
 function stableKey(el){const scope=el.closest('[data-edit-scope]')||el.closest('.page');if(!scope)return '';const parts=[];let node=el;while(node&&node!==scope){if(node.id){parts.unshift('#'+node.id);break}const siblings=[...node.parentElement.children].filter(e=>e.tagName===node.tagName&&!e.matches('[aria-hidden="true"],.card-symbol,.section-symbol,.mini-symbol,.future-symbol'));parts.unshift(node.tagName.toLowerCase()+':'+siblings.indexOf(node));node=node.parentElement}return 'text.'+(scope.dataset.editScope||scope.id)+'.'+parts.join('/')}
+
+// Keep generated text, button labels and captions editable without replacing their controls.
+const textOrigins=new WeakMap();
+const roots='.main-nav,main .page,.forum-masthead,.bw,dialog[open]:not(.forum-login)';
+const protectedContent='script,style,svg,textarea,select,[contenteditable="true"],[aria-hidden="true"],#editor-toolbar,#answer-wall,#answer-count,#connection,#join-short,#qr-wrap,#public-timer,#session-timer,.timer-block,[role="status"],#forum-tools,#session-controls,#session-setup,.arrival-code,#arrival-service-status';
+function copyFields(visibleOnly){
+ const fields=new Map();
+ for(const area of all(roots)){
+  if(area.matches('dialog')&&area.querySelector('input,form,textarea'))continue;
+  if(visibleOnly&&!area.getClientRects().length)continue;
+  const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
+  for(let node;node=walker.nextNode();){
+   const el=node.parentElement;
+   if(!el||el.closest(protectedContent)||el.closest('[data-forum-edit]')||!/[\u0600-\u065fA-Za-z]/.test(node.data)||!node.data.trim()||/^https?:/i.test(node.data.trim()))continue;
+   if(visibleOnly&&!el.getClientRects().length)continue;
+   let source=textOrigins.get(node);
+   if(!source||node.data!==source.last){
+    const original=node.data,scope=el.closest('[data-edit-scope],.page')?.id||'header';
+    let hash=2166136261;for(const ch of original)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+    source={original,key:'copy.'+scope+'.'+(hash>>>0).toString(36),last:original};textOrigins.set(node,source);
+   }
+   const val=own(working,source.key)?working[source.key]:source.original;
+   if(node.data!==val)node.data=val;
+   source.last=val;fields.set(source.key,val);
+  }
+ }
+ return fields;
+}
+const mediaOrigins=new WeakMap();
+function imageFields(visibleOnly){
+ const fields=new Map();
+ for(const img of all('main .page img,.forum-masthead img,.bw img')){
+  if(img.closest('#qr-wrap,.arrival-code,[aria-live]')||/qr|barcode/i.test(img.alt+' '+img.id+' '+img.className))continue;
+  if(visibleOnly&&!img.getClientRects().length)continue;
+  const src=img.getAttribute('src');if(!src||/^(blob:|data:)/i.test(src))continue;
+  let ref=mediaOrigins.get(img);if(!ref||ref.last!==src){
+   const key='image.'+(img.closest('.page')?.id||'header')+'.'+src;
+   if(key.length>500)continue;ref={key,src,last:src};mediaOrigins.set(img,ref);
+  }
+  const val=working[ref.key]||ref.src;
+  if(val!==src&&validImage(val,ref.src))img.setAttribute('src',val);
+  ref.last=img.getAttribute('src');fields.set(ref.key,{value:ref.last,label:'صورة · '+(img.alt||ref.src)});
+ }
+ return fields;
+}
+function validImage(value,original){if(value===original)return true;try{return new URL(value,document.baseURI).protocol==='https:'}catch{return false}}
+function showFields(){
+ if(!editing||busy)return;
+ const dialog=document.createElement('dialog');dialog.className='forum-login';dialog.dir='rtl';
+ dialog.style.cssText='width:min(640px,94vw);max-height:82vh;overflow:auto';
+ const title=document.createElement('h2');title.textContent='محتوى الشاشة الحالية';dialog.append(title);
+ const fields=copyFields(true);
+ for(const el of all('[data-forum-edit]'))if(el.getClientRects().length&&!el.dataset.forumEdit.startsWith('data.governorates.all.'))fields.set(el.dataset.forumEdit,el.textContent);
+ const media=imageFields(true);for(const [key,img] of media)fields.set(key,img.value);
+ const inputs=[];
+ for(const [key,val] of fields){
+ const label=document.createElement('label');label.style.display='block';label.textContent=media.get(key)?.label||val.slice(0,85);
+ const box=document.createElement('textarea');box.value=val;box.maxLength=12000;box.style.cssText='width:100%;font:inherit';label.append(box);dialog.append(label);inputs.push([key,val,box]);
+ }
+ const done=document.createElement('button');done.textContent='تطبيق على المسودة';done.onclick=()=>{
+ for(const [key,val,box] of inputs){if(val===box.value)continue;if(media.has(key)&&(!box.value.trim()||!validImage(box.value,val))){box.setCustomValidity('أدخل رابط صورة صالحًا');box.reportValidity();box.oninput=()=>box.setCustomValidity('');return}if(key.startsWith('data.')&&typeof sourceValue(key)==='number'){const n=numberValue(box.value);if(!box.value.trim()||!Number.isInteger(n)||n<(key.endsWith('.staff')?1:0)){box.setCustomValidity('أدخل قيمة عددية صالحة');box.reportValidity();box.oninput=()=>box.setCustomValidity('');return}}}
+ for(const [key,val,box] of inputs)if(val!==box.value)working[key]=box.value;
+ dialog.close();apply();};
+ const cancel=document.createElement('button');cancel.textContent='إغلاق';cancel.onclick=()=>dialog.close();
+ dialog.append(done,cancel);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+}
+const choose=document.createElement('button');choose.textContent='تعديل محتوى الشاشة';choose.className='outline';choose.onclick=showFields;$('#save-content').before(choose);
+
 function prepare(){
  const candidates=all('main .page h1,main .page h2,main .page h3,main .page p,main .page span,main .page strong,main .page small,main .page b,main .page em,main .page li');
  for(const el of candidates){if(el.closest('[data-no-edit]')||el.dataset.forumEdit||el.parentElement.closest('[data-forum-edit]'))continue;
@@ -27,6 +95,7 @@ function prepare(){
  if(document.activeElement!==el){const value=own(working,key)?working[key]:key.startsWith('data.')?sourceValue(key):defaults.get(key);if(value!==undefined&&el.textContent!==String(value))el.textContent=String(value)}
  if(editing){el.contentEditable='true';el.spellcheck=true;el.setAttribute('aria-label','نص قابل للتعديل');}else{el.removeAttribute('contenteditable');el.removeAttribute('aria-label')}
  }
+ copyFields(false);imageFields(false);
 }
 function apply(){updateData(working);document.dispatchEvent(new Event('forum:content-applied'));prepare()}
 function mode(active){editing=active;document.body.classList.toggle('forum-editing',active);$('#editor-toolbar').hidden=!active;$('#edit-content').disabled=active||!loaded;prepare()}
@@ -63,7 +132,7 @@ document.addEventListener('input',e=>{const el=e.target.closest('[data-forum-edi
 document.addEventListener('focusout',e=>{const el=e.target.closest?.('[data-forum-edit]');if(editing&&el?.dataset.forumEdit.startsWith('data.governorates.')&&!el.dataset.invalid){apply()}});
 document.addEventListener('paste',e=>{if(!editing||!e.target.isContentEditable)return;e.preventDefault();const text=e.clipboardData.getData('text/plain');document.execCommand('insertText',false,text)});
 window.addEventListener('beforeunload',e=>{if(editing&&JSON.stringify(working)!==JSON.stringify(saved)){e.preventDefault();e.returnValue=''}});
-const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&[...r.addedNodes].some(n=>n.nodeType===1)))prepare()});observer.observe(document.querySelector('main'),{subtree:true,childList:true});
+const observer=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&[...r.addedNodes].some(n=>n.nodeType===1)))prepare()});observer.observe(document.body,{subtree:true,childList:true});
 const ready=(async()=>{try{const r=await fetch('content-edits.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();saved=clean((await r.json()).edits);working={...saved};updateData(working);loaded=true;$('#edit-content').disabled=false}catch{notice('تعذر تحميل التعديلات المركزية؛ أعد فتح الصفحة قبل التحرير.')}prepare()})();
 // Reuse the forum's verified, memory-only editor session for shared design writes.
 window.BusolaPublishAppearance=async function(design,expectedSha){
