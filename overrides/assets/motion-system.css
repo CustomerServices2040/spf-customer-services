@@ -1,14 +1,14 @@
 /* Shared motion language for the executive dashboard and the forum. */
-.motion-number{font-variant-numeric:tabular-nums;will-change:contents}
-.motion-reveal{opacity:0;transform:translateY(16px) scale(.985);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.motion-number{font-variant-numeric:tabular-nums;}
+.motion-reveal{opacity:.9;transform:translateY(7px);transition:opacity .35s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
 .motion-reveal.motion-visible{opacity:1;transform:none}
-.motion-bar{transform:scaleX(0);transform-origin:right center;transition:transform 1.4s cubic-bezier(.18,.8,.22,1);will-change:transform}
+.motion-bar{transform:scaleX(0);transform-origin:right center;transition:transform 450ms cubic-bezier(.18,.8,.22,1);will-change:transform}
 .motion-bar.motion-visible{transform:scaleX(1)}
-.motion-ring{opacity:.25;transform:scale(.86) rotate(-9deg);transition:opacity 1s ease,transform 1.25s cubic-bezier(.18,.9,.2,1)}
+.motion-ring{opacity:.8;transform:scale(.96);transition:opacity .35s ease,transform .45s cubic-bezier(.18,.9,.2,1)}
 .motion-ring.motion-visible{opacity:1;transform:scale(1) rotate(0)}
-.motion-map-pin{opacity:0;transform:translate(-50%,-50%) scale(.55);transition:opacity .65s ease,transform .8s cubic-bezier(.18,1.2,.25,1)}
+.motion-map-pin{opacity:.75;transform:translate(-50%,-50%) scale(.9);transition:opacity .35s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
 .motion-map-pin.motion-visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.motion-chart-stroke{stroke-dasharray:var(--motion-stroke-length,700);stroke-dashoffset:var(--motion-stroke-length,700);transition:stroke-dashoffset 1.7s cubic-bezier(.2,.7,.2,1)}
+.motion-chart-stroke{stroke-dasharray:var(--motion-stroke-length,700);stroke-dashoffset:var(--motion-stroke-length,700);transition:stroke-dashoffset 500ms cubic-bezier(.2,.7,.2,1)}
 .motion-chart-stroke.motion-visible{stroke-dashoffset:0}
 @media(prefers-reduced-motion:reduce){.motion-reveal,.motion-bar,.motion-ring,.motion-map-pin,.motion-chart-stroke{opacity:1!important;transform:none!important;transition:none!important;stroke-dashoffset:0!important}}
 
@@ -16,3 +16,8 @@
 html[data-appearance-motion=off] :is(.motion-reveal,.motion-bar,.motion-ring,.motion-map-pin,.motion-chart-stroke){opacity:1!important;transform:none!important;transition:none!important;stroke-dashoffset:0!important}
 html[data-appearance-motion=off] .motion-map-pin{transform:translate(-50%,-50%)!important}
 @media(prefers-reduced-motion:reduce){.motion-map-pin{transform:translate(-50%,-50%)!important}}
+
+/* Content remains stable and immediately available while editing or printing. */
+body:is(.editing,.forum-editing) :is(.motion-reveal,.motion-bar,.motion-ring,.motion-chart-stroke){opacity:1!important;transform:none!important;transition:none!important;stroke-dashoffset:0!important}
+body:is(.editing,.forum-editing) .motion-map-pin{opacity:1!important;transform:translate(-50%,-50%)!important;transition:none!important}
+@media print{.motion-reveal,.motion-bar,.motion-ring,.motion-chart-stroke{opacity:1!important;transform:none!important;transition:none!important;stroke-dashoffset:0!important}.motion-map-pin{opacity:1!important;transform:translate(-50%,-50%)!important}}

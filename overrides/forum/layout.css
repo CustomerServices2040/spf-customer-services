@@ -180,3 +180,23 @@ html[data-forum-appearance] #map .branch-stat-grid .branch-stat>strong{
     color:var(--bs-context-text)!important;
   }
 }
+
+/* Refined presentation rhythm across all seven existing forum tabs. */
+html[data-forum-appearance]{
+ --fm-gold:#CCA862;--fm-green:#3A564C;--fm-gold-on-light:#795314;
+ --fm-gap:clamp(12px,1.35vw,24px);
+}
+html[data-forum-appearance] .main-nav button{position:relative;min-block-size:44px;transition:background-color 160ms,color 160ms,box-shadow 160ms}
+html[data-forum-appearance] .main-nav button[aria-current=page]{box-shadow:inset 0 -3px var(--fm-gold)}
+html[data-forum-appearance] .main-nav button:focus-visible{outline:2px solid var(--fm-gold-on-light);outline-offset:2px}
+html[data-forum-appearance] #overview .forum-outputs li{padding-block:clamp(10px,1vw,16px)}
+html[data-forum-appearance] #overview .forum-overview-details{gap:var(--fm-gap)}
+html[data-forum-appearance] #pride .wall-layout,html[data-forum-appearance] #map .map-layout{gap:var(--fm-gap)}
+html[data-forum-appearance] #pride .wall-toolbar{gap:12px;flex-wrap:wrap}
+html[data-forum-appearance] #map .gov-detail{min-inline-size:0}
+html[data-forum-appearance] #practices .practice-item{min-inline-size:0;text-wrap:pretty}
+html[data-forum-appearance] #activity .audience-tools button,html[data-forum-appearance] #map .gov-tabs button{min-block-size:44px}
+html[data-forum-appearance] #arrival-reception .arrival-copy ol{max-inline-size:52ch}
+html[data-forum-appearance] #arrival-reception .arrival-copy h1{text-wrap:balance}
+@media(max-width:700px){html[data-forum-appearance] .main-nav button{scroll-snap-align:start}html[data-forum-appearance] .main-nav{scroll-snap-type:x proximity;scroll-padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){html[data-forum-appearance] .main-nav button{transition:none!important}}

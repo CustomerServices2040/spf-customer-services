@@ -326,3 +326,54 @@ html[data-bs-type] #methodology .journey-strip li b{
   }
  }
 }
+
+/* Premium reading composition — scoped to the existing Compass application.
+   No DOM reordering, new navigation, theme reset or data changes. */
+html[data-bs-type]:not([data-forum-appearance]){
+ --px-space-1:8px;--px-space-2:16px;--px-space-3:24px;--px-space-4:32px;
+ --px-page-gutter:clamp(16px,2.7vw,48px);
+ --px-section-gap:clamp(20px,2.4vw,40px);
+ --px-reading-width:76ch;
+}
+@media screen{
+ html[data-bs-type]:not([data-forum-appearance]) .content-wrap{max-inline-size:min(100%,1680px);padding-inline:var(--px-page-gutter)}
+ html[data-bs-type]:not([data-forum-appearance]) .section-block{margin-block-start:var(--px-section-gap)}
+ html[data-bs-type]:not([data-forum-appearance]) :is(.section-heading,.achievement-section-heading,.performance-tier-heading,.catalog-heading) h2{text-wrap:balance}
+ html[data-bs-type]:not([data-forum-appearance]) :is(.section-heading .section-note,.section-heading>p,.hero-copy>p){max-inline-size:var(--px-reading-width);text-wrap:pretty}
+ html[data-bs-type]:not([data-forum-appearance]) .ux-nav-groups details.active summary{position:relative;box-shadow:inset 0 -3px var(--bs-accent,#cca862)}
+ html[data-bs-type]:not([data-forum-appearance]) .ux-nav-menu a{min-block-size:44px;align-content:center}
+ html[data-bs-type]:not([data-forum-appearance]) .ux-nav-menu a[aria-current=page]{border-inline-start:3px solid var(--bs-accent,#cca862);padding-inline-start:12px}
+ html[data-bs-type]:not([data-forum-appearance]) :is(.section-block,.executive-hero) :is(button,a,summary):focus-visible{outline:2px solid var(--bs-accent-ink,#795314);outline-offset:3px;box-shadow:0 0 0 2px var(--bs-light,#fff)}
+ html[data-bs-type]:not([data-forum-appearance]) #heroMetrics>.metric-card{position:relative;min-inline-size:0;align-items:stretch!important;justify-content:space-between!important;text-align:start;isolation:isolate}
+ html[data-bs-type]:not([data-forum-appearance]) #heroMetrics>.metric-card>.metric-top{justify-content:space-between!important;align-items:center!important}
+ html[data-bs-type]:not([data-forum-appearance]) #heroMetrics>.metric-card>strong{text-align:start;align-self:stretch;line-height:1.18}
+ html[data-bs-type]:not([data-forum-appearance]) #heroMetrics>.metric-card>small{text-align:start;text-wrap:pretty}
+ html[data-bs-type]:not([data-forum-appearance]) #heroMetrics>.metric-card>.micro-bar{margin-block-start:auto}
+ html[data-bs-type]:not([data-forum-appearance]) #heroMetrics>.metric-card:after{pointer-events:none;opacity:.16}
+ html[data-bs-type]:not([data-forum-appearance]) :is(.tracker-summary,.media-stat-strip,.committee-summary,.strategic-indicators)>article{min-inline-size:0;box-sizing:border-box}
+ @media(min-width:1100px){
+  html[data-bs-type]:not([data-forum-appearance]) #heroMetrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  html[data-bs-type]:not([data-forum-appearance]) #heroMetrics>.metric-card{min-block-size:208px;padding-block:24px}
+  html[data-bs-type]:not([data-forum-appearance]) #overview>.hero-copy{max-inline-size:76ch}
+ }
+ @media(min-width:701px) and (max-width:1099px){
+  html[data-bs-type]:not([data-forum-appearance]) #heroMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ }
+ @media(max-width:700px){
+  html[data-bs-type]:not([data-forum-appearance]) #heroMetrics{grid-template-columns:1fr;gap:12px}
+  html[data-bs-type]:not([data-forum-appearance]) #heroMetrics>.metric-card{min-block-size:0}
+ }
+}
+@layer busola {
+ @media screen{
+  html[data-bs-active]:not([data-forum-appearance]) #heroMetrics>.metric-card{
+   align-items:stretch!important;justify-content:space-between!important;
+   box-shadow:inset 0 3px var(--bs-accent),0 6px 16px #0000000d!important;
+  }
+  html[data-bs-active]:not([data-forum-appearance]) #heroMetrics>.metric-card>strong{color:var(--bs-context-accent)!important}
+  html[data-bs-active]:not([data-forum-appearance]) .section-block>.section-heading{margin-block-end:var(--px-space-3)!important}
+  html[data-bs-active]:not([data-forum-appearance]) .executive-hero{gap:var(--px-space-4)!important}
+  html[data-bs-active]:not([data-forum-appearance]) #overview>.hero-copy>h2{color:var(--bs-context-heading,var(--bs-text))!important}
+  html[data-bs-active]:not([data-forum-appearance]) #overview .hero-meta>span{color:var(--bs-context-accent,var(--bs-accent))!important}
+ }
+}
