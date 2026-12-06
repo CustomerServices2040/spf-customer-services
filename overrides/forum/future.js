@@ -108,7 +108,7 @@
   root.addEventListener('keydown',e=>{
     if(showingMap||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.target.isContentEditable)return;
     if(e.key==='Escape'){e.preventDefault();back();}
-    else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(current+(e.key==='ArrowLeft'?1:-1));}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();select(current+(e.key==='ArrowLeft'?1:-1));}
   });
   document.addEventListener('click', e => {
     if (e.target.closest('button[data-page="future"]') && !showingMap) {
