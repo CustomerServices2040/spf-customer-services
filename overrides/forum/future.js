@@ -41,10 +41,10 @@
   const attr=(item,field)=>'data-forum-edit="'+editKey(item.id,field)+'"';
 
   function mapMarkup(){
-    const cards=model.map((axis,i)=>`
-      <button type="button" class="ft-tile" data-axis="${i}" aria-label="المحور ${arabic(i+1)}، ${esc(axis.title)}، ${arabic(axis.items.length)} توجهات">
-        <span class="ft-tilemarks"><span class="ft-symbol">${icon(i)}</span><span class="ft-tileindex">المحور ${ordinal(i+1)}</span></span>
-        <strong>${esc(axis.title)}</strong>
+    const cards=model.map((axis,ai)=>`
+      <button type="button" class="ft-tile" data-axis="${ai}" aria-label="المحور ${arabic(ai+1)}، ${esc(window.ForumEditor?.value("future.axis."+ai+".title",axis.title)??axis.title)}، ${arabic(axis.items.length)} توجهات">
+        <span class="ft-tilemarks"><span class="ft-symbol">${icon(ai)}</span><span class="ft-tileindex">المحور ${ordinal(ai+1)}</span></span>
+        <strong data-forum-edit="future.axis.${ai}.title">${esc(window.ForumEditor?.value("future.axis."+ai+".title",axis.title)??axis.title)}</strong>
         <span class="ft-tilefoot"><span>${arabic(axis.items.length)} توجّهات</span><span class="ft-arrow" aria-hidden="true">←</span></span>
       </button>`).join('');
     return `<header class="ft-hero">
@@ -55,23 +55,23 @@
 
   function detailMarkup(item,axis){
     const ai=item.ai;
-    const items=axis.items.map(it=>`<button type="button" data-item="${it.id}" ${it.id===current?'aria-current="step"':''}><bdi>${ordinal(it.id)}</bdi><span>${esc(value(it,'title'))}</span></button>`).join('');
+    const items=axis.items.map(it=>`<button type="button" data-item="${it.id}" ${it.id===current?'aria-current="step"':''}><bdi>${ordinal(it.id)}</bdi><span data-forum-edit="${editKey(it.id,'title')}">${esc(value(it,'title'))}</span></button>`).join('');
     const nextAxis=all[current]&&all[current].ai!==ai;
     const prevAxis=current>1&&all[current-2].ai!==ai;
     return `<button class="ft-back" type="button" data-back><span class="ft-arrow" aria-hidden="true">→</span>الرجوع إلى خريطة المحاور</button>
       <div class="ft-layout"><article class="ft-stage">
-        <header class="ft-hero ft-stagehead"><div><span class="ft-kicker">المحور ${ordinal(ai+1)}</span><h1>${esc(axis.title)}</h1></div>${icon(ai)}</header>
+        <header class="ft-hero ft-stagehead"><div><span class="ft-kicker">المحور ${ordinal(ai+1)}</span><h1 data-forum-edit="future.axis.${ai}.title">${esc(window.ForumEditor?.value("future.axis."+ai+".title",axis.title)??axis.title)}</h1></div>${icon(ai)}</header>
         <div class="ft-slide">
           <div class="ft-loc">التوجّه ${arabic(item.ii+1)} من ${arabic(axis.items.length)} في هذا المحور</div>
           <h2 tabindex="-1" data-focus-title ${attr(item,'title')}>${esc(value(item,'title'))}</h2>
           <div class="ft-project"><span>المبادرة أو المشروع</span><strong ${attr(item,'project')}>${esc(value(item,'project'))}</strong></div>
           <div class="ft-actions"><span>ما ستنفّذه المديرية</span><p ${attr(item,'summary')}>${esc(value(item,'summary'))}</p></div>
-          <details class="ft-details"><summary>التفاصيل التنفيذية من الوثيقة</summary><div>${item.detail.map(p=>`<p>${esc(p)}</p>`).join('')}</div></details>
+          <details class="ft-details"><summary>التفاصيل التنفيذية من الوثيقة</summary><div>${item.detail.map((p,j)=>`<p data-forum-edit="${editKey(item.id,'detail.'+j)}">${esc(p)}</p>`).join('')}</div></details>
         </div>
         <nav class="ft-nextbar" aria-label="التنقل بين التوجهات"><button type="button" data-move="-1" ${current===1?'disabled':''}><span aria-hidden="true">→</span> ${prevAxis?'المحور السابق':'السابق'}</button>
         <span class="ft-count" aria-label="التوجّه ${arabic(current)} من أصل ${arabic(all.length)}"><bdi>${ordinal(current)} / ${arabic(all.length)}</bdi></span>
         <button type="button" data-move="1" ${current===all.length?'disabled':''}>${nextAxis?'المحور التالي':'التالي'} <span aria-hidden="true">←</span></button></nav>
-      </article><nav class="ft-list" aria-label="توجّهات المحور"><h2>توجّهات المحور</h2><p>${esc(axis.description)}</p>${items}</nav></div>`;
+      </article><nav class="ft-list" aria-label="توجّهات المحور"><h2>توجّهات المحور</h2><p data-forum-edit="future.axis.${ai}.description">${esc(axis.description)}</p>${items}</nav></div>`;
   }
   function render(){
     const item=all[current-1];
