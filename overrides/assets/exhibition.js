@@ -64,13 +64,14 @@
     if(next)next.disabled=current===entries.length-1;
 
     // Keep the selected tab reachable in the horizontally scrolling RTL bar.
-    entries[current].link.scrollIntoView({block:"nearest",inline:"nearest"});
+    if (entries[current].link.checkVisibility?.()) entries[current].link.scrollIntoView({block:"nearest",inline:"nearest"});
 
     const hash="#"+entries[current].id;
     if(location.hash!==hash && !document.documentElement.hasAttribute("data-busola-intro")){
       if(historyMode==="push")history.pushState({chapter:current},"",hash);
       else history.replaceState({chapter:current},"",hash);
     }
+    window.dispatchEvent(new Event("spf:chapter-changed"));
     if(scroll)window.scrollTo({top:0,left:0,behavior:"auto"});
   }
 
@@ -90,12 +91,35 @@
   window.addEventListener("popstate",()=>applyChapter(indexFromHash(location.hash),{historyMode:"replace",scroll:true}));
 
   document.addEventListener("keydown",event=>{
-    if(event.target?.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName||"")||document.querySelector(".modal.open"))return;
+    if(event.target?.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName||"")||document.querySelector('.modal.open,dialog[open],.spf-secure-modal[aria-hidden="false"]'))return;
     if(event.key==="ArrowLeft")applyChapter(current+1,{historyMode:"push",scroll:true});
     if(event.key==="ArrowRight")applyChapter(current-1,{historyMode:"push",scroll:true});
   });
 
   applyChapter(indexFromHash(location.hash),{historyMode:"replace",scroll:false});
+
+  // The browser may align a direct overview URL before the sticky chapter menu finishes sizing.
+  if (location.hash === "#overview" && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+    let interacted = false;
+    const controller = new AbortController();
+    for (const type of ["wheel","touchstart","pointerdown","keydown"]) {
+      window.addEventListener(type, () => { interacted = true; }, {passive:true, signal:controller.signal});
+    }
+    window.addEventListener("pageshow", async () => {
+      await document.fonts.ready;
+      requestAnimationFrame(() => {
+        const hero = document.getElementById("overview");
+        const header = document.querySelector(".topbar");
+        if (!interacted && location.hash === "#overview" && hero && header) {
+          const nav = document.querySelector(".ux-nav-groups");
+          const edge = Math.max(header.getBoundingClientRect().bottom,nav?.getBoundingClientRect().bottom || 0);
+          if (hero.getBoundingClientRect().top < edge) window.scrollTo(0,0);
+        }
+        controller.abort();
+      });
+    },{once:true});
+  }
+
 
   const context=document.modelContext;
   if(context?.registerTool){

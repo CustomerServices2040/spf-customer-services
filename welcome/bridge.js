@@ -49,13 +49,15 @@
     delete doc.dataset.busolaIntro;
   }
 
-  function enter() {
+  function enter(chapter) {
     close();
-    const link = document.querySelector(forum ? '.main-nav [data-page="arrival-reception"]' : '.top-navigation a[href="#overview"]');
+    const target = forum ? 'arrival-reception' : chapter || 'overview';
+    const link = document.querySelector(forum ? '.main-nav [data-page="arrival-reception"]' : '.top-navigation a[href="#' + CSS.escape(target) + '"]');
     if (link) link.click();
-    else location.hash = forum ? 'arrival-reception' : 'overview';
+    else location.hash = target;
     requestAnimationFrame(() => {
-      const heading = document.querySelector(forum ? '#arrival-title' : '#overview h2, #overview');
+      const section = document.getElementById(target);
+      const heading = section?.querySelector('h1,h2') || section;
       if (heading) { heading.setAttribute('tabindex','-1'); heading.focus({preventScroll:true}); }
     });
   }

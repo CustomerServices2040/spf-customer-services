@@ -170,7 +170,7 @@
   }
 };
   const totalStaff=governorates.all.staff,averageStaff=totalStaff/11,maxStaff=Math.max(...Object.entries(governorates).filter(([key])=>key!=="all").map(([,item])=>item.staff));
-  const mapButtons=[...document.querySelectorAll("[data-governorate]")];
+  const mapButtons=[...document.querySelectorAll("button.map-label[data-governorate]")];
   const governorateSelect=document.getElementById("governorateSelect");
   const formatPhone=value=>"+968 "+value.slice(0,4)+" "+value.slice(4);
 

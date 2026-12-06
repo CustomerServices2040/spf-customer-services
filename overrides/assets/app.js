@@ -342,7 +342,17 @@
       <div class="plan-result-level above"><span>يفوق التوقعات</span><strong data-edit-key="plan.${item.id}.above.${index}">${escapeHtml(thresholdForResult(item,"above",index))}</strong></div>
     </div>`).join("");
   }
+  const projectFilters = document.querySelector(".project-tabs");
+  const projectFilterButtons = [...document.querySelectorAll(".project-tabs button[data-filter]")];
+  projectFilters?.setAttribute("role", "group");
+  projectFilters?.setAttribute("aria-label", "تصفية قائمة المشاريع");
+
   function renderProjects(filter="inventory"){
+    projectFilterButtons.forEach(button => {
+      const selected = button.dataset.filter === filter;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
     const items=window.SPF_PROJECTS.filter(p=>filter==="all"||p.status===filter);
     grid.innerHTML=items.map(p=>`<article class="project-card" data-project-id="${p.id}">
       <div class="project-head"><span class="project-id">${p.id}</span><span class="badge ${p.status}" data-edit-key="project.${p.id}.statusLabel">${projectValue(p,"statusLabel")}</span></div>
@@ -466,7 +476,7 @@
     prepareEditable(modal);modal.classList.add("open");modal.setAttribute("aria-hidden","false");
   });
 
-  $$(".project-tabs button").forEach(btn=>btn.addEventListener("click",()=>{$$(".project-tabs button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");renderProjects(btn.dataset.filter)}));
+  projectFilterButtons.forEach(button => button.addEventListener("click", () => renderProjects(button.dataset.filter)));
   $$(".plan-controls button").forEach(btn=>btn.addEventListener("click",()=>{$$(".plan-controls button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");renderOperationalPlan(btn.dataset.planFilter)}));
   $$(".committee-controls button").forEach(btn=>btn.addEventListener("click",()=>{$$(".committee-controls button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");renderCommittees(btn.dataset.committeeFilter)}));
   $$("[data-close]").forEach(x=>x.addEventListener("click",()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}));

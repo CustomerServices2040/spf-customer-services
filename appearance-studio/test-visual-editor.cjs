@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const document={readyState:'loading',addEventListener(){}};const window={addEventListener(){}};
+const document={documentElement:{hasAttribute:()=>false},readyState:'loading',addEventListener(){}};const window={addEventListener(){}};
 vm.runInNewContext(fs.readFileSync(__dirname+'/visual-editor.js','utf8'),{document,window,localStorage:{getItem:()=>null},structuredClone,Map,Set});
 const clean=window.BusolaVisualEditor.clean;
 const fixture=p=>({version:1,rules:[{id:'overview|stable',kind:'number:hero',section:'overview',theme:'green',scope:'element',props:p}]});

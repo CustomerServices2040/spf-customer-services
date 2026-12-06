@@ -38,6 +38,55 @@ $('#fullscreen').onclick=()=>full();$('#wall-fullscreen').onclick=()=>full(true)
 const geo={musandam:[69,7],buraimi:[25,25],dhahirah:[22,39],wusta:[24,66],dhofar:[22,86],north_batinah:[77,23],south_batinah:[81,33],muscat:[85,43],dakhiliyah:[35,49],north_sharqiyah:[79,56],south_sharqiyah:[81,70]};
 const ids=Object.keys(D.governorates);$('#gov-nav').innerHTML=ids.map(id=>`<button data-gov="${id}">${id==='all'?'جميع المحافظات':D.governorates[id].name}</button>`).join('');$('#map-pins').innerHTML=Object.entries(geo).map(([id,[x,y]])=>`<button class="map-pin" style="left:${x}%;top:${y}%" data-gov="${id}" aria-label="محافظة ${D.governorates[id].name}">${D.governorates[id].name}</button>`).join('');
 const workKeys=[['transactions','زيارة إلى المقر'],['whatsapp','واتساب'],['field','خدمة ميدانية'],['proactive','خدمة استباقية'],['selfService','خدمة ذاتية'],['community','نشاط مجتمعي']];
+function addGovernorateComparison() {
+  const nav = document.getElementById("gov-nav");
+  const data = () => D.governorates;
+  const ids = Object.keys(data() || {}).filter(id=>id!=="all");
+  if (!nav || ids.length<2) return;
+  const details = document.createElement("details");
+  details.className = "gov-compare";
+  details.dataset.noEdit = "";
+  details.innerHTML = `<summary>مقارنة أعمال محافظتين</summary><div class="gov-compare-body">
+    <div class="gov-compare-inputs"><label>المحافظة الأولى<select></select></label><label>المحافظة الثانية<select></select></label></div>
+    <table><caption>حجم الأعمال بحسب قناة الخدمة</caption><thead><tr><th scope="col">القناة</th><th scope="col"></th><th scope="col"></th></tr></thead><tbody></tbody></table></div>`;
+  nav.after(details);
+  const selects = Array.from(details.querySelectorAll("select"));
+  selects.forEach((select,i)=>{
+    ids.forEach(id=>select.add(new Option(data()[id].name,id)));
+    select.selectedIndex = i;
+    select.addEventListener("change",render);
+  });
+  function render(){
+    const latest = data();
+    const selected = selects.map(select=>latest[select.value]);
+    const columns = details.querySelectorAll("thead th");
+    selects.forEach((select,i)=>{
+      for(const opt of select.options) {
+        opt.disabled=opt.value===selects[1-i].value;
+        opt.textContent=latest[opt.value].name;
+      }
+      columns[i+1].textContent = selected[i].name;
+    });
+    const body = details.querySelector("tbody");
+    body.replaceChildren();
+    // These are the same six service channels displayed in the active governorate's details.
+    for(const [key,label] of workKeys) {
+      const row = body.insertRow();
+      const title = document.createElement("th");
+      title.scope="row"; title.textContent=label; row.append(title);
+      const values = selected.map(g=>g[key]);
+      const max = Math.max(...values.filter(Number.isFinite),1);
+      for(const value of values) {
+        const cell=row.insertCell();
+        cell.textContent = Number.isFinite(value) ? value.toLocaleString("ar-OM-u-nu-latn") : "—";
+        if(Number.isFinite(value)) cell.style.setProperty("--pair-width",(100*value/max)+"%");
+      }
+    }
+  }
+  details.addEventListener("toggle",()=>{if(details.open) render();});
+  document.addEventListener("forum:content-applied",()=>{if(details.open) render();});
+}
+addGovernorateComparison();
 const population={'مسقط':612670,'ظفار':247723,'مسندم':36932,'البريمي':77161,'الداخلية':416156,'شمال الباطنة':615828,'جنوب الباطنة':384828,'جنوب الشرقية':254642,'شمال الشرقية':217200,'الظاهرة':182044,'الوسطى':27915};
 function record(r,cert=false){return `<article class="achievement"><div class="award-year" dir="ltr">${esc(r.cycle||r.year)}<small>${cert?'سنة التكريم':'سنة الإنجاز'}</small></div><div>${gov==='all'?`<small>${esc(r.governorate||'غير محددة في المصدر')}</small>`:''}${cert?'':`<h3>أفضل منفذ لتقديم الخدمة</h3>`}<p>${esc(r.description)}</p>${r.image?`<img src="${esc(r.image)}" alt="${esc(r.description)}" loading="lazy">`:''}<footer>${esc(r.issuer)}</footer></div></article>`}
 function drawGov(){const g=D.governorates[gov],a=D.achievements.filter(x=>gov==='all'||x.governorate===g.name),cert=D.recognitions.filter(x=>gov==='all'||x.governorate===g.name),total=workKeys.reduce((s,[k])=>s+g[k],0),practices=D.practices[gov]||[];

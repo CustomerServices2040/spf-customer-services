@@ -95,10 +95,28 @@ replace_required(
 replace_required('الأهداف التشغيلية السبعة', 'الأهداف التشغيلية التسعة')
 replace_required('سبعة أهداف رئيسية تقود التنفيذ', 'تسعة أهداف رئيسية تقود التنفيذ')
 
+about_titles = {
+    1: "العرض التعريفي للمديرية",
+    2: "نضع المتعامل في قلب كل مرحلة",
+    4: "الهيكل الإداري والارتباط الاستراتيجي",
+    6: "تغطية الحماية الاجتماعية",
+    7: "قنوات الخدمة والوصول",
+    8: "مركز الاتصال الذكي",
+    9: "منافذ الخدمة النموذجية",
+    10: "مسار الطلب في منصة تجاوب",
+    12: "الخدمات التي تقدمها منصة تجاوب",
+    13: "مركزية العميل",
+    14: "الحوكمة والامتثال وإدارة المخاطر",
+    17: "الريادة والتميّز",
+    18: "المشاريع المستقبلية",
+    19: "التواصل والشراكة المجتمعية",
+    20: "ختام العرض",
+}
+
 about_slides = ''
-for page in (1, 2, 4, 6, 7, 8, 9, 10, 12, 13, 14, 17, 18, 19, 20):
+for page, title in about_titles.items():
     image_attributes = 'loading="eager" fetchpriority="high"' if page == 1 else 'loading="lazy"'
-    about_slides += f'            <figure class="about-slide"><img src="assets/about-slides/slide-{page:02d}.jpg" alt="العرض التعريفي للمديرية العامة لخدمات المتعاملين" {image_attributes}></figure>\n'
+    about_slides += f'            <figure class="about-slide"><img src="assets/about-slides/slide-{page:02d}.jpg" alt="{title}" {image_attributes}></figure>\n'
 about_section = f'''        <section class="section-block about-section" id="about">
           <div class="about-heading">
             <div><span class="section-kicker">من نحن</span><h2>المديرية العامة لخدمات المتعاملين</h2><p>تعرّف على المديرية وأدوارها وخدماتها للمتعاملين.</p></div>

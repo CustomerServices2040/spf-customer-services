@@ -1,0 +1,18 @@
+name: Premium design review checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  source-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test_premium_design.cjs
+      - run: node scripts/test_forum_design.cjs
+      - run: node appearance-studio/test-contrast.cjs
+      - run: node scripts/validate_data_integrity.mjs overrides/assets/tasks-data.json

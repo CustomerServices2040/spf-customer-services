@@ -88,6 +88,44 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character]);
 
+  function addPracticeSearch(target) {
+    const intro = target.closest("section")?.querySelector(".practices-intro");
+    if (!intro) return;
+    const tools = document.createElement("div");
+    tools.className = "practice-search";
+    tools.innerHTML = '<label><span>ابحث في الممارسات</span><input type="search" placeholder="اسم الممارسة أو المحافظة أو المحور"></label><button type="button" hidden>مسح البحث</button><output aria-live="polite"></output>';
+    intro.append(tools);
+    const input = tools.querySelector("input");
+    const clear = tools.querySelector("button");
+    const status = tools.querySelector("output");
+    const sections = [...target.querySelectorAll(".practice-axis")];
+    const normalize = text => text.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").trim().toLowerCase();
+    function update() {
+      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const axis of sections) {
+        const heading = axis.querySelector("h3").textContent;
+        let matches = 0;
+        for (const item of axis.querySelectorAll(".practice-item")) {
+          const content = normalize([heading, ...Array.from(item.children, child => child.textContent)].join(" "));
+          const shown = terms.every(term => content.includes(term));
+          item.toggleAttribute("data-search-hidden", !shown);
+          if (shown) matches++;
+        }
+        axis.toggleAttribute("data-search-hidden", !matches);
+        visible += matches;
+      }
+      clear.hidden = !terms.length;
+      target.toggleAttribute("data-filtered", Boolean(terms.length));
+      status.textContent = terms.length ? (visible ? "الممارسات المطابقة · " + visible.toLocaleString("ar-OM") : "لم نجد ممارسة مطابقة") : "";
+    }
+    input.addEventListener("input", update);
+    clear.addEventListener("click", () => {input.value = ""; update(); input.focus();});
+    // Filter against visible copy, including edits made in the original editor.
+    const observer = new MutationObserver(() => { if (input.value) update(); });
+    observer.observe(target, {characterData:true, childList:true, subtree:true});
+  }
+
   function render(target) {
     const ordered = [axes[0], axes[1], axes[4], axes[2], axes[3]];
     const cards = ordered.map((axis, index) => `
@@ -102,6 +140,7 @@
         </div>
       </article>`);
     target.innerHTML = `<div class="practice-grid-top">${cards[0]}<div class="practice-side-stack">${cards[1]}${cards[2]}</div></div>${cards[3]}${cards[4]}`;
+    addPracticeSearch(target);
   }
 
   function boot() {

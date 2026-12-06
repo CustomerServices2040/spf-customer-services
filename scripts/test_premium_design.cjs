@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=p=>fs.readFileSync(p,'utf8');
+const future=read('overrides/forum/future.js'),motion=read('overrides/assets/motion-system.js');
+new vm.Script(future);new vm.Script(motion);
+assert.ok(future.includes('--ft-brand-gold:#CCA862'));
+assert.ok(future.includes('--ft-gold-reading:#795314'));
+assert.ok(future.includes('--ft-logo-green:#3A564C'));
+assert.ok(future.includes('class="ft-count" style="--ft-progress:'));
+assert.ok(future.includes('data-forum-edit="future.axis.'));
+assert.ok(future.includes("window.ForumEditor?.prepare()"));
+assert.ok(!/node\.nodeValue\s*=/.test(motion),'Animation must never mutate operational values');
+assert.ok(motion.includes('prefers-reduced-motion: reduce'));
+assert.ok(motion.includes('typeof IntersectionObserver'));
+assert.ok(motion.includes('contenteditable="true"'));
+const luminance=hex=>{let rgb=hex.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
+const contrast=(a,b)=>{const l=[luminance(a),luminance(b)].sort((a,b)=>b-a);return (l[0]+.05)/(l[1]+.05)};
+for(const [a,b] of [['795314','FFFFFF'],['795314','EDF3F0'],['CCA862','490B23'],['3A564C','EDF3F0'],['FFFFFF','3A564C']])assert.ok(contrast(a,b)>=4.5, a+' / '+b);
+console.log('Premium: syntax, motion text integrity, retained future editor hooks and scoped palette contrast passed.');
