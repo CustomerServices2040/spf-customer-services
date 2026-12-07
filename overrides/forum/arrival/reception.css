@@ -48,3 +48,7 @@ html #arrival-reception .arrival-issuer-lockup .arrival-spf-logo{width:36%;max-h
 html #arrival-reception .arrival-issuer-lockup .arrival-meeting-logo{width:58%;max-height:120px}
 html #arrival-reception .arrival-logo-divider{display:block;flex:0 0 1px;height:clamp(42px,5vw,90px);background:#ffffff70}
 @media print{html #arrival-reception .arrival-issuer-lockup img{filter:none}}
+
+/* The meeting mark has a transparent white-ink asset for the dark reception surface. */
+html #arrival-reception .arrival-issuer-lockup .arrival-meeting-logo{filter:none!important;background:transparent!important;object-fit:contain}
+@media print{html #arrival-reception .arrival-issuer-lockup .arrival-meeting-logo{filter:brightness(0)!important}}
