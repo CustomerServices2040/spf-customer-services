@@ -155,3 +155,48 @@ body.cc-stage-open{overflow:hidden}
     html #cooperation #cc-fields .cc-room-solutions .cc-room-solution { grid-row: auto; grid-template-rows: auto auto; }
   }
 }
+
+/* Managers Meeting burgundy for numbered table cards. */
+@layer busola {
+  html #cooperation .cc-book .cc-reading #cc-table-nav button[data-cc-chapter]:not([data-cc-chapter=all]),
+  html #cooperation .cws .cws-seats button {
+    background:#490b23!important;color:#fff!important;border:1px solid #68233e!important;
+  }
+  html #cooperation .cc-book #cc-table-nav button[data-cc-chapter]:not([data-cc-chapter=all]) :is(b,span,small,bdi),
+  html #cooperation .cws .cws-seats button :is(strong,small){color:white!important}
+  html #cooperation .cc-book .cc-reading #cc-table-nav button[data-cc-chapter]:not([data-cc-chapter=all])[aria-current=true],
+  html #cooperation .cws .cws-seats button[aria-current=true]{outline:3px solid #be995b!important;outline-offset:-4px;box-shadow:none!important}
+  html #cooperation .cc-book #cc-table-nav button:not([data-cc-chapter=all]) .cc-table-no{background:transparent!important;border:1px solid #c895a9!important}
+}
+#cooperation .cws{max-width:1560px;margin:auto;padding:clamp(12px,2.5vw,36px);background:#f6f4f2;color:#292327;font:inherit;text-align:start}
+.cws *{box-sizing:border-box;min-width:0}
+.cws-head,.cws-actions,.cws-share{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cws-head,.cws-share{justify-content:space-between}
+.cws :is(h1,h2,h3,p){margin:0 0 .5em;color:inherit;overflow-wrap:anywhere}
+.cws small,.cws summary{font-weight:650}
+.cws h1{font-size:clamp(1.6rem,3vw,2.7rem)}
+.cws button,.cws a,.cws summary{font:inherit;cursor:pointer}
+.cws button,.cws-head a,.cws-share a{border:1px solid #b9a8af;background:#fff;color:#490b23;border-radius:10px;min-height:44px;padding:8px 14px;font-weight:650}
+.cws button:disabled{opacity:.55;cursor:default}
+.cws .cws-primary{color:white;background:#490b23}
+.cws :focus-visible{outline:3px solid #956d32;outline-offset:2px}
+.cws-seats,.cws-layout,.cws-cards,.cws-form,.cws-list{display:grid;gap:12px}
+.cws-seats{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-block:18px}
+.cws-seats button,.cws-list button{text-align:start;display:grid;gap:4px}
+.cws-layout{grid-template-columns:minmax(230px,26%) minmax(0,1fr);align-items:start}
+.cws-list,.cws-topic,.cws-form,.cws-dialog{background:white;border:1px solid #d8cfd2;border-radius:16px;padding:clamp(14px,2vw,28px)}
+.cws-list button[aria-current=true]{background:#f4e9ed;border-inline-start:4px solid #490b23}
+.cws :is(p,textarea){white-space:pre-line;line-height:1.75}
+.cws-cards{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+.cws-card{padding:15px;background:#f6f3f1;border-radius:12px;border-top:3px solid #834961}
+.cws-topic details,.cws-form details{padding:.8em 0;border-top:1px solid #ddd}
+.cws-form label{font-weight:650;display:grid;gap:5px;margin-block:.7em}
+.cws-form :is(textarea,input),.cws-share input{font:inherit;padding:10px;border-radius:8px;border:1px solid #aa9ba1;background:white;color:#292327;width:100%}
+.cws-form textarea{min-height:105px;resize:vertical}
+.cws-notice:empty{display:none}
+.cws-notice{padding:10px;border-inline-start:3px solid #86576a}
+.cws-dialog{max-height:85dvh;width:min(620px,95vw);color:#292327;margin:auto}
+.cws-dialog::backdrop{background:#21191d99}
+.cws-share{padding:8px 0;border-bottom:1px solid #eee}
+.cws:fullscreen{overflow:auto;max-width:none}
+@media(max-width:850px){.cws-layout,.cws-cards{grid-template-columns:minmax(0,1fr)}.cws-list{max-height:36vh;overflow:auto}.cws-head{align-items:start}}
