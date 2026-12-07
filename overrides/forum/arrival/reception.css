@@ -40,3 +40,11 @@ body.presenting #arrival-reception .arrival-tools,:fullscreen #arrival-reception
 @layer busola {
   html[data-bs-active] #arrival-reception .arrival-code { background: var(--arrival-card-background) !important }
 }
+
+/* Existing institutional identity; larger logo lockup for the reception screen. */
+html #arrival-reception .arrival-issuer-lockup{display:flex;align-items:center;justify-content:flex-start;gap:clamp(12px,2vw,28px);width:min(100%,640px);margin-block-end:clamp(20px,3vw,40px);direction:rtl}
+html #arrival-reception .arrival-issuer-lockup img{display:block;min-width:0;max-width:100%;height:auto;object-fit:contain;filter:brightness(0) invert(1);border:0;background:transparent;padding:0}
+html #arrival-reception .arrival-issuer-lockup .arrival-spf-logo{width:36%;max-height:120px}
+html #arrival-reception .arrival-issuer-lockup .arrival-meeting-logo{width:58%;max-height:120px}
+html #arrival-reception .arrival-logo-divider{display:block;flex:0 0 1px;height:clamp(42px,5vw,90px);background:#ffffff70}
+@media print{html #arrival-reception .arrival-issuer-lockup img{filter:none}}
