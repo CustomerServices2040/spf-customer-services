@@ -38,7 +38,7 @@
   "forum": {
     "appearance": {
       "version": 1,
-      "theme": "original",
+      "theme": "meeting",
       "byTheme": {
         "original": {
           "font": "original",
