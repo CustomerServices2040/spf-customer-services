@@ -65,14 +65,15 @@
     const old = {intro:forum?'يجمع ملتقى دوائر المحافظات قيادات المديرية لمناقشة تجربة المتعامل، وتبادل الممارسات، وتحديد أولويات تطوير الخدمة في المحافظات.':'منصة مؤسسية متكاملة تستعرض واقع خدمات المتعاملين، ومنجزاتها، وأداءها، وتوجهاتها المستقبلية، وتدعم تطوير الخدمات واتخاذ القرار.',action:forum?'الدخول إلى الملتقى':'بدء استعراض المنصة',title:forum?'ملتقى المدراء':initial.title,slogan:forum?'خير الناس أنفعهم للناس':'الإنسان غايتنا، والتميز وجهتنا'};
     if (!forum) old.domain3 = 'آفاق المستقبل';
     for (const [key,value] of Object.entries(old)) if (config[key]===value) config[key]=initial[key];
+    if (forum && config.title==='لقاء المدراء') config.title='لقاء المديرين';
     const root=document.createElement('section');
     root.className='bw';root.dir='rtl';root.lang='ar';root.dataset.context=forum?'forum':'main';host.append(root);
     // Render the approved artwork in reverse on the dark welcome background.
-    const logoMarkup = forum ? `<svg class="bw-forum-logo" role="img" aria-label="شعار ملتقى دوائر المحافظات" viewBox="0 0 595 187">
+    const logoMarkup = forum ? `<svg class="bw-forum-logo" role="img" aria-label="شعار لقاء المديرين" viewBox="0 0 595 187">
       <defs><filter id="bw-forum-ink" color-interpolation-filters="sRGB">
         <feColorMatrix type="matrix" values="0 0 0 0 .98  0 0 0 0 .92  0 0 0 0 .80  -.30 -1.00 -.10 1.40 0"/>
       </filter></defs>
-      <image href="${asset('../forum/assets/meeting-logo.png')}" width="595" height="187" filter="url(#bw-forum-ink)"/>
+      <image href="${asset('../forum/assets/meeting-logo-corrected.svg')}" width="595" height="187" filter="url(#bw-forum-ink)"/>
     </svg>` : `<img src="${asset('spf-logo.webp')}" alt="شعار صندوق الحماية الاجتماعية">`;
     const brand='<header class="bw-brand">'+logoMarkup+'<div><strong></strong><span></span></div></header>';
     const copy='<div class="bw-copy"><h1></h1><h2></h2><p></p><div class="bw-actions"><button class="bw-go" type="button" autofocus><b></b></button></div></div>';
