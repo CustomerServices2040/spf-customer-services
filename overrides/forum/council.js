@@ -4,12 +4,12 @@
   if(!root||!seed)return;
   const chapters=seed.chapters, storage='forum-cooperation-review-v1';
   const localAllowed=root.hasAttribute('data-review-local');
-  const labels={axis:'عنوان المحور',desc:'شرح المحور والتحدي',division:'التقسيم الإداري المعني',impact:'الأثر المؤسسي المباشر',govWants:'ما تطلبه دوائر المحافظات من التقسيم',solution:'الحل المقترح',owner:'المسؤول عن التنفيذ',priority:'الأولوية',kpi:'المؤشر القابل للقياس',duration:'مدة التنفيذ',resources:'الموارد المطلوبة',innov:'مقترح ابتكاري / تطويري',divViews:'مرئيات التقسيم الإداري',divWants:'ما يطلبه التقسيم من دوائر المحافظات',divAlt:'الحل الآخر من التقسيم الإداري',divAltOwner:'المسؤول عن تنفيذ الحل الآخر',divAltPriority:'أولوية الحل الآخر',divAltKpi:'مؤشر قابل للقياس للحل الآخر',divAltDuration:'مدة تنفيذ الحل الآخر',divAltResources:'الموارد المطلوبة للحل الآخر'};
+  const labels={axis:'عنوان المحور',desc:'شرح المحور والتحدي',division:'التقسيم الإداري المعني',impact:'الأثر المؤسسي المباشر',govWants:'ما تطلبه دوائر المحافظات من التقسيم',solution:'الحل المقترح',owner:'المسؤول عن التنفيذ',priority:'الأولوية',kpi:'المؤشر القابل للقياس',duration:'مدة التنفيذ',resources:'الموارد المطلوبة',innov:'مقترح ابتكاري / تطويري',divViews:'مرئيات التقسيم الإداري',divWants:'ما يطلبه التقسيم من دوائر المحافظات',divAlt:'الحل الآخر من التقسيم الإداري',divAltOwner:'المسؤول عن تنفيذ الحل الآخر',divAltPriority:'أولوية الحل الآخر',divAltKpi:'مؤشر قابل للقياس للحل الآخر',divAltDuration:'مدة تنفيذ الحل الآخر',divAltResources:'الموارد المطلوبة للحل الآخر',proposingDivision:'اسم الجهة مقدمة الحل الآخر',no:'رقم المحور المرجعي'};
   let edits={}, records=[], current=null, previousFocus=null, stage=false, phase=0;
   if(localAllowed)try{const x=JSON.parse(localStorage.getItem(storage)||'{}');if(x&&typeof x==='object')edits=x;}catch{}
   const read=()=>{records=chapters.flatMap(c=>seed.records.filter(a=>a.chapter===c.key).map(a=>{
     const x=edits[a.id]||{},safe={};
-    for(const k of Object.keys(labels))if(typeof x[k]==='string')safe[k]=x[k].slice(0,12000);
+    for(const k of Object.keys(labels)){const v=window.ForumEditor?.value('council.'+a.id+'.'+k,x[k]??a[k]);if(typeof v==='string')safe[k]=v.slice(0,12000);}
     return {...a,...safe};
   }));};read();
   const $=k=>root.querySelector(k), $$=k=>[...root.querySelectorAll(k)];
@@ -44,10 +44,11 @@
  route:'M8 18h3a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3m-9 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM21 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z'};
  const icon=k=>{const wrap=el('span',null,'cc-symbol'),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');wrap.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('focusable','false');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');path.setAttribute('d',shapes[k]);svg.append(path);wrap.append(svg);return wrap;};
  const labelButton=(node,label,symbol)=>node.replaceChildren(icon(symbol),el('span',label));
+ window.ForumCouncilUI={icon,solution};
  intro.querySelector('h1').prepend(icon('people'));
   const count=make('div','cc-room-stat',[make('div','',[el('strong',''),el('small','محاور تم نقاشها')])]);count.setAttribute('aria-live','polite');
   const searchToggle=button('فهرس المحاور والبحث','ccAction','index');searchToggle.setAttribute('aria-expanded','false');
-  labelButton(searchToggle,'فهرس المحاور والبحث','search');labelButton(stageButton,'وضع العرض','screen');const tools=make('div','cc-room-tools',[searchToggle,stageButton]);head.append(intro,count,tools);
+  labelButton(searchToggle,'فهرس المحاور والبحث','search');labelButton(stageButton,'وضع العرض','screen');const tools=make('div','cc-room-tools');head.append(intro,count,tools);
   const nav=make('nav','cc-room-nav');nav.setAttribute('aria-label','طاولات النقاش');nav.id='cc-table-nav';
   const navButton=button('إخفاء الطاولات','ccAction','nav');navButton.setAttribute('aria-controls','cc-table-nav cc-chapter-items');navButton.setAttribute('aria-expanded','true');
   const navName=el('strong','');const navHeader=make('div','cc-room-nav-toggle',[navName,navButton]);
@@ -77,7 +78,7 @@
   function rows(a,keys){const out=el('dl',null,'cc-fieldgrid');keys.forEach(k=>{if(!a[k])return;out.append(make('div','cc-field',[el('dt',labels[k]),el('dd',a[k])]));});return out;}
   function fold(no,title,content,cls='',open=true){const d=el('details',null,cls);d.open=open;d.append(make('summary','',[el('span',num(no),'cc-room-number'),el('span',title)]),content);return d;}
   function solution(title, value, role) {
-    const heading = el('h3', title);
+    const heading = make('h3','',[icon('route'),el('span',title)]);
     heading.id = 'cc-proposal-' + role;
     const section = make('section', 'cc-room-solution', [heading]);
     section.dataset.proposal = role;
@@ -117,7 +118,7 @@
     const pos=records.indexOf(a), ch=chapter(a);progress.textContent='المحور '+num(pos+1)+' من '+num(records.length);track.firstElementChild.style.width=((pos+1)/records.length*100)+'%';
     crumb.replaceChildren(el('span',ch.key==='all'?'المحور المشترك':'الطاولة '+num(+ch.key)+' · '+ch.name),el('bdi',ref(a)));
     topic.textContent=a.axis;summary.textContent=text(a.desc);topicDetails.hidden=true;
-    const values=[a.desc,a.impact,a.solution];const content=previewCopy[a.id]||values.map(cardText);
+    const values=[a.desc,a.impact,a.solution];const content=values.map(cardText);
     cards.replaceChildren(...['التحدي','الأثر','الحل المقترح من المديرية'].map((t,i)=>card(t,content[i],values[i],['issue','impact','route'][i])));
     const wants=fold(1,'المطلوب من التقسيم الإداري',el('p',text(a.govWants),'cc-room-copy'),'cc-room-request',false);
     const duo = make('div', 'cc-room-duo', [
@@ -127,7 +128,7 @@
     const solutions=fold(2,'طاولة الحلول المشتركة',duo,'cc-room-solutions',false);
     const extra=rows(a,keys);const groups=[wants,solutions];if(extra.children.length)groups.push(fold(3,'تفاصيل التنفيذ ومرئيات التقسيم الإداري',extra,'cc-room-extras',false));
     if(oldOpen)groups.forEach((d,i)=>{if(oldOpen[i]!==undefined)d.open=oldOpen[i];});
-    if(localAllowed)groups.push(make('div','cc-editbar',[button('تحرير المحور محليًا','ccAction','edit')]));
+    groups.push(make('div','cc-editbar',[button('تعديل بيانات المحور','ccAction','edit')]));
     fields.replaceChildren(...groups);if(!preserve){fields.classList.remove('cc-room-reveal');void fields.offsetWidth;fields.classList.add('cc-room-reveal');}
     renderNav(a);prevButton.disabled=pos===0;nextButton.disabled=pos===records.length-1;prevButton.textContent='→ السابق';nextButton.textContent='التالي ←';expand.textContent='إظهار جميع التفاصيل';
     if(focus){topic.focus({preventScroll:true});if(stage)reader.scrollTo(0,0);}
@@ -135,9 +136,9 @@
   function closeStage(){stage=false;reader.classList.remove('cc-show-extra');sidebar.hidden=false;setNav(true);reader.classList.remove('cc-stage');reader.removeAttribute('role');reader.removeAttribute('aria-modal');reader.removeAttribute('aria-labelledby');document.body.classList.remove('cc-stage-open');labelButton(stageButton,'وضع العرض','screen');}
   function toggleStage(){if(stage){closeStage();stageButton.focus();return;}stage=true;reader.classList.add('cc-stage');setNav(false);reader.setAttribute('role','dialog');reader.setAttribute('aria-modal','true');reader.setAttribute('aria-labelledby','cc-topic');document.body.classList.add('cc-stage-open');labelButton(stageButton,'إنهاء العرض','screen');reader.scrollTo(0,0);topic.focus({preventScroll:true});}
   function step(d){const i=records.findIndex(x=>x.id===current);if(records[i+d])show(records[i+d].id);}
-  function edit(){if(!localAllowed)return;const a=records.find(x=>x.id===current);if(!a)return;$('#cc-edit-fields').replaceChildren(...Object.entries(labels).map(([k,title])=>{const l=el('label',title),field=el(k==='axis'?'input':'textarea');field.name=k;field.value=a[k]||'';field.maxLength=12000;if(k==='axis')field.required=true;l.append(field);return l;}));dialog.showModal();}
+  function edit(){if(!window.ForumEditor?.editing&&!localAllowed){say('فعّل تعديل المحتوى بحساب GitHub أولًا.');document.querySelector('#edit-content')?.click();return;}const a=records.find(x=>x.id===current);if(!a)return;$('#cc-edit-fields').replaceChildren(...Object.entries(labels).map(([k,title])=>{const l=el('label',title),field=el(k==='axis'?'input':'textarea');field.name=k;field.value=a[k]||'';field.maxLength=12000;if(k==='axis')field.required=true;l.append(field);return l;}));dialog.showModal();}
   function download(){const data={chapters,records:seed.records.map(a=>records.find(x=>x.id===a.id))};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='مجلس التعاون - بيانات المحاور.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  dialog.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(!localAllowed)return;const data=Object.fromEntries(new FormData(e.target));if(!data.axis?.trim())return;edits[current]=data;let saved=true;try{localStorage.setItem(storage,JSON.stringify(edits));}catch{saved=false;}read();dialog.close();show(current);say(saved?'حُفظ التعديل في هذا المتصفح.':'التعديل لهذه الجلسة فقط.');});
+  dialog.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(!window.ForumEditor?.editing&&!localAllowed)return;const data=Object.fromEntries(new FormData(e.target));if(!data.axis?.trim())return;if(window.ForumEditor?.editing){window.ForumEditor.setCouncilFields(current,data);dialog.close();read();show(current);say('أضيفت التعديلات إلى المسودة؛ احفظ وانشر للجميع من شريط التحرير.');return;}edits[current]=data;let saved=true;try{localStorage.setItem(storage,JSON.stringify(edits));}catch{saved=false;}read();dialog.close();show(current);say(saved?'حُفظ التعديل في هذا المتصفح.':'التعديل لهذه الجلسة فقط.');});
   query.addEventListener('input',renderIndex);
   root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!root.contains(b))return;
     if(b.dataset.ccChapter!==undefined){const key=b.dataset.ccChapter, saved=seenByTable.get(key), r=records.find(x=>x.id===saved)||records.find(x=>x.chapter===key);if(r){show(r.id);if(stage)setNav(false);}return;}
@@ -152,12 +153,14 @@
     }
   });
   window.addEventListener('keydown',e=>{
-    if(!root.closest('#cooperation').classList.contains('active')||reader.hidden||dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(root.hidden||!root.closest('#cooperation').classList.contains('active')||reader.hidden||dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     if(e.key==='Escape'&&stage){e.preventDefault();e.stopImmediatePropagation();toggleStage();return;}
     if(e.key==='Tab'&&stage){const all=[...reader.querySelectorAll('button:not(:disabled),summary,input')].filter(x=>x.getClientRects().length);if(all.length&&((e.shiftKey&&document.activeElement===all[0])||(!e.shiftKey&&document.activeElement===all.at(-1))||!reader.contains(document.activeElement))){e.preventDefault();(e.shiftKey?all.at(-1):all[0]).focus();}}
     if(stage&&e.code==='Space'&&!/BUTTON|SUMMARY|A/.test(e.target.tagName)){e.preventDefault();e.stopImmediatePropagation();step(1);return;}
     if(['ArrowLeft','ArrowRight','PageDown','PageUp'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();step(['ArrowLeft','PageDown'].includes(e.key)?1:-1);}
   },true);
   new MutationObserver(()=>{if(stage&&!root.closest('#cooperation').classList.contains('active'))closeStage();}).observe(root.closest('#cooperation'),{attributes:true,attributeFilter:['class']});
+  window.ForumEditor?.ready.then(()=>{read();show(current||records[0].id,{focus:false,preserve:true});});
+  document.addEventListener('forum:content-applied',()=>{read();show(current||records[0].id,{focus:false,preserve:true});});
   show(records[0].id,{focus:false});
 })();

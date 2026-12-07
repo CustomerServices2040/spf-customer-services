@@ -148,5 +148,5 @@ window.BusolaPublishAppearance=async function(design,expectedSha){
  if(!result.ok){if(result.status===401)token='';throw Error(result.status===409?'تغير التصميم أثناء الحفظ. أعد تحميل الصفحة بعد تصدير مسودتك.':'تعذر نشر التصميم. ما زالت مسودتك متاحة للمحاولة مجددا.');}
  return (await result.json()).content.sha;
 };
-window.ForumEditor={ready,prepare,value:(k,v)=>own(working,k)?working[k]:v,get editing(){return editing}};
+window.ForumEditor={ready,prepare,setCouncilFields(id,fields){if(!editing||busy)throw Error('فعّل تحرير المحتوى أولًا');for(const [field,value] of Object.entries(fields))if(typeof value==='string'&&value.length<=12000)working['council.'+id+'.'+field]=value;},value:(k,v)=>own(working,k)?working[k]:v,get editing(){return editing}};
 })();
