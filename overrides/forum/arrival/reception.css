@@ -52,3 +52,9 @@ html #arrival-reception .arrival-logo-divider{display:block;flex:0 0 1px;height:
 /* The meeting mark has a transparent white-ink asset for the dark reception surface. */
 html #arrival-reception .arrival-issuer-lockup .arrival-meeting-logo{filter:none!important;background:transparent!important;object-fit:contain}
 @media print{html #arrival-reception .arrival-issuer-lockup .arrival-meeting-logo{filter:brightness(0)!important}}
+
+/* Equal optical height: the two original marks have different aspect ratios. */
+html #arrival-reception .arrival-issuer-lockup{display:grid;grid-template-columns:minmax(0,332fr) 1px minmax(0,754fr);align-items:center;gap:clamp(9px,1.5vw,22px);width:min(100%,595px);justify-items:center}
+html #arrival-reception .arrival-issuer-lockup .arrival-spf-logo,html #arrival-reception .arrival-issuer-lockup .arrival-meeting-logo{width:100%;max-height:none;height:auto;min-width:0;filter:none!important;object-fit:contain}
+html #arrival-reception .arrival-logo-divider{width:1px;height:clamp(32px,5vw,90px)}
+@media print{html #arrival-reception .arrival-issuer-lockup .arrival-spf-logo,html #arrival-reception .arrival-issuer-lockup .arrival-meeting-logo{filter:brightness(0)!important}}
