@@ -51,6 +51,18 @@
           "border": "solid",
           "cards": false,
           "motion": "standard"
+        },
+        "meeting": {
+          "font": "original",
+          "scale": 1,
+          "numbers": 1,
+          "colors": {},
+          "radius": 18,
+          "shadow": 1,
+          "padding": 20,
+          "border": "solid",
+          "cards": false,
+          "motion": "standard"
         }
       }
     },
@@ -65,6 +77,27 @@
           "section": "/spf-customer-services/legacy/forum/index.html|arrival-reception",
           "props": {
             "size": 62
+          }
+        },
+        {
+          "scope": "element",
+          "theme": "meeting",
+          "id": "/spf-customer-services/legacy/forum/index.html|activity|1iz1y9k",
+          "kind": "text:P",
+          "section": "/spf-customer-services/legacy/forum/index.html|activity",
+          "props": {
+            "size": 30,
+            "color": "#45182E"
+          }
+        },
+        {
+          "scope": "element",
+          "theme": "meeting",
+          "id": "/spf-customer-services/legacy/forum/index.html|arrival-reception|1obbj00",
+          "kind": "heading:H1",
+          "section": "/spf-customer-services/legacy/forum/index.html|arrival-reception",
+          "props": {
+            "color": "#CCA862"
           }
         }
       ]
