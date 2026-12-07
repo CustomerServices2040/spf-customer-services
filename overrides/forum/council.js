@@ -1,8 +1,8 @@
 (() => {
   'use strict';
-  const root=document.querySelector('#cooperation .cc-book'), source=document.getElementById('cc-content-source');
-  if(!root||!source)return;
-  const seed=JSON.parse(source.textContent), chapters=seed.chapters, storage='forum-cooperation-review-v1';
+  const root=document.querySelector('#cooperation .cc-book'), seed=window.ForumCouncilData;
+  if(!root||!seed)return;
+  const chapters=seed.chapters, storage='forum-cooperation-review-v1';
   const localAllowed=root.hasAttribute('data-review-local');
   const labels={axis:'عنوان المحور',desc:'شرح المحور والتحدي',division:'التقسيم الإداري المعني',impact:'الأثر المؤسسي المباشر',govWants:'ما تطلبه دوائر المحافظات من التقسيم',solution:'الحل المقترح',owner:'المسؤول عن التنفيذ',priority:'الأولوية',kpi:'المؤشر القابل للقياس',duration:'مدة التنفيذ',resources:'الموارد المطلوبة',innov:'مقترح ابتكاري / تطويري',divViews:'مرئيات التقسيم الإداري',divWants:'ما يطلبه التقسيم من دوائر المحافظات',divAlt:'الحل الآخر من التقسيم الإداري',divAltOwner:'المسؤول عن تنفيذ الحل الآخر',divAltPriority:'أولوية الحل الآخر',divAltKpi:'مؤشر قابل للقياس للحل الآخر',divAltDuration:'مدة تنفيذ الحل الآخر',divAltResources:'الموارد المطلوبة للحل الآخر'};
   let edits={}, records=[], current=null, previousFocus=null, stage=false, phase=0;
@@ -49,7 +49,21 @@
   const text=(value,empty='لم يرد نص في المادة المرجعية.')=>String(value||'').trim()||empty;
   function rows(a,keys){const out=el('dl',null,'cc-fieldgrid');keys.forEach(k=>{if(!a[k])return;out.append(make('div','cc-field',[el('dt',labels[k]),el('dd',a[k])]));});return out;}
   function fold(no,title,content,cls='',open=true){const d=el('details',null,cls);d.open=open;d.append(make('summary','',[el('span',num(no),'cc-room-number'),el('span',title)]),content);return d;}
-  function solution(title,value,empty){const section=make('section','cc-room-solution',[el('h3',title),el('p',text(value,empty),String(value||'').trim()?'':'cc-room-empty')]);return section;}
+  function solution(title, value, role) {
+    const heading = el('h3', title);
+    heading.id = 'cc-proposal-' + role;
+    const section = make('section', 'cc-room-solution', [heading]);
+    section.dataset.proposal = role;
+    section.setAttribute('aria-labelledby', heading.id);
+    const body = make('div', 'cc-proposal-body');
+    if (value?.trim()) {
+      for (const paragraph of value.trim().split(/\n\s*\n/)) body.append(el('p', paragraph));
+    } else {
+      body.append(el('p', 'لم يرد مقترح لهذه الجهة في الملف.', 'cc-room-empty'));
+    }
+    section.append(body);
+    return section;
+  }
   function renderNav(a){
     nav.replaceChildren(...chapters.map(c=>{const group=records.filter(r=>r.chapter===c.key), n=group.filter(r=>completed.has(r.id)).length;const label=c.key==='all'?'المحور المشترك لجميع الطاولات':c.name;
       const b=button(null,'ccChapter',c.key);b.setAttribute('aria-current',String(a.chapter===c.key));b.append(el('b',c.key==='all'?label:num(+c.key)+' · '+label),el('small',num(n)+' / '+num(group.length)+' تمت مناقشتها'));return b;}));
@@ -74,7 +88,10 @@
     topic.textContent=a.axis;summary.textContent=text(a.desc);topicDetails.hidden=!String(a.desc||'').trim();if(!preserve)topicDetails.open=false;
     const impact=fold(1,'الأثر',el('p',text(a.impact),'cc-room-copy'),'cc-room-impact');
     const wants=fold(2,'المطلوب من التقسيم الإداري',el('p',text(a.govWants),'cc-room-copy'),'cc-room-request');
-    const duo=make('div','cc-room-duo',[solution('الحل المقترح من المديرية العامة لخدمات المتعاملين',a.solution,'لم يرد حل مقترح في المادة المرجعية.'),solution('الحل المقترح من التقسيم الإداري المعني',a.divAlt,'لم يرد حل بديل في المادة المرجعية.')]);
+    const duo = make('div', 'cc-room-duo', [
+      solution('الحل المقترح من المديرية العامة لخدمات المتعاملين', a.solution, 'services'),
+      solution('الحل المقترح من ' + (a.proposingDivision || 'التقسيم الإداري المعني'), a.divAlt, 'division')
+    ]);
     const solutions=fold(3,'طاولة الحلول المشتركة',duo,'cc-room-solutions');
     const extra=rows(a,keys);const groups=[impact,wants,solutions];if(extra.children.length)groups.push(fold(4,'تفاصيل التنفيذ ومرئيات التقسيم الإداري',extra,'cc-room-extras',false));
     if(oldOpen)groups.forEach((d,i)=>{if(oldOpen[i]!==undefined)d.open=oldOpen[i];});

@@ -94,3 +94,64 @@ body.cc-stage-open{overflow:hidden}
 .cc-stage .cc-leaf{padding-bottom:102px}
 .cc-stage .cc-step{position:fixed;z-index:1;inset-inline:clamp(16px,4vw,65px);bottom:0;margin:0;padding:11px 0 max(13px,env(safe-area-inset-bottom));background:var(--cc-forest)}
 .cc-reading:not(.cc-stage) .cc-leaf{min-width:0}
+
+/* Keep the authors readable on the hall screen across the forum palettes. */
+@layer busola {
+  html #cooperation #cc-fields .cc-room-solutions .cc-room-duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: clamp(12px, 1.3vw, 24px);
+  }
+  html #cooperation #cc-fields .cc-room-solutions .cc-room-solution {
+    --proposal-color: #294b40;
+    --proposal-paper: #f5f9f6;
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-content: stretch;
+    min-width: 0;
+    padding: 0 !important;
+    background: var(--proposal-paper) !important;
+    border: 1px solid var(--proposal-color) !important;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  html #cooperation #cc-fields .cc-room-solutions [data-proposal="division"] {
+    --proposal-color: #632841;
+    --proposal-paper: #fcf6f8;
+  }
+  html #cooperation #cc-fields .cc-room-solutions .cc-room-solution h3 {
+    display: grid;
+    align-content: center;
+    margin: 0 !important;
+    padding: .65em 1em !important;
+    background: var(--proposal-color) !important;
+    color: #fff !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-size: clamp(1.15rem, 1.6vw, 1.8rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.55 !important;
+    text-align: start;
+  }
+  html #cooperation #cc-fields .cc-room-solutions .cc-proposal-body {
+    padding: clamp(14px, 1.6vw, 28px);
+    background: var(--proposal-paper) !important;
+  }
+  html #cooperation #cc-fields .cc-room-solutions .cc-proposal-body p {
+    margin: 0;
+    background: transparent !important;
+    color: #202d29 !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-size: clamp(1.06rem, 1.4vw, 1.55rem) !important;
+    line-height: 1.8 !important;
+    opacity: 1 !important;
+    white-space: pre-line;
+    text-align: start;
+  }
+  html #cooperation #cc-fields .cc-room-solutions .cc-proposal-body p + p { margin-block-start: .65em; }
+  @media (max-width: 820px) {
+    html #cooperation #cc-fields .cc-room-solutions .cc-room-duo { grid-template-columns: minmax(0, 1fr); }
+    html #cooperation #cc-fields .cc-room-solutions .cc-room-solution { grid-row: auto; grid-template-rows: auto auto; }
+  }
+}
