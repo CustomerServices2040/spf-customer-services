@@ -20,7 +20,8 @@ window.createForumProgramme = function (showPage) {
     rows = [...days[day - 1]];
     sequence = rows.flatMap(row => [
       ...(row.key === 'welcome' ? [] : [{row, page:'programme-slide', hash:'slide-' + row.key}]),
-      ...(row.page ? [{row, page:row.page, hash:row === closing ? 'day-evaluation' : row.page}] : [])
+      ...(row.page ? [{row, page:row.page, hash:row === closing ? 'day-evaluation' : row.page}] : []),
+      ...(row.key === 'welcome' ? [{row, page:'arrival-reception', hash:'arrival-reception'}] : [])
     ]);
     document.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.day === day)));
     $('agenda-date').textContent = dates[day - 1];
@@ -88,7 +89,7 @@ window.createForumProgramme = function (showPage) {
     if(target==='programme-slide') drawSlide(row,extraSlide || row.slide);
     if(target==='evaluation') drawEvaluation();
     showPage(target);
-    $('now-title').textContent = extraSlide ? captions[extraSlide] : extra==='practices' ? 'الممارسات' : extra==='evaluation' ? 'تقييم الملتقى' : row.title;
+    $('now-title').textContent = extraSlide ? captions[extraSlide] : extra==='practices' ? 'الممارسات' : extra==='evaluation' ? 'تقييم الملتقى' : target==='arrival-reception' ? labels[target] : row.title;
     $('now-time').textContent = '';
     $('prev-slot').disabled = !extra && at===0;
     $('next-slot').disabled = !extra && at===sequence.length-1;
@@ -100,7 +101,7 @@ window.createForumProgramme = function (showPage) {
   }
   function openPage(page) {
     if(dialog.open) dialog.close();
-    if(page==='arrival-reception'||page==='practices'||page==='evaluation') {go(at,page);return;}
+    if(page==='practices'||page==='evaluation') {go(at,page);return;}
     let found=sequence.findIndex(item=>item.page===page);
     if(found<0){
       const other=days.findIndex(items=>items.some(item=>item.page===page));
@@ -114,7 +115,7 @@ window.createForumProgramme = function (showPage) {
     const requested=location.hash.slice(1);
     const requestedDay=Number(new URLSearchParams(location.search).get('day'));
     selectDay(requestedDay===2 ? 2 : 1);
-    if(['screen-1','screen-4','arrival-reception','practices','evaluation'].includes(requested)){go(0,requested);return;}
+    if(['screen-1','screen-4','practices','evaluation'].includes(requested)){go(0,requested);return;}
     const i=sequence.findIndex(item=>item.hash===requested);
     if(day===2 && requested==='slide-address')go(sequence.findIndex(item=>item.row.key==='recap'));else if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
   }
