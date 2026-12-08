@@ -39,6 +39,6 @@
 #tasks li{display:grid;align-content:start;gap:6px;padding:14px;border-radius:12px;background:var(--wine-dark);color:white;border-inline-start:3px solid #bc9d69}
 #tasks li small{color:var(--gold);font-size:.8em}#tasks li strong{font-size:1.1em}#tasks li p{margin:0;color:#fff}#tasks li span{margin-top:4px;border-top:1px solid #ffffff35;padding-top:7px;font-size:.88em;color:#f4dfbc}
 #sabla-audience .sabla-scenario{display:flex;flex-direction:column;min-width:0}
-#sabla-audience #sabla-scenario{font-size:clamp(22px,2.45vw,48px);line-height:1.65;margin:8px 0 clamp(18px,2vw,32px)}
+#sabla-audience #sabla-scenario{--scenario-size:clamp(22px,2.45vw,48px);margin:8px 0 clamp(18px,2vw,32px)}
 #sabla-audience .sabla-metrics{margin-block-start:auto}
-@media(max-width:700px){#day-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#day-tabs button{padding:8px}.sabla-work .sabla-matrix-row{padding:12px}#sabla-audience #sabla-scenario{font-size:clamp(19px,4.7vw,26px)}}
+@media(max-width:700px){#day-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#day-tabs button{padding:8px}.sabla-work .sabla-matrix-row{padding:12px}#sabla-audience #sabla-scenario{--scenario-size:clamp(19px,4.7vw,26px)}}
