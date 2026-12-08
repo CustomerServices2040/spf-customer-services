@@ -89,3 +89,5 @@ body.presenting .programme-nav{top:0}
 .slide-cover-logos img{filter:brightness(0) saturate(100%) invert(23%) sepia(16%) saturate(642%);width:40%;max-height:80%;object-fit:contain}
 .lab-art{width:24cqw;aspect-ratio:1.65;background:white url(slides/10.webp) 27% 41% / 450% auto no-repeat;margin:0 auto .4em}
 #cooperation-results .outcome-record :is(summary,select):focus-visible{outline:3px solid #977541;outline-offset:3px}
+
+.page[id]{scroll-margin-block-start:calc(var(--forum-header-height,90px) + 90px)}

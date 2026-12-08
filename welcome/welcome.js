@@ -76,7 +76,7 @@
       <image href="${asset('../forum/assets/meeting-logo-corrected.svg')}" width="595" height="187" filter="url(#bw-forum-ink)"/>
     </svg>` : `<img src="${asset('spf-logo.webp')}" alt="شعار صندوق الحماية الاجتماعية">`;
     const brand='<header class="bw-brand">'+logoMarkup+'<div><strong></strong><span></span></div></header>';
-    const copy='<div class="bw-copy"><h1></h1><h2></h2><p></p><div class="bw-actions"><button class="bw-go" type="button" autofocus><b></b></button></div></div>';
+    const copy='<div class="bw-copy"><h1></h1><h2></h2><p></p><div class="bw-actions"><button class="bw-go" type="button"'+(options.inline?'':' autofocus')+'><b></b></button></div></div>';
     const bearings=axes.map(key=>'<button type="button" class="bw-axis bw-'+key+'" data-axis="'+key+'">'+icon(key)+'<span></span></button>').join('');
     const instrument='<figure class="bw-instrument"><div class="bw-map">'+bearings+'<div class="bw-dial"></div></div><figcaption class="bw-message" aria-live="polite"></figcaption></figure>';
     const territory='<figure class="bw-atlas"><div class="bw-cartography">'+atlas()+'</div><figcaption><dl class="bw-totals"><div><dt data-office-label></dt><dd data-offices></dd></div><div><dt data-staff-label></dt><dd data-staff></dd></div></dl></figcaption></figure>';
