@@ -109,3 +109,11 @@ body.presenting .programme-nav{top:0}
 @media(max-width:900px){.lab-layout{grid-template-columns:1fr}.lab-tables{grid-template-columns:repeat(3,minmax(0,1fr))}.lab-tables h2{grid-column:1/-1}.lab-tables button{padding:8px;gap:5px}.lab-number{min-width:24px;height:24px}}
 
 .lab-icon{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.12em;margin-inline-end:.35em}.outcome-agreement-mark .lab-icon{margin:0}
+
+body.presenting nav.programme-nav,html:fullscreen nav.programme-nav,html:-webkit-full-screen nav.programme-nav{display:none!important}
+#cooperation-results .cc-results-placeholder{background:linear-gradient(#f9f4ede8,#f9f4ede5),url('arrival/invitation-background.webp') center/cover!important}
+#cooperation-results .lab-head,#activity .sabla-top{background:linear-gradient(100deg,#45182eed,#56223be6),url('arrival/invitation-background.webp') center/cover!important;border-inline-start:4px solid #c7ac76}
+#cooperation-results .lab-head,#activity .sabla-title{display:flex;align-items:center;gap:clamp(10px,2vw,26px)}
+#cooperation-results .lab-head h1,#activity .sabla-title h1{margin:0;color:white!important}
+#cooperation-results .lab-head>.lab-icon,#activity .sabla-title>.sabla-symbol{box-sizing:content-box;flex:none;width:clamp(24px,3vw,44px);height:clamp(24px,3vw,44px);padding:.55em;border:1px solid #d4bc8799;border-radius:50%;color:#efd69f!important;background:#45182e77;margin:0}
+@media(max-width:650px){#activity .sabla-top{flex-wrap:wrap}}

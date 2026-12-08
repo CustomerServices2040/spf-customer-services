@@ -44,7 +44,7 @@
     nav.setAttribute('aria-label','اختيار الطاولة');
     const layout=node('div','','lab-layout');
     const intro=node('header','','lab-head');
-    intro.append(node('span','ملتقى المديرين الثالث'),node('h1','مختبر الحلول'));
+    intro.append(symbol('agreement'),node('h1','مختبر الحلول'));
     layout.append(nav,pane);root.replaceChildren(intro,layout);
     const title=node('h2','الطاولات');title.prepend(symbol('table'));nav.append(title);
     const digits=new Intl.NumberFormat('ar-OM-u-nu-arab');
