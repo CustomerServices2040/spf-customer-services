@@ -54,7 +54,7 @@ def attach(page, revision, forum):
     head = HEAD.replace("busola.welcome.v1", "busola.forum.welcome.v1") if forum else HEAD
     host = HOST
     if forum:
-        host = host.replace("خير الناس أنفعهم للناس", "رؤية واحدة، وجهود متكاملة، وأثر ممتد.").replace("بوصلة المتعامل", "ملتقى دوائر المحافظات").replace("#overview", "#arrival-reception").replace("دخول المنصة", "دخول الملتقى")
+        host = host.replace("خير الناس أنفعهم للناس", "رؤية واحدة، وجهود متكاملة، وأثر ممتد.").replace("بوصلة المتعامل", "ملتقى دوائر المحافظات").replace("#overview", "#slide-welcome").replace("دخول المنصة", "دخول الملتقى")
     text = page.read_text()
     if 'id="busola-welcome-host"' in text:
         return

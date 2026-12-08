@@ -1,0 +1,121 @@
+'use strict';
+window.createForumProgramme = function (showPage) {
+  const $ = id => document.getElementById(id);
+  const dialog = $('agenda-dialog');
+  const days = window.ForumProgramme;
+  const names = ['اليوم الأول', 'اليوم الثاني'];
+  const dates = ['الأربعاء، ١٦ ديسمبر ٢٠٢٦', 'الخميس، ١٧ ديسمبر ٢٠٢٦'];
+  const labels = {'arrival-reception':'تسجيل الوصول', pride:'دروازة الاعتزاز', overview:'نبذة عامة', map:'خريطة التفاعل', activity:'سبلة التوافق', cooperation:'المشورة', 'cooperation-results':'مجلس الحل', future:'التوجهات المستقبلية', evaluation:'تقييم الملتقى'};
+  const captions = {1:'لقاء المديرين',2:'مرحبًا بكم في لقاء المديرين',3:'هاشم الهاشمي · المدير العام لخدمات المتعاملين',4:'عصام البلوشي · مدير دائرة الحماية الاجتماعية بمسقط',5:'حيّ على الصلاة',6:'الفوالة',7:'دروازة الاعتزاز',8:'المشورة',9:'سبلة التوافق',10:'مجلس الحل'};
+  const closing = {key:'end',title:'تقييم الملتقى',time:'ختام اليوم',page:'evaluation'};
+  let day = 1, rows = [], sequence = [], at = 0, extra = '';
+  function element(tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+  function selectDay(value) {
+    day = value;
+    rows = [...days[day - 1], closing];
+    sequence = rows.flatMap(row => [
+      ...(row === closing ? [] : [{row, page:'programme-slide', hash:'slide-' + row.key}]),
+      ...(row.page ? [{row, page:row.page, hash:row === closing ? 'day-evaluation' : row.page}] : [])
+    ]);
+    document.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.day === day)));
+    $('agenda-date').textContent = dates[day - 1];
+    $('agenda-rows').replaceChildren(...rows.map(row => {
+      const b = element('button');
+      b.type = 'button';
+      b.dataset.slot = row.key;
+      const time = element('bdi', row.time, 'agenda-time');
+      const copy = element('span', '', 'agenda-copy');
+      copy.append(element('strong',row.title),element('small',row.detail || 'استمارة المشاركين'));
+      b.append(time,copy);
+      if (row.page) b.append(element('span',labels[row.page],'agenda-tab'));
+      b.onclick = () => { dialog.close(); go(sequence.findIndex(item => item.row === row)); };
+      return b;
+    }));
+  }
+  function drawSlide(row, number) {
+    const stage = $('slide-stage');
+    stage.dataset.editScope='programme.'+day+'.'+row.key;
+    stage.replaceChildren();
+    stage.classList.toggle('original-slide', Boolean(number));
+    if (number) {
+      const image = new Image();
+      image.src = 'slides/' + String(number).padStart(2,'0') + '.webp';
+      image.alt = captions[number];
+      image.width = 1920; image.height = 1080;
+      stage.append(image);
+    } else {
+      const logos=element('div','','slide-issuers');
+      for(const [file,name] of [['spf-logo-reception-white.svg','صندوق الحماية الاجتماعية'],['meeting-logo-corrected.svg','لقاء المديرين']]){
+        const img=new Image();img.src='assets/'+file;img.alt=name;logos.append(img);
+      }
+      const copy = element('div','','slide-copy');
+      const meta=element('span',names[day-1]+'  /  ');
+      const time=element('bdi',row.time);time.dir='ltr';meta.append(time);
+      copy.append(meta,element('h1',row.title),element('p',row.detail));
+      stage.append(logos,copy);
+    }
+  }
+  function drawEvaluation() {
+    const root = $('evaluation-invite');
+    root.dataset.editScope='evaluation.invite.'+day;
+    const stage = element('div','','arrival-stage evaluation-stage');
+    const copy = element('div','','arrival-copy');
+    const logos = document.querySelector('.arrival-issuer-lockup').cloneNode(true);
+    copy.append(logos,element('span',dates[day-1]),element('h1','تقييم '+names[day-1]),element('p','امسح الرمز بهاتفك وشاركنا تقييمك للملتقى.'));
+    const card = element('div','','evaluation-code');
+    const img = new Image(); img.src = 'evaluation/qr-'+day+'.svg'; img.alt = 'رمز استمارة '+names[day-1]; img.width=320; img.height=320;
+    const link = element('a','فتح استمارة التقييم','primary'); link.href = 'evaluation/?day='+day; link.target='_blank'; link.rel='noopener';
+    card.append(img,link);stage.append(copy,card);root.replaceChildren(stage);
+  }
+  function go(index, accessory='', write=true) {
+    if(index < 0 || index >= sequence.length) return;
+    at=index; extra=accessory;
+    const {row,page,hash}=sequence[at];
+    const extraSlide = extra.startsWith('screen-') && Number(extra.slice(7));
+    const target = extraSlide ? 'programme-slide' : extra || page;
+    if(target==='programme-slide') drawSlide(row,extraSlide || row.slide);
+    if(target==='evaluation') drawEvaluation();
+    showPage(target);
+    $('now-title').textContent = extraSlide ? captions[extraSlide] : extra==='practices' ? 'الممارسات' : row.title;
+    $('now-time').textContent = extra ? '' : row.time;
+    $('prev-slot').disabled = !extra && at===0;
+    $('next-slot').disabled = !extra && at===sequence.length-1;
+    document.querySelectorAll('[data-slot]').forEach(b=>b.setAttribute('aria-current',b.dataset.slot===row.key && !extra ? 'step':'false'));
+    if(write && !document.documentElement.hasAttribute('data-busola-intro')){
+      const u=new URL(location.href);u.searchParams.set('day',String(day));u.hash=extra||hash;
+      history.replaceState(null,'',u);
+    }
+  }
+  function openPage(page) {
+    if(dialog.open) dialog.close();
+    if(page==='practices') {go(at,page);return;}
+    let found=sequence.findIndex(item=>item.page===page);
+    if(found<0){
+      const other=days.findIndex(items=>items.some(item=>item.page===page));
+      if(other<0)return;
+      selectDay(other+1);found=sequence.findIndex(item=>item.page===page);
+    }
+    go(found);
+  }
+  function step(delta) {if(extra){go(at);return;}go(at+delta);}
+  function start() {
+    const requested=location.hash.slice(1);
+    const requestedDay=Number(new URLSearchParams(location.search).get('day'));
+    selectDay(requestedDay===2 ? 2 : 1);
+    if(['screen-1','screen-4','practices'].includes(requested)){go(0,requested);return;}
+    const i=sequence.findIndex(item=>item.hash===requested);
+    if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
+  }
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(+b.dataset.day!==day){selectDay(+b.dataset.day);go(0);}});
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+  document.querySelectorAll('[data-extra-slide]').forEach(b=>b.onclick=()=>{dialog.close();go(at,'screen-'+b.dataset.extraSlide);});
+  $('prev-slot').onclick=()=>step(-1);$('next-slot').onclick=()=>step(1);
+  $('show-agenda').onclick=()=>{dialog.showModal();dialog.querySelector('[aria-current="step"]')?.scrollIntoView({block:'nearest'});};
+  window.addEventListener('hashchange',start);
+  return {start,step,openPage};
+};

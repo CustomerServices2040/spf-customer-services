@@ -34,7 +34,7 @@
   const fields=$('#cc-fields'), topic=$('#cc-topic'), summary=$('#cc-summary'), crumb=$('#cc-breadcrumb'), progress=$('#cc-progress'), sidebar=$('.cc-sidebar'), stepBar=$('.cc-step');
   const toolbar=$('.cc-toolbar'), stageButton=$('[data-cc-action="stage"]');
   const make=(tag,cls,children=[])=>{const node=el(tag,null,cls);node.append(...children);return node;};
-  const head=make('header','cc-room-head'), intro=make('div','cc-room-intro',[el('p','ملتقى المديرين · المديرية العامة لخدمات المتعاملين','cc-room-label'),el('h1','مجلس التعاون')]);
+  const head=make('header','cc-room-head'), intro=make('div','cc-room-intro',[el('p','ملتقى المديرين · المديرية العامة لخدمات المتعاملين','cc-room-label'),el('h1','المشورة')]);
   const shapes={
  people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 4a4 4 0 0 1 0 8m4 9v-2a4 4 0 0 0-3-4M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
  search:'M16 16l4 4m-2-9a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
@@ -138,7 +138,7 @@
   function toggleStage(){if(stage){closeStage();stageButton.focus();return;}stage=true;reader.classList.add('cc-stage');setNav(false);reader.setAttribute('role','dialog');reader.setAttribute('aria-modal','true');reader.setAttribute('aria-labelledby','cc-topic');document.body.classList.add('cc-stage-open');labelButton(stageButton,'إنهاء العرض','screen');reader.scrollTo(0,0);topic.focus({preventScroll:true});}
   function step(d){const i=records.findIndex(x=>x.id===current);if(records[i+d])show(records[i+d].id);}
   function edit(){if(!window.ForumEditor?.editing&&!localAllowed){say('فعّل تعديل المحتوى بحساب GitHub أولًا.');document.querySelector('#edit-content')?.click();return;}const a=records.find(x=>x.id===current);if(!a)return;$('#cc-edit-fields').replaceChildren(...Object.entries(labels).map(([k,title])=>{const l=el('label',title),field=el(k==='axis'?'input':'textarea');field.name=k;field.value=a[k]||'';field.maxLength=12000;if(k==='axis')field.required=true;l.append(field);return l;}));dialog.showModal();}
-  function download(){const data={chapters,records:seed.records.map(a=>records.find(x=>x.id===a.id))};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='مجلس التعاون - بيانات المحاور.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function download(){const data={chapters,records:seed.records.map(a=>records.find(x=>x.id===a.id))};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='المشورة - بيانات المحاور.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   dialog.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(!window.ForumEditor?.editing&&!localAllowed)return;const data=Object.fromEntries(new FormData(e.target));if(!data.axis?.trim())return;if(window.ForumEditor?.editing){window.ForumEditor.setCouncilFields(current,data);dialog.close();read();show(current);say('أضيفت التعديلات إلى المسودة؛ احفظ وانشر للجميع من شريط التحرير.');return;}edits[current]=data;let saved=true;try{localStorage.setItem(storage,JSON.stringify(edits));}catch{saved=false;}read();dialog.close();show(current);say(saved?'حُفظ التعديل في هذا المتصفح.':'التعديل لهذه الجلسة فقط.');});
   query.addEventListener('input',renderIndex);
   root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!root.contains(b))return;

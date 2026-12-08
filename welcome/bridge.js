@@ -51,11 +51,11 @@
 
   function enter() {
     close();
-    const link = document.querySelector(forum ? '.main-nav [data-page="arrival-reception"]' : '.top-navigation a[href="#overview"]');
+    const link = document.querySelector(forum ? '#agenda-rows [data-slot="welcome"]' : '.top-navigation a[href="#overview"]');
     if (link) link.click();
-    else location.hash = forum ? 'arrival-reception' : 'overview';
+    else location.hash = forum ? 'slide-welcome' : 'overview';
     requestAnimationFrame(() => {
-      const heading = document.querySelector(forum ? '#arrival-title' : '#overview h2, #overview');
+      const heading = document.querySelector(forum ? '#programme-slide' : '#overview h2, #overview');
       if (heading) { heading.setAttribute('tabindex','-1'); heading.focus({preventScroll:true}); }
     });
   }

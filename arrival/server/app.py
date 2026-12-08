@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from .core import Store, normalize_phone, password_hash, verify_password, oman
+from . import evaluations
 from .meta import Meta, DeliveryError
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,10 +32,14 @@ def create_app(db_path=None,demo=False,provider=None):
         if request.method in ('POST','PUT','PATCH','DELETE'):
             origin=request.headers.get('origin')
             expected=os.getenv('PUBLIC_ORIGIN',str(request.base_url).rstrip('/'))
-            if origin and origin!=expected:return JSONResponse({'detail':'مصدر الطلب غير معتمد'},403)
+            survey_origin=request.url.path==evaluations.PATH and origin==evaluations.FORUM_ORIGIN
+            if origin and origin!=expected and not survey_origin:return JSONResponse({'detail':'مصدر الطلب غير معتمد'},403)
             length=int(request.headers.get('content-length','0'))
             if length>20000:return JSONResponse({'detail':'الطلب أكبر من الحد المسموح'},413)
         response=await call_next(request)
+        if request.url.path==evaluations.PATH and request.headers.get('origin')==evaluations.FORUM_ORIGIN:
+            response.headers['Access-Control-Allow-Origin']=evaluations.FORUM_ORIGIN
+            response.headers['Vary']='Origin'
         response.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
         return response
     @app.exception_handler(ValueError)
@@ -178,6 +183,7 @@ def create_app(db_path=None,demo=False,provider=None):
                         if row and state in ('sent','delivered','read','failed') and rank[state]>=rank.get(row['status'],0):
                             db.execute('UPDATE outbox SET status=?,provider_id=?,updated_at=?,error=? WHERE id=?',(state,pid,time.time(),'provider_delivery_failed' if state=='failed' else '',row['id']))
         return {'ok':True}
+    evaluations.install(app, store, auth, throttle)
     app.mount('/assets',StaticFiles(directory=ROOT/'web'),name='assets')
     @app.get('/')
     @app.get('/admin')
