@@ -6,8 +6,25 @@ root.querySelectorAll('.sabla-metrics>div').forEach((m,i)=>m.prepend(S.symbol(['
 root.querySelector('.sabla-clock').prepend(S.symbol('clock','sabla/'));
 const url=new URL('sabla/',location.href);$('sabla-link').href=url.href;
 const qr=document.createElement('img');qr.src='sabla/participate.svg';qr.alt='رمز فتح استمارة الطاولة';qr.width=232;qr.height=232;$('sabla-qr').append(qr);
-let data=null,skew=0;
+let data=null,skew=0,alertTimer,lastResponse=0;
+const notice=document.createElement('div');
+notice.className='sabla-urgent';notice.hidden=true;notice.setAttribute('role','alert');
+notice.innerHTML='<div class="sabla-urgent-panel"><span aria-hidden="true" class="sabla-alarm">!</span><h2>تحديث عاجل</h2><p></p><div class="sabla-countdown" aria-hidden="true"></div></div>';
+notice.querySelector('p').textContent=S.emergency;root.append(notice);
+function updateAlert(d){
+  clearTimeout(alertTimer);
+  const ms=(d.revealedAt+30-d.serverTime)*1000;
+  const active=d.reveal&&ms>0;
+  if(active&&notice.hidden)notice.querySelector('.sabla-countdown').style.animationDelay=Math.min(0,ms-30000)+'ms';
+  notice.hidden=!active;
+  const card=$('sabla-change');
+  card.hidden=!d.reveal||active;
+  card.querySelector('p').textContent=d.reveal?S.emergency:'';
+  if(active){
+    alertTimer=setTimeout(()=>{notice.hidden=true;card.hidden=false},ms);
+  }
+}
 function tick(){if(!data)return;const sec=Math.max(0,data.running?Math.ceil((data.end*1000-Date.now()-skew)/1000):data.remaining);$('sabla-timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
-async function poll(){if(document.hidden)return;try{const d=await S.api('/api/forum-sabla');if(typeof d.stage!=='number')throw Error();data=d;skew=d.serverTime*1000-Date.now();$('sabla-stage').textContent='وقت النشاط الكامل';$('sabla-status').textContent=d.running?'المؤقت يعمل':'المؤقت متوقف';$('sabla-teams').textContent=d.reveal?3:4;$('sabla-capacity').textContent=d.reveal?15:20;$('sabla-change').hidden=!d.reveal;$('sabla-change').querySelector('p').textContent=d.reveal?S.emergency:'';$('sabla-received').textContent=d.finalCount+' / 6 خطط نهائية مستلمة · '+(d.finalOpen?'الاستقبال مفتوح':'الاستقبال مغلق');$('sabla-track').replaceChildren(...['اقرؤوا السيناريو','وزعوا الأعمال','راجعوا الخطة','أرسلوا قرار الطاولة'].map((name,i)=>{const e=document.createElement('span');e.textContent=(i+1)+' · '+name;e.classList.toggle('active',i===(d.finalOpen?3:d.reveal?2:d.initialOpen?1:0));return e}));tick()}catch{$('sabla-status').textContent='تعذر الاتصال بخدمة النشاط';$('sabla-received').textContent='لا يمكن تأكيد الاستلام الآن'}}poll();setInterval(poll,2500);setInterval(tick,250);
+async function poll(){if(document.hidden)return;try{const d=await S.api('/api/forum-sabla');if(typeof d.stage!=='number')throw Error();if(d.serverTime<lastResponse)return;lastResponse=d.serverTime;data=d;skew=d.serverTime*1000-Date.now();$('sabla-stage').textContent='وقت النشاط الكامل';$('sabla-status').textContent=d.running?'المؤقت يعمل':'المؤقت متوقف';$('sabla-teams').textContent=d.reveal?3:4;$('sabla-capacity').textContent=d.reveal?15:20;updateAlert(d);$('sabla-received').textContent=d.finalCount+' / 6 خطط نهائية مستلمة · '+(d.finalOpen?'الاستقبال مفتوح':'الاستقبال مغلق');$('sabla-track').replaceChildren(...['اقرؤوا السيناريو','وزعوا الأعمال','راجعوا الخطة','أرسلوا قرار الطاولة'].map((name,i)=>{const e=document.createElement('span');e.textContent=(i+1)+' · '+name;e.classList.toggle('active',i===(d.finalOpen?3:d.reveal?2:d.initialOpen?1:0));return e}));tick()}catch{$('sabla-status').textContent='تعذر الاتصال بخدمة النشاط';$('sabla-received').textContent='لا يمكن تأكيد الاستلام الآن'}}poll();setInterval(poll,2500);setInterval(tick,250);
 })();
 

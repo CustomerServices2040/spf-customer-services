@@ -99,8 +99,11 @@ def install(app,store,auth,throttle):
                 if s['reveal'] or s['finalOpen']:raise HTTPException(409,'بدأت مراجعة الخطة النهائية')
                 s.update(initialOpen=action=='open-initial',stage=1)
             elif action=='reveal':
-                if s['finalOpen']:raise HTTPException(409,'أغلق استقبال الخطط قبل إعلان المستجد')
-                s.update(reveal=True,initialOpen=False,stage=2)
+                if not s['reveal']:
+                    s.update(reveal=True,revealedAt=now,initialOpen=False,stage=3 if s['finalOpen'] else 2)
+            elif action=='cancel-reveal':
+                s.update(reveal=False,revealedAt=0)
+                if s['stage']==2:s['stage']=0
             elif action=='start':
                 if not s['running'] and s['remaining']>0:s.update(running=True,end=now+s['remaining'])
             elif action=='pause':
