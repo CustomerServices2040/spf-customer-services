@@ -91,3 +91,21 @@ body.presenting .programme-nav{top:0}
 #cooperation-results .outcome-record :is(summary,select):focus-visible{outline:3px solid #977541;outline-offset:3px}
 
 .page[id]{scroll-margin-block-start:calc(var(--forum-header-height,90px) + 90px)}
+
+
+#cooperation-results .lab-head{background:#29483e;color:white;border-radius:20px;padding:clamp(18px,3vw,40px);border-inline-start:6px solid #c7ac76}
+#cooperation-results .lab-head h1{margin:5px 0;color:#fff;font-size:clamp(32px,4vw,58px)}
+.lab-head span,.lab-index{font-weight:600;color:#e1cba0}
+.lab-layout{display:grid;grid-template-columns:minmax(180px,23%) minmax(0,1fr);gap:clamp(14px,2vw,30px);align-items:start;margin-top:20px}
+.lab-tables{display:grid;gap:8px;padding:16px;border:1px solid #dedfd7;border-radius:18px;background:#fff}
+.lab-tables h2,.lab-axis-head h2{margin:0;color:#29483c}
+.lab-tables button{display:flex;align-items:center;gap:12px;background:#f5f5ef;border:1px solid transparent;border-radius:12px;padding:10px 14px;color:#29483c;font:inherit;cursor:pointer;text-align:start}
+.lab-tables button[aria-pressed=true]{background:#28483c;color:#fff;border-color:#ac985d}
+.lab-number{display:grid;place-items:center;min-width:35px;height:35px;border-radius:50%;background:#ba9d652d;color:inherit}
+.lab-axis-head{padding:12px 0 18px;border-bottom:1px solid #d5ded4}.lab-axis-head p{margin:5px 0}.lab-axes{min-width:0}.lab-axes .outcome-record{margin:14px 0;padding:clamp(15px,2vw,28px);background:#fff}
+.lab-index{display:inline-block;color:#78613e;margin-inline-end:12px}.lab-axes .outcome-record h2{font-size:clamp(19px,2vw,31px)}
+#cooperation-results .lab-more{border-top:1px solid #dde3db;border-bottom:none}.lab-more>summary{color:#355342}
+@media(min-width:901px){.lab-tables{position:sticky;top:calc(var(--forum-header-height,80px) + 85px)}}
+@media(max-width:900px){.lab-layout{grid-template-columns:1fr}.lab-tables{grid-template-columns:repeat(3,minmax(0,1fr))}.lab-tables h2{grid-column:1/-1}.lab-tables button{padding:8px;gap:5px}.lab-number{min-width:24px;height:24px}}
+
+.lab-icon{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.12em;margin-inline-end:.35em}.outcome-agreement-mark .lab-icon{margin:0}

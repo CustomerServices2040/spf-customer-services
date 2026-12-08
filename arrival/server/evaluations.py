@@ -20,9 +20,23 @@ def install(app, store, auth, throttle):
             'Access-Control-Allow-Headers': 'Content-Type',
         })
 
+    def accepting(db,day):
+        row=db.execute('SELECT value FROM settings WHERE key=?',('evaluation_open_'+str(day),)).fetchone()
+        return not row or row[0]=='true'
+
+    @app.post('/api/admin/feedback-gate')
+    def set_gate(req:Request, body:dict):
+        auth(req,'organizer',True)
+        day=body.get('day')
+        if type(day) is not int or day not in (1,2) or type(body.get('open')) is not bool:raise HTTPException(400,'حدد اليوم وحالة الاستقبال')
+        with store.db(True) as db:
+            db.execute('INSERT OR REPLACE INTO settings VALUES(?,?)',('evaluation_open_'+str(day),json.dumps(body['open'])))
+        return {'open':body['open']}
+
     @app.get(PATH)
     def status():
-        return {'days': [1, 2], 'accepting': True}
+        with store.db() as db:days=[day for day in (1,2) if accepting(db,day)]
+        return {'days':days,'accepting':bool(days)}
 
     @app.post(PATH)
     async def submit(req: Request):
@@ -50,6 +64,7 @@ def install(app, store, auth, throttle):
             row = (json.dumps(scores), json.dumps(comments, ensure_ascii=False), attendance)
             if old and tuple(old) != row:
                 raise HTTPException(409, 'سبق استلام هذا التقييم')
+            if not old and not accepting(db,day):raise HTTPException(409,'استقبال تقييم هذا اليوم مغلق')
             if not old:
                 db.execute('INSERT INTO forum_evaluations(day,id,scores,comments,attendance) VALUES(?,?,?,?,?)',
                            (day,response_id,*row))
@@ -63,3 +78,4 @@ def install(app, store, auth, throttle):
         records = [{'day': r['day'], 'attendance': r['attendance'], 'scores': json.loads(r['scores']),
                     'comments': json.loads(r['comments'])} for r in rows]
         return JSONResponse(records, headers={'Content-Disposition': 'attachment; filename="forum-evaluations.json"'})
+

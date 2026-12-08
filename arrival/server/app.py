@@ -47,11 +47,22 @@ def create_app(db_path=None,demo=False,provider=None):
     def throttle(req,key,limit=8,seconds=300):
         ip=req.client.host if req.client else 'local' # configure trusted reverse proxy, never arbitrary forwarded headers
         if store.limited(key+':'+digest(ip),limit,seconds):raise HTTPException(429,'محاولات متكررة. يرجى الانتظار قليلا ثم إعادة المحاولة')
+    gate_hash=os.getenv('FORUM_CONTROL_HASH','')
+    gate_user='forum2040'
+    gate_principal='gate:'+digest(gate_hash)
+    gate_paths={'/api/admin/session','/api/logout','/api/admin/open','/api/admin/sabla',
+                '/api/admin/forum-room/start','/api/admin/forum-room/control','/api/admin/forum-room/status',
+                '/api/admin/feedback-gate','/api/admin/sabla/export'}
     def auth(req,role=None,mutate=False):
         sid=req.cookies.get('arrival_session','')
-        with store.db() as db:r=db.execute('SELECT s.*,u.role FROM sessions s JOIN users u ON s.username=u.username WHERE s.id=? AND s.expires>?',(digest(sid),time.time())).fetchone()
+        with store.db() as db:r=db.execute('SELECT s.*,u.role FROM sessions s LEFT JOIN users u ON s.username=u.username WHERE s.id=? AND s.expires>?',(digest(sid),time.time())).fetchone()
         if not r:raise HTTPException(401,'سجل دخولك بحساب المنظم')
-        if role and r['role']!=role:raise HTTPException(403,'هذه العملية مخصصة للمنظم')
+        r=dict(r)
+        if not r['role']:
+            if not gate_hash or r['username']!=gate_principal:raise HTTPException(401,'انتهت جلسة المنظم')
+            if req.url.path not in gate_paths:raise HTTPException(403,'هذه الصلاحية مخصصة لإدارة استقبال المشاركات')
+            r['role']='gates'
+        if role and r['role']!=role and not (r['role']=='gates' and role=='organizer'):raise HTTPException(403,'هذه العملية مخصصة للمنظم')
         if mutate and not hmac.compare_digest(req.headers.get('x-csrf-token',''),r['csrf']):raise HTTPException(403,'انتهت صلاحية الطلب، أعد تسجيل الدخول')
         return dict(r)
     def check_open(gate):
@@ -81,6 +92,9 @@ def create_app(db_path=None,demo=False,provider=None):
     async def login(req:Request):
         throttle(req,'login',5,300);b=await req.json();username=str(b.get('username',''))[:100]
         with store.db() as db:u=db.execute('SELECT * FROM users WHERE username=?',(username,)).fetchone()
+        if not u and gate_hash and username==gate_user:
+            u={'password':gate_hash,'role':'gates'}
+            username=gate_principal
         encoded=u['password'] if u else password_hash('dummy',salt='fixed-dummy-salt')
         valid=verify_password(str(b.get('password',''))[:512],encoded)
         if not u or not valid:raise HTTPException(401,'اسم المستخدم أو كلمة المرور غير صحيحة')
@@ -192,3 +206,4 @@ def create_app(db_path=None,demo=False,provider=None):
     @app.get('/admin')
     def index():return FileResponse(ROOT/'web'/'index.html')
     return app
+

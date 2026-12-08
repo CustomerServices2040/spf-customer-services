@@ -35,6 +35,13 @@ def install(app, store, auth):
             room = read_room(db)
         return {'id': room['id'] if room else None}
 
+    @app.get('/api/admin/forum-room/status')
+    def status(req:Request):
+        auth(req,'organizer')
+        with store.db() as db:room=read_room(db)
+        return {'id':room['id'] if room else None,
+                'accepting':bool(remote(room).get('accepting')) if room else False}
+
     @app.post('/api/admin/forum-room/start')
     def start(req: Request, body: dict):
         user = auth(req, 'organizer', True)
@@ -68,3 +75,4 @@ def install(app, store, auth):
             raise HTTPException(400, 'أمر غير معروف')
         remote(room, payload)
         return {'ok':True}
+

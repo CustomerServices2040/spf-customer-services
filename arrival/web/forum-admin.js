@@ -1,29 +1,66 @@
 'use strict';
-(()=>{const $=id=>document.getElementById(id),names=['التوجيه','التخطيط الأولي','المتغير المفاجئ','الاعتماد','الاستخلاص'];let csrf='',data=null;
-async function api(path,body){const r=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.detail||'تعذر إتمام الطلب');return j}
-const node=(t,s)=>{const n=document.createElement(t);n.textContent=s;return n};
-function render(){const open=new Set([...document.querySelectorAll('#plans details[open]')].map(x=>x.dataset.key));const d=data,s=d.state;$('controls').hidden=false;$('login').hidden=true;$('state').textContent=names[s.stage]+' · '+s.finalCount+' / 6 خطط نهائية';$('stages').replaceChildren(...names.map((n,i)=>{const b=node('button',n);b.type='button';b.disabled=i<s.stage||i>=2&&!s.reveal;b.onclick=()=>command({action:'stage',stage:i});return b}));$('codes').replaceChildren(...d.tables.map(t=>{const n=node('article',t.name);n.append(node('bdi',t.code));return n}));$('plans').replaceChildren(...d.plans.map(p=>{const a=node('article',''),title=node('h3',p.table+' · '+(p.phase==='initial'?'أولية':'نهائية'));const info=node('p',p.facts.critical+'/8 أعمال أساسية · '+p.facts.used+' خانات · '+(p.decision==='ready'?'جاهز':'تصعيد'));const detail=node('details','');detail.dataset.key=p.table+':'+p.phase;detail.open=open.has(detail.dataset.key);detail.append(node('summary','عرض الخطة كاملة'),node('pre',p.matrix.map((row,i)=>'الفترة '+(i+1)+' : '+row.join(' / ')).join('\n')+'\nالمسؤولون: '+p.owners+'\nالمؤجل: '+p.deferred+'\nالمخاطر والشروط: '+p.risks+'\nالتكيف: '+p.adaptation));a.append(title,info,detail);return a}));}
-let roomId=null;
-async function refreshRoom(){
- const room=await api('/api/forum-room');roomId=room.id;
- $('room-commands').hidden=!roomId;
- if(roomId)$('audience-room').href='https://customerservices2040.github.io/spf-customer-services/legacy/forum/?room='+encodeURIComponent(roomId)+'#pride';
-}
-$('room-tools').addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b)return;
- const start=b.id==='start-room',cmd=b.dataset.room;
- if((start&&roomId||cmd==='reset'||cmd==='reveal')&&!confirm('تأكيد '+b.textContent+'؟'))return;
- b.disabled=true;
- try{
-   if(start)await api('/api/admin/forum-room/start',{previous:roomId});
-   else await api('/api/admin/forum-room/control',{id:roomId,command:cmd,stage:$('room-stage').selectedIndex});
-   await refreshRoom();$('room-status').textContent=start?'بدأت جلسة المشاركة':'تم تنفيذ الأمر';
- }catch(err){$('room-status').textContent=err.message}finally{b.disabled=false}
-});
-async function refresh(){data=await api('/api/admin/sabla');render();await refreshRoom()}
-async function command(b){try{await api('/api/admin/sabla',b);await refresh();$('notice').textContent='تم تحديث حالة النشاط'}catch(e){$('notice').textContent=e.message}}
-$('login').onsubmit=async e=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.target)),d=await api('/api/login',f);e.target.reset();if(d.role==='reception'){location.replace('/admin');return}if(d.role!=='organizer')throw Error('يتطلب حساب المنظم');csrf=d.csrf;await refresh()}catch(e){$('notice').textContent=e.message}};
-document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>{if(b.dataset.command!=='reveal'||confirm('إعلان المتغير لجميع الطاولات؟'))command({action:b.dataset.command})});
-(async()=>{try{const d=await api('/api/admin/session');if(d.role==='reception'){location.replace('/admin');return}if(d.role!=='organizer')throw Error();csrf=d.csrf;await refresh()}catch{$('login').hidden=false}})();
-setInterval(()=>{if(csrf&&!document.hidden)refresh().catch(e=>$('notice').textContent=e.message)},5000);
+(() => {
+  const $=id=>document.getElementById(id);
+  let csrf='',role='',data=null,arrival=false,room=null,days=[],busy=false,epoch=0;
+  function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+  async function api(path,body){
+    const r=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:body===undefined?undefined:JSON.stringify(body)});
+    const j=await r.json();if(!r.ok){const err=Error(j.detail||'تعذر إتمام الطلب');err.status=r.status;throw err}return j;
+  }
+  function signedOut(){
+    epoch++;csrf='';data=null;room=null;$('controls').hidden=$('logout').hidden=true;$('login').hidden=false;
+    $('codes').replaceChildren();$('plans').replaceChildren();
+  }
+  function gate(id,open,description){
+    $(id).textContent=(open?'إغلاق ':'فتح ')+description;$(id).dataset.open=String(open);
+  }
+  function render(){
+    const s=data.state;
+    $('controls').hidden=$('logout').hidden=false;$('login').hidden=true;
+    $('roster').hidden=$('feedback-export').hidden=role!=='organizer';
+    $('arrival-state').textContent=arrival?'التسجيل مفتوح':'التسجيل مغلق';gate('arrival',arrival,'تسجيل الوصول');
+    $('pride-state').textContent=room?(room.accepting?'الجدار يستقبل الإجابات':'استقبال الإجابات مغلق'):'تعذر التحقق من الجلسة';
+    gate('pride',!!room?.accepting,'استقبال الإجابات');$('pride').disabled=!room;
+    $('final-state').textContent=s.finalCount+' من ٦ خطط مستلمة · '+(s.finalOpen?'الاستقبال مفتوح':'الاستقبال مغلق');
+    gate('final',s.finalOpen,'استقبال الخطط النهائية');gate('initial',s.initialOpen,'استقبال الخطط الأولية');
+    $('initial').disabled=s.finalOpen||s.reveal;$('reveal').disabled=s.reveal||s.finalOpen;
+    $('clock').textContent=s.running?'إيقاف مؤقت':'تشغيل المؤقت';$('clock').disabled=!s.running&&s.remaining===0;
+    $('eval1').textContent=(days.includes(1)?'إغلاق':'فتح')+' تقييم اليوم الأول';$('eval2').textContent=(days.includes(2)?'إغلاق':'فتح')+' تقييم اليوم الثاني';
+    $('codes').replaceChildren(...data.tables.map(t=>{const a=node('article',t.name);a.append(node('bdi',t.code));return a}));
+    const open=new Set([...$('plans').querySelectorAll('details[open]')].map(e=>e.dataset.plan));
+    $('plans').replaceChildren(...data.plans.map(p=>{
+      const d=document.createElement('details');d.dataset.plan=p.table+p.phase;d.open=open.has(d.dataset.plan);
+      d.append(node('summary',p.table+' · '+(p.phase==='final'?'نهائية':'أولية')));
+      p.matrix.forEach((row,i)=>d.append(node('p',(p.matrix.length===5?'اليوم ':'الفترة ')+(i+1)+' · '+row.map((v,j)=>v?'فريق '+['أ','ب','ج','د'][j]+' — '+(data.taskNames?.[v-1]||v):'').filter(Boolean).join(' / '))));
+      for(const [k,label] of Object.entries({owners:'التنسيق',deferred:'المؤجل',risks:'المخاطر',adaptation:'التكيف'}))if(p[k])d.append(node('p',label+' · '+p[k]));
+      d.append(node('b',p.decision==='ready'?'جاهز للتدشين':'يحتاج إلى تصعيد'));return d
+    }));tick();
+  }
+  function tick(){if(!data)return;const s=data.state,n=Math.max(0,s.running?Math.ceil(s.end-s.serverTime-(Date.now()-data.at)/1000):s.remaining);$('time').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+  async function refresh(){
+    const ticket=++epoch;
+    const [plans,config,feedback,pride]=await Promise.all([api('/api/admin/sabla'),api('/api/config'),api('/api/forum-evaluations'),api('/api/admin/forum-room/status').catch(()=>null)]);
+    if(ticket!==epoch||!csrf)return;
+    data=plans;data.at=Date.now();arrival=config.open;days=feedback.days;room=pride;render();
+  }
+  async function perform(fn){
+    if(busy)return;busy=true;$('controls').inert=true;
+    try{await fn();await refresh();$('notice').textContent='تم تحديث حالة الاستقبال'}
+    catch(e){$('notice').textContent=e.message;if(e.status===401)signedOut()}
+    finally{busy=false;$('controls').inert=false}
+  }
+  const command=action=>api('/api/admin/sabla',{action});
+  $('arrival').onclick=()=>perform(()=>api('/api/admin/open',{open:!arrival}));
+  $('pride').onclick=()=>perform(async()=>{if(!room)return;const id=room.id||(await api('/api/admin/forum-room/start',{previous:null})).id;await api('/api/admin/forum-room/control',{id,command:room.accepting?'close':'open'})});
+  $('final').onclick=()=>perform(()=>command(data.state.finalOpen?'close-final':'open-final'));
+  $('initial').onclick=()=>perform(()=>command(data.state.initialOpen?'close-initial':'open-initial'));
+  $('clock').onclick=()=>perform(()=>command(data.state.running?'pause':'start'));
+  $('restart').onclick=()=>{if(confirm('إعادة المؤقت إلى ٣٠ دقيقة؟'))perform(()=>command('restart'))};
+  $('reveal').onclick=()=>{if(confirm('إعلان إعادة تخصيص الفريق د للطاولات؟'))perform(()=>command('reveal'))};
+  for(const day of [1,2])$('eval'+day).onclick=()=>perform(()=>api('/api/admin/feedback-gate',{day,open:!days.includes(day)}));
+  async function enter(session){if(session.role==='reception'){location.replace('/admin');return}role=session.role;csrf=session.csrf;await refresh()}
+  $('login').onsubmit=async e=>{e.preventDefault();try{const s=await api('/api/login',Object.fromEntries(new FormData(e.target)));e.target.reset();await enter(s);$('notice').textContent=''}catch(err){$('notice').textContent=err.message}};
+  $('logout').onclick=async()=>{try{await api('/api/logout',{});signedOut();$('notice').textContent='تم تسجيل الخروج'}catch(e){$('notice').textContent=e.message}};
+  api('/api/admin/session').then(enter).catch(()=>signedOut());
+  setInterval(tick,500);setInterval(()=>{if(csrf&&!busy&&!document.hidden)refresh().catch(e=>{if(e.status===401)signedOut();$('notice').textContent=e.message})},9000);
 })();
