@@ -53,3 +53,14 @@
 @keyframes sabla-enter{from{opacity:0;transform:translateY(20px)}}
 @keyframes sabla-time{to{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.sabla-urgent-panel,.sabla-countdown{animation:none}}
+
+.sabla-work progress{width:100%;height:12px;accent-color:#6c2947}
+.sabla-work #review,.sabla-work #comparison{border-inline-start:4px solid #b99c64;background:#faf6ed;padding:16px;border-radius:14px}
+.sabla-work #review-body p,.sabla-work #changes p{padding-block:8px;border-bottom:1px solid #ded6c8;margin:0;overflow-wrap:anywhere}
+.sabla-work #review[hidden],.sabla-work #comparison[hidden]{display:none!important}
+.sabla-review-results{margin:20px auto;padding:clamp(18px,3vw,44px);max-width:1420px;border-radius:20px;background:#45182e;color:#fff}
+.sabla-review-results h2,.sabla-review-results h3{color:#f3dbac}.sabla-review-results p{border-inline-start:3px solid #c5ac7c;padding-inline-start:12px}
+
+.sabla-priorities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.sabla-priorities article{display:grid;gap:7px;border:1px solid #d9bb864d;background:#ffffff0d;padding:16px;border-radius:14px}
+.sabla-priorities small{color:#f2deb9}.sabla-priorities progress{width:100%;accent-color:#d6ba88}

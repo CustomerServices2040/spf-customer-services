@@ -23,10 +23,19 @@
     gate('pride',!!room?.accepting,'استقبال الإجابات');$('pride').disabled=!room;
     $('final-state').textContent=s.finalCount+' من ٦ خطط مستلمة · '+(s.finalOpen?'الاستقبال مفتوح':'الاستقبال مغلق');
     gate('final',s.finalOpen,'استقبال الخطط النهائية');gate('initial',s.initialOpen,'استقبال الخطط الأولية');
-    $('initial').disabled=s.finalOpen||s.reveal;$('reveal').textContent=s.reveal?'إلغاء التحديث العاجل':'تفعيل التحديث العاجل';
+    $('initial').disabled=s.finalOpen||s.reveal;$('reveal').textContent=s.reveal?'إلغاء المستجد الطارئ':'إعلان المستجد الطارئ';
     $('reveal').setAttribute('aria-pressed',String(s.reveal));
     $('clock').textContent=s.running?'إيقاف مؤقت':'تشغيل المؤقت';$('clock').disabled=!s.running&&s.remaining===0;
     $('eval1').textContent=(days.includes(1)?'إغلاق':'فتح')+' تقييم اليوم الأول';$('eval2').textContent=(days.includes(2)?'إغلاق':'فتح')+' تقييم اليوم الثاني';
+    $('lock').textContent=s.locked?'إلغاء اعتماد النتائج':'اعتماد النتائج وعرضها';
+    $('begin').disabled=s.locked||s.reveal||s.initialOpen||s.finalOpen;
+    for(const id of ['extend','clock','initial','final','reveal','restart'])if(s.locked)$(id).disabled=true;else if(['extend','restart','final','reveal'].includes(id))$(id).disabled=false;
+    $('table-progress').replaceChildren(...data.tables.map(t=>{
+      const phases=data.plans.filter(p=>p.table===t.name).map(p=>p.phase);
+      const progress=data.progress?.[t.id];
+      const status=phases.includes('final')?'استلمت الخطة النهائية':phases.includes('initial')?'استلمت الخطة الأولية':progress!==undefined?'قيد النقاش':'بانتظار المشاركة';
+      return node('p',t.name+' · '+status+(progress!==undefined?' · '+progress+'/8 أعمال أساسية مسندة':''))
+    }));
     const open=new Set([...$('plans').querySelectorAll('details[open]')].map(e=>e.dataset.plan));
     $('plans').replaceChildren(...data.plans.map(p=>{
       const d=document.createElement('details');d.dataset.plan=p.table+p.phase;d.open=open.has(d.dataset.plan);
@@ -50,6 +59,9 @@
     finally{busy=false;$('controls').inert=false}
   }
   const command=action=>api('/api/admin/sabla',{action});
+  $('begin').onclick=()=>perform(()=>command('begin'));
+  $('extend').onclick=()=>perform(()=>command('extend'));
+  $('lock').onclick=()=>{if(confirm(data.state.locked?'إلغاء الاعتماد وإخفاء النتائج عن العرض؟':'تثبيت الخطط المستلمة وعرض خلاصة النقاش؟'))perform(()=>command(data.state.locked?'unlock':'lock'))};
   $('arrival').onclick=()=>perform(()=>api('/api/admin/open',{open:!arrival}));
   $('pride').onclick=()=>perform(async()=>{if(!room)return;const id=room.id||(await api('/api/admin/forum-room/start',{previous:null})).id;await api('/api/admin/forum-room/control',{id,command:room.accepting?'close':'open'})});
   $('final').onclick=()=>perform(()=>command(data.state.finalOpen?'close-final':'open-final'));
@@ -62,6 +74,6 @@
   $('login').onsubmit=async e=>{e.preventDefault();try{const s=await api('/api/login',Object.fromEntries(new FormData(e.target)));e.target.reset();await enter(s);$('notice').textContent=''}catch(err){$('notice').textContent=err.message}};
   $('logout').onclick=async()=>{try{await api('/api/logout',{});signedOut();$('notice').textContent='تم تسجيل الخروج'}catch(e){$('notice').textContent=e.message}};
   api('/api/admin/session').then(enter).catch(()=>signedOut());
-  setInterval(tick,500);setInterval(()=>{if(csrf&&!busy&&!document.hidden)refresh().catch(e=>{if(e.status===401)signedOut();$('notice').textContent=e.message})},9000);
+  setInterval(tick,500);setInterval(()=>{if(csrf&&!busy&&!document.hidden)refresh().catch(e=>{if(e.status===401)signedOut();$('notice').textContent=e.message})},3500);
 })();
 
