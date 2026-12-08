@@ -9,7 +9,7 @@
   }
   function signedOut(){
     epoch++;csrf='';data=null;room=null;$('controls').hidden=$('logout').hidden=true;$('login').hidden=false;
-    $('codes').replaceChildren();$('plans').replaceChildren();
+    $('plans').replaceChildren();
   }
   function gate(id,open,description){
     $(id).textContent=(open?'إغلاق ':'فتح ')+description;$(id).dataset.open=String(open);
@@ -26,7 +26,6 @@
     $('initial').disabled=s.finalOpen||s.reveal;$('reveal').disabled=s.reveal||s.finalOpen;
     $('clock').textContent=s.running?'إيقاف مؤقت':'تشغيل المؤقت';$('clock').disabled=!s.running&&s.remaining===0;
     $('eval1').textContent=(days.includes(1)?'إغلاق':'فتح')+' تقييم اليوم الأول';$('eval2').textContent=(days.includes(2)?'إغلاق':'فتح')+' تقييم اليوم الثاني';
-    $('codes').replaceChildren(...data.tables.map(t=>{const a=node('article',t.name);a.append(node('bdi',t.code));return a}));
     const open=new Set([...$('plans').querySelectorAll('details[open]')].map(e=>e.dataset.plan));
     $('plans').replaceChildren(...data.plans.map(p=>{
       const d=document.createElement('details');d.dataset.plan=p.table+p.phase;d.open=open.has(d.dataset.plan);
@@ -64,3 +63,4 @@
   api('/api/admin/session').then(enter).catch(()=>signedOut());
   setInterval(tick,500);setInterval(()=>{if(csrf&&!busy&&!document.hidden)refresh().catch(e=>{if(e.status===401)signedOut();$('notice').textContent=e.message})},9000);
 })();
+

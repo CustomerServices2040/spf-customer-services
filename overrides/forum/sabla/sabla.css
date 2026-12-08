@@ -25,3 +25,20 @@
 @media(max-width:640px){.sabla-track,.sabla-matrix-row{grid-template-columns:repeat(2,minmax(0,1fr))}#day-tabs button{padding:7px 10px}.sabla-work .sabla-submit p{font-size:13px}}
 
 .sabla-symbol{width:1.15em;height:1.15em;vertical-align:-.17em;margin-inline-end:.4em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.sabla-metrics .sabla-symbol,.sabla-clock .sabla-symbol{justify-self:center;margin:0;color:#aa8a52;width:1.5em;height:1.5em}
+
+
+.sabla-work{--wine:#6c2947;--wine-dark:#45182e;--gold:#f1d5a3}
+.role-guide dl{margin:12px 0}.role-guide dt{color:var(--wine);font-weight:700}.role-guide dd{margin:0 0 10px;line-height:1.65}
+#day-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#day-tabs button{display:grid;align-content:center;text-align:start;gap:3px;background:var(--wine-dark);color:white;border:2px solid transparent;margin:0;padding:10px;border-radius:12px}
+#day-tabs button[aria-pressed=true]{background:var(--wine);border-color:#d8b679;box-shadow:inset 0 -3px #d8b679}
+#day-tabs small{color:#f2dfc5;font-size:.78em}
+#matrix .sabla-matrix-row{background:linear-gradient(115deg,var(--wine-dark),var(--wine));color:#fff;border:none;padding:18px}
+#matrix h3{color:var(--gold);font-size:1.16rem}#matrix label{color:#fff}#matrix select{background:#fffdfb;color:#381929;border-color:#dac6ce}
+.task-guide #tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;list-style:none;padding:0}
+#tasks li{display:grid;align-content:start;gap:6px;padding:14px;border-radius:12px;background:var(--wine-dark);color:white;border-inline-start:3px solid #bc9d69}
+#tasks li small{color:var(--gold);font-size:.8em}#tasks li strong{font-size:1.1em}#tasks li p{margin:0;color:#fff}#tasks li span{margin-top:4px;border-top:1px solid #ffffff35;padding-top:7px;font-size:.88em;color:#f4dfbc}
+#sabla-audience .sabla-scenario{display:flex;flex-direction:column;min-width:0}
+#sabla-audience #sabla-scenario{font-size:clamp(22px,2.45vw,48px);line-height:1.65;margin:8px 0 clamp(18px,2vw,32px)}
+#sabla-audience .sabla-metrics{margin-block-start:auto}
+@media(max-width:700px){#day-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#day-tabs button{padding:8px}.sabla-work .sabla-matrix-row{padding:12px}#sabla-audience #sabla-scenario{font-size:clamp(19px,4.7vw,26px)}}

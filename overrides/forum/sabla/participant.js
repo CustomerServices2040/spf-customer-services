@@ -3,23 +3,24 @@
   const S=window.Sabla, $=id=>document.getElementById(id);
   const days=['الأول','الثاني','الثالث','الرابع','الخامس'], teams=['أ','ب','ج','د'];
   const fields=['owners','deferred','risks','adaptation','decision'];
-  let table=0, day=0, cols=4, phase='final', state=null, busy=false, polling=false;
+  let table=null, day=0, cols=4, phase='final', state=null, busy=false, polling=false;
   const empty=()=>days.map(()=>[0,0,0,0]);
   let grid=empty();
   const key=()=> 'spf-sabla-week-v2-'+table;
-  function read(key){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
+  function read(key){try{return JSON.parse(localStorage.getItem(key))??{}}catch{return {}}}
   function save(){
     const v={matrix:grid,consensus:$('consensus').checked};
     fields.forEach(id=>v[id]=$(id).value);
-    try{localStorage.setItem(key(),JSON.stringify(v))}catch{}
+    try{if(table!==null)localStorage.setItem(key(),JSON.stringify(v))}catch{}
     return v;
   }
   function loadTable(){
     let draft=read(key());const legacy=read('spf-sabla-dec2026-draft');
-    if(!draft.matrix && String(legacy.table)===String(table))draft=legacy;
+    if(table!==null && !draft.matrix && String(legacy.table)===String(table))draft=legacy;
     grid=empty().map((row,i)=>row.map((_,j)=>Number(draft.matrix?.[i]?.[j])||0));
-    fields.forEach(id=>$(id).value=draft[id]||'');
-    $('consensus').checked=!!draft.consensus;$('receipt').textContent='';$('code').value='';
+    fields.forEach(id=>{$(id).value=draft[id]||'';$(id).disabled=table===null});
+    $('consensus').disabled=table===null;
+    $('consensus').checked=!!draft.consensus;$('receipt').textContent='';
   }
   const matrix=()=>grid.map(row=>row.slice(0,cols));
   function validate(){
@@ -35,19 +36,20 @@
       const label=document.createElement('label'),sel=document.createElement('select');
       label.textContent='الفريق '+teams[j];sel.append(new Option('دون تكليف','0'));
       S.tasks.forEach((t,i)=>sel.add(new Option(t[0]+(i<8?' · أساسي':' · تطويري'),String(i+1))));
-      sel.value=String(grid[day][j]);sel.onchange=()=>{grid[day][j]=Number(sel.value);save();draw()};
+      sel.disabled=table===null;sel.value=String(grid[day][j]);sel.onchange=()=>{grid[day][j]=Number(sel.value);save();draw()};
       label.append(sel);group.append(label);
     }
     $('matrix').replaceChildren(group);
     $('day-tabs').replaceChildren(...days.map((name,i)=>{
-      const b=document.createElement('button');b.type='button';b.textContent='اليوم '+name;
+      const b=document.createElement('button');b.type='button';const title=document.createElement('strong'),load=document.createElement('small');title.textContent='اليوم '+name;
+      load.textContent=grid[i].slice(0,cols).filter(Boolean).length+' / '+cols+' تكليفات';b.append(title,load);
       b.setAttribute('aria-pressed',String(i===day));b.onclick=()=>{day=i;draw();$('day-tabs').children[i].focus()};return b;
     }));
     validate();
   }
   function sync(){
     const open=state&&(phase==='final'?state.finalOpen:state.initialOpen);
-    $('submit').disabled=busy||!open;
+    $('submit').disabled=busy||!open||table===null;
     $('submit').textContent=busy?'جار إرسال الخطة':open?(phase==='final'?'إرسال الخطة النهائية':'إرسال الخطة الأولية'):'استقبال الخطط مغلق';
     $('adaptation-label').hidden=!state?.reveal;$('adaptation').required=!!state?.reveal;
   }
@@ -63,14 +65,20 @@
     finally{polling=false;sync()}
   }
   document.querySelectorAll('#plan>section>h2').forEach((h,i)=>h.prepend(S.symbol(['table','days','agreement'][i])));
-  $('scenario').textContent=S.scenario;$('roles').textContent=S.roles.join(' · ');
+  $('scenario').textContent=S.scenario;const duties=['يحدد ما يجب أن تقدمه الخدمة عند التدشين.','يتحقق من جاهزية النظام والصلاحيات ونتائج الاختبارات.','يرسم خطوات استقبال الطلب ومعالجته في الدائرة.','يحدد من يحتاج إلى التدريب ومتى يكتمل تأهيله.','يصوغ الرسالة التي توضح للمتعاملين الخدمة وقنواتها.','يراجع المخاطر وشروط الجاهزية قبل اتخاذ القرار.','يرتب الأعمال بين الفرق ويتابع ما يجب إنجازه أولا.'];
+  S.roles.forEach((name,i)=>{const term=document.createElement('dt'),detail=document.createElement('dd');term.textContent=name;detail.textContent=duties[i];$('roles').append(term,detail)});
   $('table').append(...S.tables.map((name,i)=>new Option(name,String(i))));
   const nominated=new URLSearchParams(location.search).get('table');
   if(nominated!==null && /^[0-5]$/.test(nominated))table=Number(nominated);
   else {const last=read('spf-sabla-week-table');if(Number.isInteger(last)&&last>=0&&last<6)table=last}
-  $('table').value=String(table);loadTable();draw();
-  $('table').onchange=()=>{save();table=Number($('table').value);day=0;try{localStorage.setItem('spf-sabla-week-table',JSON.stringify(table))}catch{}loadTable();draw()};
-  S.tasks.forEach((t,i)=>{const li=document.createElement('li');li.textContent=t[0]+' — '+t[1]+(t[3]===0?' · اليوم الأول':t[2].length?' · بعد '+t[2].map(id=>S.tasks[id-1][0]).join(' و '):'');$('tasks').append(li)});
+  $('table').value=table===null?'':String(table);loadTable();draw();
+  $('table').onchange=()=>{save();table=$('table').value===''?null:Number($('table').value);day=0;try{localStorage.setItem('spf-sabla-week-table',JSON.stringify(table))}catch{}loadTable();draw();sync()};
+  S.tasks.forEach(([title,description,deps,first],i)=>{
+    const card=document.createElement('li'),badge=document.createElement('small'),name=document.createElement('strong'),body=document.createElement('p'),when=document.createElement('span');
+    badge.textContent=i<8?'عمل أساسي':'عمل تطويري';name.textContent=title;body.textContent=description;
+    when.textContent=first===0?'ينفذ في اليوم الأول':deps.length?'بعد إكمال '+deps.map(id=>S.tasks[id-1][0]).join(' و'):'يمكن جدولته في أي يوم';
+    card.append(badge,name,body,when);$('tasks').append(card);
+  });
   $('plan').addEventListener('input',e=>{if(fields.includes(e.target.id)||e.target.id==='consensus')save()});
   $('plan').onsubmit=async e=>{
     e.preventDefault();if(!state||busy)return;
@@ -79,7 +87,7 @@
     if(v.decision==='ready'&&a.missing.length){$('receipt').textContent='أكملوا الأعمال الأساسية أو اختاروا التصعيد.';return}
     busy=true;sync();
     try{
-      const res=await S.api('/api/forum-sabla',{...v,matrix:matrix(),table,phase,code:$('code').value.trim()});
+      const res=await S.api('/api/forum-sabla',{...v,matrix:matrix(),table,phase});
       if(!res.received)throw Error('تعذر تأكيد الاستلام');
       $('receipt').textContent='تم استلام '+(phase==='initial'?'الخطة الأولية':'الخطة النهائية')+' لطاولة '+S.tables[table]+' لدى الميسر.';
     }catch(err){$('receipt').textContent=err.message+' · بقيت المسودة على الجهاز.'}
@@ -87,3 +95,4 @@
   };
   poll();setInterval(poll,3500);
 })();
+

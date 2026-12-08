@@ -1,8 +1,6 @@
 """Organizer-authenticated forum simulation; public endpoints disclose no submitted plans."""
 import json
-import secrets
 import time
-import hmac
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse, FileResponse
 from pathlib import Path
@@ -34,12 +32,11 @@ def analyze(matrix, cols):
 def install(app,store,auth,throttle):
     with store.db(True) as db:
         db.execute('CREATE TABLE IF NOT EXISTS sabla_state(id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)')
-        db.execute('CREATE TABLE IF NOT EXISTS sabla_codes(table_id INTEGER PRIMARY KEY, code TEXT NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS sabla_plans(table_id INTEGER, phase TEXT, payload TEXT NOT NULL, updated REAL NOT NULL, PRIMARY KEY(table_id,phase))')
         db.execute('INSERT OR IGNORE INTO sabla_state VALUES(1,?)',(json.dumps({'stage':0,'reveal':False,'running':False,'end':0,'remaining':300}),))
         saved=json.loads(db.execute('SELECT payload FROM sabla_state WHERE id=1').fetchone()[0])
         if saved.get('version')!=2:
-            # Keep submitted plans and table codes. Convert only the live clock.
+            # Keep submitted plans. Convert only the live clock.
             stage=saved['stage']
             elapsed=sum([300,300,420,180,600][:stage])
             left=max(0,saved['end']-time.time()) if saved['running'] else saved['remaining']
@@ -48,7 +45,6 @@ def install(app,store,auth,throttle):
             saved.update(version=2,remaining=remaining,end=time.time()+remaining if saved['running'] else 0,
                          finalOpen=stage in (2,3),initialOpen=stage==1)
             db.execute('UPDATE sabla_state SET payload=? WHERE id=1',(json.dumps(saved),))
-        for i in range(6): db.execute('INSERT OR IGNORE INTO sabla_codes VALUES(?,?)',(i,secrets.token_hex(6)))
     def state(db):
         return json.loads(db.execute('SELECT payload FROM sabla_state WHERE id=1').fetchone()[0])
     def status(db):
@@ -70,8 +66,6 @@ def install(app,store,auth,throttle):
         table=b.get('table');phase=b.get('phase')
         if type(table) is not int or not 0<=table<6 or phase not in ('initial','final'):raise HTTPException(400,'بيانات الطاولة غير صحيحة')
         with store.db(True) as db:
-            code=db.execute('SELECT code FROM sabla_codes WHERE table_id=?',(table,)).fetchone()[0]
-            if not hmac.compare_digest(str(b.get('code',''))[:24].encode(),code.encode()):raise HTTPException(403,'رمز الطاولة غير صحيح')
             s=state(db)
             if not (s['initialOpen'] if phase=='initial' else s['finalOpen']):
                 raise HTTPException(409,'استقبال هذه الخطة مغلق حاليا')
@@ -91,7 +85,7 @@ def install(app,store,auth,throttle):
     def admin(req:Request):
         auth(req,'organizer')
         with store.db() as db:
-            return {'state':status(db),'taskNames':['نطاق الخدمة', 'التجهيز التقني', 'استمرارية الأعمال', 'الإجراءات', 'الاختبار التقني', 'التأهيل', 'التواصل', 'الجاهزية والإسناد', 'أسئلة شائعة موسعة', 'اختبارات إضافية', 'مواد تدريبية موسعة', 'لوحة متابعة إضافية'],'tables':[{ 'id':r['table_id'],'name':TABLES[r['table_id']],'code':r['code']} for r in db.execute('SELECT * FROM sabla_codes ORDER BY table_id')],'plans':[dict(table=TABLES[r['table_id']],phase=r['phase'],updated=r['updated'],**json.loads(r['payload'])) for r in db.execute('SELECT * FROM sabla_plans ORDER BY table_id,phase')]}
+            return {'state':status(db),'taskNames':['نطاق الخدمة', 'التجهيز التقني', 'استمرارية الأعمال', 'الإجراءات', 'الاختبار التقني', 'التأهيل', 'التواصل', 'الجاهزية والإسناد', 'أسئلة شائعة موسعة', 'اختبارات إضافية', 'مواد تدريبية موسعة', 'لوحة متابعة إضافية'],'tables':[{'id':i,'name':name} for i,name in enumerate(TABLES)],'plans':[dict(table=TABLES[r['table_id']],phase=r['phase'],updated=r['updated'],**json.loads(r['payload'])) for r in db.execute('SELECT * FROM sabla_plans ORDER BY table_id,phase')]}
     @app.post('/api/admin/sabla')
     async def command(req:Request):
         auth(req,'organizer',True);b=await req.json();action=b.get('action')
@@ -121,4 +115,5 @@ def install(app,store,auth,throttle):
         return JSONResponse(data['plans'],headers={'Content-Disposition':'attachment; filename="sabla-plans.json"'})
     @app.get('/forum-admin')
     def panel():return FileResponse(WEB/'forum-admin.html')
+
 
