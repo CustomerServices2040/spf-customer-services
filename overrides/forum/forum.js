@@ -1,7 +1,9 @@
 (async()=>{'use strict';await window.ForumEditor.ready;const D=window.FORUM_DATA,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],fmt=n=>Number(n).toLocaleString('en-US');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},remove(k){try{localStorage.removeItem(k)}catch{}}};
-const params=new URLSearchParams(location.search);let room=params.get('room')||'4afd88e2-80f1-4f19-825b-b3cd5bd46a3e'||storage.get('spf-forum-room')||'',page='arrival-reception',gov='all',govTab='work',certPage=0,lastWall='',lastActivity='',clockSkew=0,localActivityView=null,localPath=0,reflectionIndex=0,hostSignature='',previousStage=-1,previousView='',suggestedView='scenario';
+// Public session identifier only; organizer credentials remain private.
+const defaultRoom='4afd88e2-80f1-4f19-825b-b3cd5bd46a3e';
+const params=new URLSearchParams(location.search);let room=params.get('room')||defaultRoom||storage.get('spf-forum-room')||'',page='arrival-reception',gov='all',govTab='work',certPage=0,lastWall='',lastActivity='',clockSkew=0,localActivityView=null,localPath=0,reflectionIndex=0,hostSignature='',previousStage=-1,previousView='',suggestedView='scenario';
 let live={state:{stage:0,view:'scenario',reveal:false,timerRemaining:300,timerRunning:false},answers:[],accepting:false};
 const API=window.FORUM_API_BASE||'';let hostToken=room?sessionStorage.getItem('spf-host-'+room)||'':'';
 if(room)storage.set('spf-forum-room',room);
