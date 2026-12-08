@@ -113,7 +113,7 @@
       if(options.inline && forum){
         const heading=get('h1');
         const art=document.createElement('span');art.className='bw-welcome-art';art.setAttribute('role','img');art.setAttribute('aria-label','مرحبا Welcome');
-        art.innerHTML='<svg aria-hidden="true" viewBox="286 460 1128 275" xmlns="http://www.w3.org/2000/svg"><defs><filter id="welcome-ink" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 -.70 0 0 .98  0 .48 0 0 .70  0 .40 0 0 .61  -1.8 0 0 0 1.77"/></filter></defs><image width="1920" height="1080" filter="url(#welcome-ink)"/></svg>';
+        art.innerHTML='<svg aria-hidden="true" viewBox="286 460 1128 275" xmlns="http://www.w3.org/2000/svg"><defs><filter id="welcome-ink" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 1.0392 0 0 .3316  0 .5948 0 0 .6175  0 .7451 0 0 .5208  -1.8 0 0 0 1.77"/></filter></defs><image width="1920" height="1080" filter="url(#welcome-ink)"/></svg>';
         art.querySelector('image').setAttribute('href',asset('../forum/slides/02.webp'));
         heading.replaceChildren(art);
         get('.bw-go b').textContent='تسجيل الوصول';
