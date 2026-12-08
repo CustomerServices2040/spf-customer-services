@@ -1,0 +1,26 @@
+'use strict';
+window.Sabla=(()=>{
+const tables=['السبلة','الرؤية','الوفاق','البرزة','المشورة','العريش'];
+const stages=['التوجيه','التخطيط الأولي','المتغير المفاجئ','الاعتماد','الاستخلاص'];
+const durations=[5,5,7,3,10];
+const tasks=[
+['نطاق الخدمة','تثبيت المتطلبات والمسؤوليات والمرجعية المعتمدة',[],0],
+['التجهيز التقني','حصر الجاهزية وتجهيز بيئة العمل وفق المعلومات الأولية',[],0],
+['استمرارية الأعمال','تقييم المخاطر وحماية الخدمات القائمة وتحديد التصعيد',[],0],
+['الإجراءات','إجراءات معتمدة ومسار استقبال ومعالجة الطلبات',[1]],
+['الاختبار التقني','اختبار الأنظمة والصلاحيات والأمن وفق المتطلبات',[1,2]],
+['التأهيل','توجيه الموظفين وفق الإجراءات المعتمدة',[4]],
+['التواصل','رسائل موحدة وشروط وقنوات الخدمة',[4]],
+['الجاهزية والإسناد','مراجعة الجاهزية التقنية والإجرائية وآلية الدعم والتصعيد',[4,5]],
+['أسئلة شائعة موسعة','مسودة إضافية قابلة للتأجيل',[]],
+['اختبارات إضافية','بعد التجهيز التقني',[2]],
+['مواد تدريبية موسعة','إعداد أولي بعد تحديد النطاق',[1]],
+['لوحة متابعة إضافية','بعد الاختبار',[5]]];
+const roles=['مالك الخدمة','التقنية','التشغيل وخدمات المتعاملين','الموارد البشرية والتأهيل','التواصل والإعلام','الجودة والمخاطر','التخطيط والتنسيق'];
+const scenario='بناءً على توجيهات عليا، يتعين على صندوق الحماية الاجتماعية تدشين خدمة جديدة خلال فترة زمنية قصيرة دون استكمال جميع الاستعدادات. ضعوا خطة عاجلة باستخدام الكادر المتاح، مع المحافظة على استمرارية الخدمات القائمة.';
+const emergency='نتيجة ارتفاع الضغط على إحدى الخدمات القائمة، أعيد تخصيص الفريق (د) لضمان استمرارها. أعيدوا التخطيط من بداية المهلة بثلاثة فرق فقط دون تمديد موعد التدشين.';
+const origin=window.ARRIVAL_SERVICE_ORIGIN||'https://busola-arrival-e038.onrender.com';
+async function api(path,body){const r=await fetch(origin+path,{method:body===undefined?'GET':'POST',cache:'no-store',credentials:'omit',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:'تعذر إكمال العملية');return j}
+function analyze(matrix){const seen=new Map(),issues=[];matrix.forEach((row,i)=>row.forEach((id,j)=>{if(!id)return;if(seen.has(id))issues.push('تكرار المهمة '+id);else seen.set(id,i);if(tasks[id-1]?.[3]===0&&i!==0)issues.push('المهمة '+id+' يجب أن تكون في الفترة الأولى');}));for(const [id,i] of seen){for(const dep of tasks[id-1]?.[2]||[]){if(!seen.has(dep)||seen.get(dep)>=i)issues.push('المهمة '+id+' تحتاج إكمال المهمة '+dep+' في فترة سابقة');}}const missing=Array.from({length:8},(_,i)=>i+1).filter(id=>!seen.has(id));return {issues,missing,used:matrix.flat().filter(Boolean).length,critical:8-missing.length};}
+return {tables,stages,durations,tasks,roles,scenario,emergency,api,analyze};
+})();
