@@ -5,7 +5,6 @@ window.ForumFilms = (() => {
   const video = document.getElementById('gov-film');
   const notice = document.getElementById('film-status');
   let opener, enteredFullscreen = false;
-  const southVideo=fetch(new URL('media/south_sharqiyah.mp4',location.href),{method:'HEAD',cache:'no-cache'}).then(r=>r.ok&&String(r.headers.get('content-type')).includes('video')).catch(()=>false);
   function endFilm(){
     video.pause();video.removeAttribute('src');video.load();enteredFullscreen=false;
     if(document.fullscreenElement===player) document.exitFullscreen().catch(()=>{});
@@ -32,13 +31,11 @@ window.ForumFilms = (() => {
   }
   function detailButton(id,name,compact=false){
     const b=document.createElement('button');b.type='button';b.className='film-button'+(compact?' compact':'');
-    const pending=id==='south_sharqiyah';
-    const label=pending?'فيديو جنوب الشرقية · يُضاف لاحقًا':'تشغيل فيديو '+name;
-    b.title=label;b.setAttribute('aria-label',label);b.disabled=pending;
-    const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=pending?'◷':'▶';b.append(icon);
-    if(!compact)b.append(document.createTextNode(pending?'يُضاف الفيديو لاحقًا':'فيديو الدائرة'));
-    if(!pending)b.onclick=()=>play(id,name,b);
-    else southVideo.then(available=>{if(!available)return;b.disabled=false;b.title='تشغيل فيديو '+name;b.setAttribute('aria-label',b.title);icon.textContent='▶';if(!compact)b.replaceChildren(icon,document.createTextNode('فيديو الدائرة'));b.onclick=()=>play(id,name,b);});
+    const label='تشغيل فيديو '+name;
+    b.title=label;b.setAttribute('aria-label',label);
+    const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='▶';b.append(icon);
+    if(!compact)b.append(document.createTextNode('فيديو الدائرة'));
+    b.onclick=()=>play(id,name,b);
     return b;
   }
   function governorateButton(id,name){

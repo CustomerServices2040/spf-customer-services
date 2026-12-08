@@ -13,7 +13,7 @@
     card.append(header);
     const two=node('div','','outcome-pair');two.append(field('التحدي',r.desc||'لم يرد في المدخل'),field('الأثر',r.impact||'لم يرد في المدخل'));
     const agreedText=agreed || (approved ? [r.solution,r.divAlt].filter(Boolean).join('\n\n') : '');
-    const agreement=field('الحل المتفق عليه',agreedText || 'بانتظار توثيق الاتفاق','outcome-agreed');
+    const agreement=field('ما تم الاتفاق عليه',agreedText || 'بانتظار توثيق الاتفاق','outcome-agreed');
     if(edit)agreement.querySelector('p').dataset.forumEdit='outcomes.'+r.id+'.agreement';
     agreement.classList.toggle('is-pending',!agreedText);const mark=node('span',agreedText?'✓':'—','outcome-agreement-mark');mark.setAttribute('aria-hidden','true');agreement.prepend(mark);card.append(agreement,two);
     if(!approved){
@@ -34,7 +34,7 @@
   window.ForumOutcomeRecord=record;
   const root=document.getElementById('solution-book');
   if(!root || !data)return;
-  const title=node('header','','outcome-head');title.append(node('span','ملتقى المديرين'),node('h1','مجلس الحل'),node('p','من تحديات الطاولات إلى حلول قابلة للتنفيذ والمتابعة.'));
+  const title=node('header','','outcome-head');title.append(node('span','ملتقى المديرين'),node('h1','مختبر الحلول'),node('p','من تحديات الطاولات إلى حلول قابلة للتنفيذ والمتابعة.'));
   const filters=node('div','','outcome-filters'),table=node('select'),topic=node('select');
   function selectLabel(text,control){const label=node('label',text);label.append(control);return label;}
   for(const c of data.chapters)table.add(new Option(c.key==='all'?'المحور المشترك':c.name,c.key));

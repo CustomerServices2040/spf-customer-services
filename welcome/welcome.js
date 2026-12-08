@@ -109,7 +109,13 @@
       for (const [key,value] of Object.entries({photo:config.opacity,pos:config.pos+'%',turn:config.speed+'s',radius:config.radius+'px',type:config.font==='inheritStudio'?'var(--bs-user-font,"DIN Next LT Arabic"),BusolaWelcome,Tahoma,sans-serif':config.font+',Tahoma,sans-serif',metal:/^(green|navy|burgundy)$/.test(root.dataset.theme)&&config.metal===defaults.metal?'':config.metal,base:config.background,veil:config.surface})) {
         if(value!=='' && value!=null) root.style.setProperty('--'+key,value);else root.style.removeProperty('--'+key);
       }
-      for (const [selector,key] of Object.entries({'.bw-brand strong':'org','.bw-brand span':'unit','h1':'title','h2':'slogan','.bw-copy p':'intro','.bw-go b':'action'})) get(selector).textContent=config[key];
+      for (const [selector,key] of Object.entries({'.bw-brand strong':'org','.bw-brand span':'unit','h1':'title','h2':'slogan','.bw-copy p:not(.bw-edition)':'intro','.bw-go b':'action'})) get(selector).textContent=config[key];
+      if(options.inline && forum){
+        const heading=get('h1');
+        const art=document.createElement('span');art.className='bw-welcome-art';art.setAttribute('role','img');art.setAttribute('aria-label','مرحبا Welcome');
+        heading.replaceChildren(art);
+        get('.bw-go b').textContent='تسجيل الوصول';
+      }
       get('.bw-brand > :first-child').toggleAttribute('hidden', !config.crest);
       const photo=get('.bw-photo');photo.hidden=!config.photo;
       photo.style.backgroundImage=/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(config.picture)?'url('+config.picture+')':'';
@@ -129,7 +135,7 @@
     function enter(){
       if(timer!==null)return;
       root.classList.add('bw-leaving');
-      timer=setTimeout(()=>options.onEnter?.(),config.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?260:0);
+      timer=setTimeout(()=>{timer=null;root.classList.remove('bw-leaving');options.onEnter?.()},config.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?260:0);
     }
     render();get('.bw-go').onclick=enter;
     const signature=window.BusolaSignatureFX?.mount(root,forum);

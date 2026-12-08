@@ -5,8 +5,8 @@ window.createForumProgramme = function (showPage) {
   const days = window.ForumProgramme;
   const names = ['اليوم الأول', 'اليوم الثاني'];
   const dates = ['الأربعاء، ١٦ ديسمبر ٢٠٢٦', 'الخميس، ١٧ ديسمبر ٢٠٢٦'];
-  const labels = {'arrival-reception':'تسجيل الوصول', pride:'دروازة الاعتزاز', overview:'نبذة عامة', map:'خريطة التفاعل', activity:'سبلة التوافق', cooperation:'المشورة', 'cooperation-results':'مجلس الحل', future:'التوجهات المستقبلية', evaluation:'تقييم الملتقى'};
-  const captions = {1:'لقاء المديرين',2:'مرحبًا بكم في لقاء المديرين',3:'هاشم الهاشمي · المدير العام لخدمات المتعاملين',4:'عصام البلوشي · مدير دائرة الحماية الاجتماعية بمسقط',5:'حيّ على الصلاة',6:'الفوالة',7:'دروازة الاعتزاز',8:'المشورة',9:'سبلة التوافق',10:'مجلس الحل'};
+  const labels = {welcome:'حياكم الله','arrival-reception':'تسجيل الوصول', pride:'دروازة الاعتزاز', overview:'نبذة عامة', map:'خريطة التفاعل', activity:'سبلة التوافق', cooperation:'المشورة', 'cooperation-results':'مختبر الحلول', future:'التوجهات المستقبلية', evaluation:'تقييم الملتقى'};
+  const captions = {1:'لقاء المديرين',2:'مرحبًا بكم في لقاء المديرين',3:'هاشم الهاشمي · المدير العام لخدمات المتعاملين',4:'عصام البلوشي · مدير دائرة الحماية الاجتماعية بمسقط',5:'حيّ على الصلاة',6:'الفوالة',7:'دروازة الاعتزاز',8:'المشورة',9:'سبلة التوافق',10:'مختبر الحلول'};
   const closing = {key:'end',title:'تقييم الملتقى',time:'ختام اليوم',page:'evaluation'};
   let day = 1, rows = [], sequence = [], at = 0, extra = '';
   function element(tag, text, cls) {
@@ -48,16 +48,24 @@ window.createForumProgramme = function (showPage) {
       image.alt = captions[number];
       image.width = 1920; image.height = 1080;
       stage.append(image);
+      if(number===1){
+        const lockup=document.querySelector('.arrival-issuer-lockup').cloneNode(true);
+        lockup.classList.add('slide-cover-logos');
+        stage.append(lockup);
+      }
     } else {
       const logos=element('div','','slide-issuers');
       for(const [file,name] of [['spf-logo-reception-white.svg','صندوق الحماية الاجتماعية'],['meeting-logo-corrected.svg','لقاء المديرين']]){
         const img=new Image();img.src='assets/'+file;img.alt=name;logos.append(img);
       }
       const copy = element('div','','slide-copy');
+      if(row.key==='lab')copy.append(element('div','','lab-art'));
       const meta=element('span',names[day-1]);
-      copy.append(meta,element('h1',row.title),element('p',row.detail));
+      copy.append(meta,element('h1',row.title));
+      if(row.detail!==row.title)copy.append(element('p',row.detail));
       stage.append(logos,copy);
     }
+    stage.append(element('span','ملتقى المديرين الثالث - ديسمبر ٢٠٢٦','slide-edition'));
   }
   function drawEvaluation() {
     const root = $('evaluation-invite');
@@ -92,7 +100,7 @@ window.createForumProgramme = function (showPage) {
   }
   function openPage(page) {
     if(dialog.open) dialog.close();
-    if(page==='practices'||page==='evaluation') {go(at,page);return;}
+    if(page==='arrival-reception'||page==='practices'||page==='evaluation') {go(at,page);return;}
     let found=sequence.findIndex(item=>item.page===page);
     if(found<0){
       const other=days.findIndex(items=>items.some(item=>item.page===page));
@@ -106,9 +114,9 @@ window.createForumProgramme = function (showPage) {
     const requested=location.hash.slice(1);
     const requestedDay=Number(new URLSearchParams(location.search).get('day'));
     selectDay(requestedDay===2 ? 2 : 1);
-    if(['screen-1','screen-4','practices','evaluation'].includes(requested)){go(0,requested);return;}
+    if(['screen-1','screen-4','arrival-reception','practices','evaluation'].includes(requested)){go(0,requested);return;}
     const i=sequence.findIndex(item=>item.hash===requested);
-    if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
+    if(day===2 && requested==='slide-address')go(sequence.findIndex(item=>item.row.key==='recap'));else if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
   }
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(+b.dataset.day!==day){selectDay(+b.dataset.day);go(0);}});
   document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.page));

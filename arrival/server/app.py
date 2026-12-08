@@ -37,7 +37,7 @@ def create_app(db_path=None,demo=False,provider=None):
             length=int(request.headers.get('content-length','0'))
             if length>20000:return JSONResponse({'detail':'الطلب أكبر من الحد المسموح'},413)
         response=await call_next(request)
-        if request.url.path in (evaluations.PATH, '/api/forum-sabla') and request.headers.get('origin')==evaluations.FORUM_ORIGIN:
+        if request.url.path in (evaluations.PATH, '/api/forum-sabla', '/api/forum-room') and request.headers.get('origin')==evaluations.FORUM_ORIGIN:
             response.headers['Access-Control-Allow-Origin']=evaluations.FORUM_ORIGIN
             response.headers['Vary']='Origin'
         response.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
@@ -184,7 +184,8 @@ def create_app(db_path=None,demo=False,provider=None):
                             db.execute('UPDATE outbox SET status=?,provider_id=?,updated_at=?,error=? WHERE id=?',(state,pid,time.time(),'provider_delivery_failed' if state=='failed' else '',row['id']))
         return {'ok':True}
     evaluations.install(app, store, auth, throttle)
-    from . import sabla
+    from . import sabla, forum_room
+    forum_room.install(app, store, auth)
     sabla.install(app, store, auth, throttle)
     app.mount('/assets',StaticFiles(directory=ROOT/'web'),name='assets')
     @app.get('/')

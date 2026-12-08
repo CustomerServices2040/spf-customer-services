@@ -3,8 +3,8 @@ window.ForumProgramme = [
     {
       "key": "welcome",
       "title": "حياكم الله",
-      "detail": "التسجيل والترحيب",
-      "page": "arrival-reception"
+      "detail": "الترحيب بالمشاركين",
+      "page": "welcome"
     },
     {
       "key": "address",
@@ -88,18 +88,13 @@ window.ForumProgramme = [
     {
       "key": "welcome",
       "title": "حياكم الله",
-      "detail": "التسجيل والترحيب",
-      "page": "arrival-reception"
+      "detail": "الترحيب بالمشاركين",
+      "page": "welcome"
     },
     {
       "key": "recap",
-      "title": "حصاد البرزة",
-      "detail": "ملخص اليوم الأول"
-    },
-    {
-      "key": "address",
-      "title": "كلمة المدير العام",
-      "detail": "كلمة المدير العام لخدمات المتعاملين",
+      "title": "حصاد البرزة وكلمة المدير العام",
+      "detail": "ملخص اليوم الأول وكلمة المدير العام لخدمات المتعاملين",
       "slide": 3
     },
     {

@@ -101,11 +101,20 @@ function drawWall(){const answers=live.answers.filter(a=>!a.hidden);const signat
 let polling=false;async function poll(){if(!room||polling)return;polling=true;try{const r=await fetch(API+'/api/rooms/'+encodeURIComponent(room),{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();live=data;clockSkew=data.serverTime-Date.now();drawWall();drawActivity();clock();drawSessionControls();$('#connection').textContent='متصل · تظهر الإجابات فور إرسالها';}catch{$('#connection').textContent='تعذر الاتصال · تبقى آخر نتائج معروضة، ونعيد المحاولة تلقائيًا';}finally{polling=false}}
 
 $('#manage-session').onclick=()=>{drawSessionControls();const panel=$('#session-panel');if(panel.showModal)panel.showModal();else panel.setAttribute('open','')};
-$('#setup-live-room').onclick=createSession;$('#create-session').onclick=createSession;$('#new-session').onclick=createSession;
+$('#setup-live-room').onclick=()=>document.getElementById('manage-all').click();$('#create-session').onclick=createSession;$('#new-session').onclick=createSession;
 $('#accept-answers').onclick=()=>hostSend({action:'accepting',value:true});$('#stop-answers').onclick=()=>hostSend({action:'accepting',value:false});
 $('#timer-start').onclick=()=>activityCommand('start');$('#timer-pause').onclick=()=>activityCommand('pause');$('#timer-restart').onclick=()=>activityCommand('restart');
 $('#reveal-update').onclick=()=>activityCommand('reveal');$('#reset-activity').onclick=()=>activityCommand('reset');
-document.addEventListener('forum:content-applied',()=>{drawGov();drawActivity(true)});qr();drawWall();drawActivity();clock();drawSessionControls();window.ForumEditor.prepare();programme.start();poll();setInterval(()=>{if(!document.hidden)poll()},2500);setInterval(clock,250);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+document.addEventListener('forum:content-applied',()=>{drawGov();drawActivity(true)});qr();drawWall();drawActivity();clock();drawSessionControls();window.ForumEditor.prepare();programme.start();poll();
+async function syncOrganizerRoom(){
+ if(params.has('room') || document.hidden)return;
+ try{
+   const r=await fetch(window.ARRIVAL_SERVICE_ORIGIN+'/api/forum-room',{cache:'no-store'});
+   if(!r.ok)return;const {id}=await r.json();
+   if(id && id!==room){room=id;hostToken='';storage.set('spf-forum-room',id);qr();poll();}
+ }catch{}
+}
+syncOrganizerRoom();setInterval(syncOrganizerRoom,15000);setInterval(()=>{if(!document.hidden)poll()},2500);setInterval(clock,250);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 })();
 
 // Keep sticky navigation below the measured brand bar on every viewport.

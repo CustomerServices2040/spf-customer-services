@@ -72,14 +72,20 @@ body.presenting .programme-nav{top:0}
 #future-experience .ft-direction-body{background:#fff;border-top:1px solid #e2e7df;padding:20px;line-height:1.9}
 #future-experience .ft-direction-body h3{font-size:16px;color:#896e41;margin:12px 0 5px}
 #future-experience .ft-direction-body p{margin-bottom:12px;white-space:pre-line}
-#solution-book .outcome-agreed{position:relative;margin:24px 0;padding:24px 30px;background:#28483c;border:0;border-inline-start:6px solid #cfb47f;color:#fff;border-radius:18px;box-shadow:0 10px 30px #203e3322}
-#solution-book .outcome-agreed h3{color:#ecd6aa;font-size:clamp(20px,2vw,32px);margin:0 0 12px}
-#solution-book .outcome-agreed p{font-size:clamp(20px,2.3vw,36px);font-weight:600;line-height:1.6;margin:0;overflow-wrap:anywhere}
-#solution-book .outcome-agreement-mark{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff1a;color:#f3dfb2;font-size:24px;margin-bottom:12px}
-#solution-book .outcome-agreed.is-pending{background:#f1eee4;color:#425448;border:1px solid #d2c3a2;box-shadow:none}
-#solution-book .outcome-agreed.is-pending h3,#solution-book .outcome-agreed.is-pending .outcome-agreement-mark{color:#78603d}
-#solution-book .outcome-pair>section{border:1px solid #e2e7df;border-radius:14px;padding:20px;background:#f8faf8}
-#solution-book .outcome-pair h3{margin:0 0 7px;color:#78603d}
-#solution-book .outcome-pair h3:before{display:inline-block;content:"◈";margin-inline-end:8px;color:#9a8050}
+#cooperation-results .outcome-agreed{position:relative;margin:24px 0;padding:24px 30px;background:#28483c;border:0;border-inline-start:6px solid #cfb47f;color:#fff;border-radius:18px;box-shadow:0 10px 30px #203e3322}
+#cooperation-results .outcome-agreed h3{color:#ecd6aa;font-size:clamp(20px,2vw,32px);margin:0 0 12px}
+#cooperation-results .outcome-agreed p{font-size:clamp(20px,2.3vw,36px);font-weight:600;line-height:1.6;margin:0;overflow-wrap:anywhere}
+#cooperation-results .outcome-agreement-mark{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff1a;color:#f3dfb2;font-size:24px;margin-bottom:12px}
+#cooperation-results .outcome-agreed.is-pending{background:#f1eee4;color:#425448;border:1px solid #d2c3a2;box-shadow:none}
+#cooperation-results .outcome-agreed.is-pending h3,#cooperation-results .outcome-agreed.is-pending .outcome-agreement-mark{color:#78603d}
+#cooperation-results .outcome-pair>section{border:1px solid #e2e7df;border-radius:14px;padding:20px;background:#f8faf8}
+#cooperation-results .outcome-pair h3{margin:0 0 7px;color:#78603d}
+#cooperation-results .outcome-pair h3:before{display:inline-block;content:"◈";margin-inline-end:8px;color:#9a8050}
 .manage-links{display:grid;gap:12px;margin:16px 0}.manage-links a{text-align:center}
-@media(max-width:800px){#future-experience .ft-master{grid-template-columns:1fr}#future-experience .ft-axis-sidebar{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}#future-experience .ft-axis-sidebar h2{grid-column:1/-1}#future-experience .ft-axis-nav{padding:10px;gap:7px}#future-experience .ft-axis-nav .ft-symbol{width:30px;height:30px}#future-experience .ft-axis-nav .ft-symbol svg{width:20px;height:20px}#future-experience .ft-direction-pane{padding:15px}#solution-book .outcome-agreed{padding:20px}}
+@media(max-width:800px){#future-experience .ft-master{grid-template-columns:1fr}#future-experience .ft-axis-sidebar{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}#future-experience .ft-axis-sidebar h2{grid-column:1/-1}#future-experience .ft-axis-nav{padding:10px;gap:7px}#future-experience .ft-axis-nav .ft-symbol{width:30px;height:30px}#future-experience .ft-axis-nav .ft-symbol svg{width:20px;height:20px}#future-experience .ft-direction-pane{padding:15px}#cooperation-results .outcome-agreed{padding:20px}}
+
+.slide-edition{position:absolute;inset-inline-start:3%;top:3%;background:#fff;color:#4c574f;padding:.25em .65em;border-radius:6px;font-size:clamp(8px,1.5cqw,23px);line-height:1.4}
+.slide-cover-logos{position:absolute;inset:20% 31% 30% 20%;display:flex;align-items:center;justify-content:center;background:white;gap:6%}
+.slide-cover-logos img{filter:brightness(0) saturate(100%) invert(23%) sepia(16%) saturate(642%);width:40%;max-height:80%;object-fit:contain}
+.lab-art{width:24cqw;aspect-ratio:1.65;background:white url(slides/10.webp) 27% 41% / 450% auto no-repeat;margin:0 auto .4em}
+#cooperation-results .outcome-record :is(summary,select):focus-visible{outline:3px solid #977541;outline-offset:3px}
