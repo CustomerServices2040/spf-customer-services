@@ -5,6 +5,7 @@ window.ForumFilms = (() => {
   const video = document.getElementById('gov-film');
   const notice = document.getElementById('film-status');
   let opener, enteredFullscreen = false;
+  const southVideo=fetch(new URL('media/south_sharqiyah.mp4',location.href),{method:'HEAD',cache:'no-cache'}).then(r=>r.ok&&String(r.headers.get('content-type')).includes('video')).catch(()=>false);
   function endFilm(){
     video.pause();video.removeAttribute('src');video.load();enteredFullscreen=false;
     if(document.fullscreenElement===player) document.exitFullscreen().catch(()=>{});
@@ -37,6 +38,7 @@ window.ForumFilms = (() => {
     const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent=pending?'◷':'▶';b.append(icon);
     if(!compact)b.append(document.createTextNode(pending?'يُضاف الفيديو لاحقًا':'فيديو الدائرة'));
     if(!pending)b.onclick=()=>play(id,name,b);
+    else southVideo.then(available=>{if(!available)return;b.disabled=false;b.title='تشغيل فيديو '+name;b.setAttribute('aria-label',b.title);icon.textContent='▶';if(!compact)b.replaceChildren(icon,document.createTextNode('فيديو الدائرة'));b.onclick=()=>play(id,name,b);});
     return b;
   }
   function governorateButton(id,name){
