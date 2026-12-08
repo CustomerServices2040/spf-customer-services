@@ -40,82 +40,18 @@
   const ordinal=n=>arabic(n).padStart(2,'٠');
   const attr=(item,field)=>'data-forum-edit="'+editKey(item.id,field)+'"';
 
-  function mapMarkup(){
-    const cards=model.map((axis,ai)=>`
-      <button type="button" class="ft-tile" data-axis="${ai}" aria-label="المحور ${arabic(ai+1)}، ${esc(window.ForumEditor?.value("future.axis."+ai+".title",axis.title)??axis.title)}، ${arabic(axis.items.length)} توجهات">
-        <span class="ft-tilemarks"><span class="ft-symbol">${icon(ai)}</span><span class="ft-tileindex">المحور ${ordinal(ai+1)}</span></span>
-        <strong data-forum-edit="future.axis.${ai}.title">${esc(window.ForumEditor?.value("future.axis."+ai+".title",axis.title)??axis.title)}</strong>
-        <span class="ft-tilefoot"><span>${arabic(axis.items.length)} توجّهات</span><span class="ft-arrow" aria-hidden="true">←</span></span>
-      </button>`).join('');
-    return `<header class="ft-hero">
-      <div><span class="ft-kicker">خريطة المحاور</span><h1>التوجهات المستقبلية</h1><p>اختر محورًا لاستعراض توجّهاته ومبادراته.</p></div>
-      <dl class="ft-stats"><div><dt>محاور</dt><dd>${arabic(model.length)}</dd></div><div><dt>توجّهًا</dt><dd>${arabic(all.length)}</dd></div></dl>
-    </header><nav class="ft-map" aria-label="خريطة المحاور">${cards}</nav>`;
-  }
-
-  function detailMarkup(item,axis){
-    const ai=item.ai;
-    const items=axis.items.map(it=>`<button type="button" data-item="${it.id}" ${it.id===current?'aria-current="step"':''}><bdi>${ordinal(it.id)}</bdi><span data-forum-edit="${editKey(it.id,'title')}">${esc(value(it,'title'))}</span></button>`).join('');
-    const nextAxis=all[current]&&all[current].ai!==ai;
-    const prevAxis=current>1&&all[current-2].ai!==ai;
-    return `<button class="ft-back" type="button" data-back><span class="ft-arrow" aria-hidden="true">→</span>الرجوع إلى خريطة المحاور</button>
-      <div class="ft-layout"><article class="ft-stage">
-        <header class="ft-hero ft-stagehead"><div><span class="ft-kicker">المحور ${ordinal(ai+1)}</span><h1 data-forum-edit="future.axis.${ai}.title">${esc(window.ForumEditor?.value("future.axis."+ai+".title",axis.title)??axis.title)}</h1></div>${icon(ai)}</header>
-        <div class="ft-slide">
-          <div class="ft-loc">التوجّه ${arabic(item.ii+1)} من ${arabic(axis.items.length)} في هذا المحور</div>
-          <h2 tabindex="-1" data-focus-title ${attr(item,'title')}>${esc(value(item,'title'))}</h2>
-          <div class="ft-project"><span>المبادرة أو المشروع</span><strong ${attr(item,'project')}>${esc(value(item,'project'))}</strong></div>
-          <div class="ft-actions"><span>ما ستنفّذه المديرية</span><p ${attr(item,'summary')}>${esc(value(item,'summary'))}</p></div>
-          <details class="ft-details"><summary>التفاصيل التنفيذية من الوثيقة</summary><div>${item.detail.map((p,j)=>`<p data-forum-edit="${editKey(item.id,'detail.'+j)}">${esc(p)}</p>`).join('')}</div></details>
-        </div>
-        <nav class="ft-nextbar" aria-label="التنقل بين التوجهات"><button type="button" data-move="-1" ${current===1?'disabled':''}><span aria-hidden="true">→</span> ${prevAxis?'المحور السابق':'السابق'}</button>
-        <span class="ft-count" aria-label="التوجّه ${arabic(current)} من أصل ${arabic(all.length)}"><bdi>${ordinal(current)} / ${arabic(all.length)}</bdi></span>
-        <button type="button" data-move="1" ${current===all.length?'disabled':''}>${nextAxis?'المحور التالي':'التالي'} <span aria-hidden="true">←</span></button></nav>
-      </article><nav class="ft-list" aria-label="توجّهات المحور"><h2>توجّهات المحور</h2><p data-forum-edit="future.axis.${ai}.description">${esc(axis.description)}</p>${items}</nav></div>`;
-  }
+  let axisIndex=0;
+  const axisTitle=(a,i)=>window.ForumEditor?.value('future.axis.'+i+'.title',a.title)??a.title;
   function render(){
-    const item=all[current-1];
-    content.innerHTML=showingMap?mapMarkup():detailMarkup(item,model[item.ai]);
+    const axis=model[axisIndex];
+    const nav=model.map((a,i)=>`<button type="button" class="ft-axis-nav" data-axis="${i}" aria-pressed="${i===axisIndex}"><span class="ft-symbol">${icon(i)}</span><span><small>المحور ${ordinal(i+1)} · ${arabic(a.items.length)} توجهات</small><strong data-forum-edit="future.axis.${i}.title">${esc(axisTitle(a,i))}</strong></span></button>`).join('');
+    const items=axis.items.map(it=>`<details class="ft-direction" data-id="${it.id}"><summary><span class="ft-direction-no">${ordinal(it.id)}</span><span><strong ${attr(it,'title')}>${esc(value(it,'title'))}</strong><small ${attr(it,'project')}>${esc(value(it,'project'))}</small></span><span class="ft-direction-chevron" aria-hidden="true">＋</span></summary><div class="ft-direction-body"><h3>ما ستنفّذه المديرية</h3><p ${attr(it,'summary')}>${esc(value(it,'summary'))}</p><h3>التفاصيل التنفيذية</h3>${it.detail.map((p,j)=>`<p data-forum-edit="${editKey(it.id,'detail.'+j)}">${esc(window.ForumEditor?.value(editKey(it.id,'detail.'+j),p)??p)}</p>`).join('')}</div></details>`).join('');
+    const opened=[...content.querySelectorAll('details[open]')].map(d=>d.dataset.id);
+    content.innerHTML=`<header class="ft-hero"><div><span class="ft-kicker">وجهتنا القادمة</span><h1>التوجهات المستقبلية</h1><p>من الاستراتيجية إلى التنفيذ</p></div><dl class="ft-stats"><div><dt>محاور</dt><dd>${arabic(model.length)}</dd></div><div><dt>توجّهًا</dt><dd>${arabic(all.length)}</dd></div></dl></header><div class="ft-master"><nav class="ft-axis-sidebar" aria-label="المحاور"><h2>المحاور الاستراتيجية</h2>${nav}</nav><article class="ft-direction-pane"><div class="ft-axis-heading"><span class="ft-symbol">${icon(axisIndex)}</span><div><small>المحور ${ordinal(axisIndex+1)} · ${arabic(axis.items.length)} توجهات</small><h2 data-forum-edit="future.axis.${axisIndex}.title">${esc(axisTitle(axis,axisIndex))}</h2><p data-forum-edit="future.axis.${axisIndex}.description">${esc(axis.description)}</p></div></div><div class="ft-direction-list">${items}</div></article></div>`;
+    for(const d of content.querySelectorAll('details'))if(opened.includes(d.dataset.id))d.open=true;
     window.ForumEditor?.prepare();
   }
-  function select(id){
-    if(!Number.isInteger(id)||id<1||id>all.length)return;
-    current=id;
-    showingMap=false;
-    lastAxis=all[id-1].ai;
-    render();
-    root.querySelector('[data-focus-title]').focus({preventScroll:true});
-    root.scrollIntoView({block:'start'});
-    status.textContent='المحور '+arabic(lastAxis+1)+'، التوجّه '+arabic(all[id-1].ii+1);
-  }
-  function back(){
-    showingMap=true;
-    render();
-    root.querySelector('[data-axis="'+lastAxis+'"]').focus({preventScroll:true});
-    const tile=root.querySelector('[data-axis="'+lastAxis+'"]');
-    if(tile.getBoundingClientRect().bottom>window.innerHeight)tile.scrollIntoView({block:'nearest'});
-    else root.scrollIntoView({block:'start'});
-    status.textContent='خريطة المحاور';
-  }
-  root.addEventListener('click',e=>{
-    const b=e.target.closest('button');
-    if(!b||!root.contains(b)||b.disabled)return;
-    if(b.hasAttribute('data-back'))back();
-    else if(b.hasAttribute('data-axis'))select(model[Number(b.dataset.axis)].items[0].id);
-    else if(b.hasAttribute('data-item'))select(Number(b.dataset.item));
-    else if(b.hasAttribute('data-move'))select(current+Number(b.dataset.move));
-  });
-  root.addEventListener('keydown',e=>{
-    if(showingMap||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.target.isContentEditable)return;
-    if(e.key==='Escape'){e.preventDefault();back();}
-    else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();select(current+(e.key==='ArrowLeft'?1:-1));}
-  });
-  document.addEventListener('click', e => {
-    if (e.target.closest('button[data-page="future"]') && !showingMap) {
-      showingMap = true;
-      render();
-    }
-  });
+  root.addEventListener('click',e=>{const b=e.target.closest('[data-axis]');if(!b||window.ForumEditor?.editing&&e.target.isContentEditable)return;axisIndex=Number(b.dataset.axis);render();root.querySelector('[data-axis="'+axisIndex+'"]')?.focus({preventScroll:true});status.textContent='المحور '+arabic(axisIndex+1);});
   document.addEventListener('forum:content-applied',render);
   if(window.ForumEditor)window.ForumEditor.ready.then(render);
   render();

@@ -1,0 +1,1 @@
+(()=>{'use strict';const dialog=document.getElementById('manage-all-dialog');document.getElementById('manage-all').onclick=()=>dialog.showModal();dialog.addEventListener('click',e=>{const b=e.target.closest('[data-manage]');if(!b)return;dialog.close();document.getElementById(b.dataset.manage==='session'?'manage-session':'edit-content').click();});})();

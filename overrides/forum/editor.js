@@ -92,7 +92,7 @@ function prepare(){
  const key=stableKey(el);if(key)el.dataset.forumEdit=key;
  }
  for(const el of all('[data-forum-edit]')){const key=el.dataset.forumEdit;if(key.startsWith('data.governorates.all.')){el.removeAttribute('contenteditable');continue}if(!defaults.has(key))defaults.set(key,el.textContent);
- if(document.activeElement!==el){const value=own(working,key)?working[key]:key.startsWith('data.')?sourceValue(key):defaults.get(key);if(value!==undefined&&el.textContent!==String(value))el.textContent=String(value)}
+ if(document.activeElement!==el){let value=own(working,key)?working[key]:key.startsWith('data.')?sourceValue(key):defaults.get(key);if(/^data\.governorates\.[^.]+\.(staff|transactions|community|field|proactive|selfService|appointments|whatsapp|qr)$/.test(key)&&value!==undefined&&Number.isFinite(numberValue(value)))value=numberValue(value).toLocaleString('en-US');if(value!==undefined&&el.textContent!==String(value))el.textContent=String(value)}
  if(editing){el.contentEditable='true';el.spellcheck=true;el.setAttribute('aria-label','نص قابل للتعديل');}else{el.removeAttribute('contenteditable');el.removeAttribute('aria-label')}
  }
  copyFields(false);imageFields(false);

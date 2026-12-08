@@ -17,9 +17,9 @@ window.createForumProgramme = function (showPage) {
   }
   function selectDay(value) {
     day = value;
-    rows = [...days[day - 1], closing];
+    rows = [...days[day - 1]];
     sequence = rows.flatMap(row => [
-      ...(row === closing ? [] : [{row, page:'programme-slide', hash:'slide-' + row.key}]),
+      ...(row.key === 'welcome' ? [] : [{row, page:'programme-slide', hash:'slide-' + row.key}]),
       ...(row.page ? [{row, page:row.page, hash:row === closing ? 'day-evaluation' : row.page}] : [])
     ]);
     document.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.day === day)));
@@ -28,7 +28,7 @@ window.createForumProgramme = function (showPage) {
       const b = element('button');
       b.type = 'button';
       b.dataset.slot = row.key;
-      const time = element('bdi', row.time, 'agenda-time');
+      const time = element('bdi', String(rows.indexOf(row)+1).padStart(2,'0'), 'agenda-time');
       const copy = element('span', '', 'agenda-copy');
       copy.append(element('strong',row.title),element('small',row.detail || 'استمارة المشاركين'));
       b.append(time,copy);
@@ -54,8 +54,7 @@ window.createForumProgramme = function (showPage) {
         const img=new Image();img.src='assets/'+file;img.alt=name;logos.append(img);
       }
       const copy = element('div','','slide-copy');
-      const meta=element('span',names[day-1]+'  /  ');
-      const time=element('bdi',row.time);time.dir='ltr';meta.append(time);
+      const meta=element('span',names[day-1]);
       copy.append(meta,element('h1',row.title),element('p',row.detail));
       stage.append(logos,copy);
     }
@@ -81,8 +80,8 @@ window.createForumProgramme = function (showPage) {
     if(target==='programme-slide') drawSlide(row,extraSlide || row.slide);
     if(target==='evaluation') drawEvaluation();
     showPage(target);
-    $('now-title').textContent = extraSlide ? captions[extraSlide] : extra==='practices' ? 'الممارسات' : row.title;
-    $('now-time').textContent = extra ? '' : row.time;
+    $('now-title').textContent = extraSlide ? captions[extraSlide] : extra==='practices' ? 'الممارسات' : extra==='evaluation' ? 'تقييم الملتقى' : row.title;
+    $('now-time').textContent = '';
     $('prev-slot').disabled = !extra && at===0;
     $('next-slot').disabled = !extra && at===sequence.length-1;
     document.querySelectorAll('[data-slot]').forEach(b=>b.setAttribute('aria-current',b.dataset.slot===row.key && !extra ? 'step':'false'));
@@ -93,7 +92,7 @@ window.createForumProgramme = function (showPage) {
   }
   function openPage(page) {
     if(dialog.open) dialog.close();
-    if(page==='practices') {go(at,page);return;}
+    if(page==='practices'||page==='evaluation') {go(at,page);return;}
     let found=sequence.findIndex(item=>item.page===page);
     if(found<0){
       const other=days.findIndex(items=>items.some(item=>item.page===page));
@@ -107,7 +106,7 @@ window.createForumProgramme = function (showPage) {
     const requested=location.hash.slice(1);
     const requestedDay=Number(new URLSearchParams(location.search).get('day'));
     selectDay(requestedDay===2 ? 2 : 1);
-    if(['screen-1','screen-4','practices'].includes(requested)){go(0,requested);return;}
+    if(['screen-1','screen-4','practices','evaluation'].includes(requested)){go(0,requested);return;}
     const i=sequence.findIndex(item=>item.hash===requested);
     if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
   }

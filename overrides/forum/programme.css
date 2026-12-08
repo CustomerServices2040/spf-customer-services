@@ -45,3 +45,41 @@ html[data-forum-appearance] #programme-slide .slide-copy h1{font-size:clamp(26px
 .programme-nav{position:sticky;top:var(--forum-header-height,0px);z-index:7}
 body.presenting .programme-nav{top:0}
 @media(max-height:520px){.programme-nav{position:static}}
+
+/* December forum */
+#arrival-reception .forum-welcome-art{width:min(100%,600px);aspect-ratio:4.25;background:white url('slides/02.webp') 36% 58%/170% auto no-repeat;border-radius:12px;margin:14px 0}
+#arrival-reception .forum-welcome-date{border-top:1px solid #d5b87a66;padding-top:18px;color:#f2dfb7;font-size:clamp(15px,1.8vw,26px)}
+#future-experience .ft-master{display:grid;grid-template-columns:minmax(245px,30%) minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+#future-experience .ft-axis-sidebar{display:grid;gap:9px;position:sticky;top:120px;padding:12px 0}
+#future-experience .ft-axis-sidebar h2{font-size:16px;color:#546b5e;margin:0 0 8px}
+#future-experience .ft-axis-nav{display:flex;align-items:center;gap:12px;text-align:right;border:1px solid #d7e0d8;border-radius:14px;background:#fff;padding:14px;color:#28473b;transition:background .2s,border .2s;width:100%}
+#future-experience .ft-axis-nav[aria-pressed=true]{background:#29483c;color:#fff;border-color:#29483c;box-shadow:inset -4px 0 #d3b77d}
+#future-experience .ft-axis-nav .ft-symbol,#future-experience .ft-axis-heading .ft-symbol{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#b99c6540;color:inherit;flex:none}
+#future-experience .ft-axis-nav small,#future-experience .ft-axis-heading small{display:block;font-size:.8rem;opacity:.8;margin-bottom:4px}
+#future-experience .ft-axis-nav strong{font-size:clamp(15px,1.2vw,19px);line-height:1.55}
+#future-experience .ft-direction-pane{background:#fff;border:1px solid #dfe4de;border-radius:20px;padding:clamp(18px,2.5vw,34px);min-width:0}
+#future-experience .ft-axis-heading{display:flex;align-items:flex-start;gap:14px;color:#29483c;padding-bottom:20px;border-bottom:1px solid #dfe4de}
+#future-experience .ft-axis-heading h2{font-size:clamp(24px,2.3vw,38px);color:#84673a}
+#future-experience .ft-axis-heading p{margin-top:7px;color:#4c6257}
+#future-experience .ft-direction-list{display:grid;gap:12px;margin-top:20px}
+#future-experience .ft-direction{border:1px solid #dfe4de;border-radius:14px;overflow:hidden;background:#f9faf7}
+#future-experience .ft-direction summary{display:grid;grid-template-columns:42px 1fr 28px;gap:13px;align-items:center;cursor:pointer;padding:16px;list-style:none;color:#29483c}
+#future-experience .ft-direction summary::-webkit-details-marker{display:none}
+#future-experience .ft-direction summary strong{font-size:clamp(18px,1.7vw,27px);font-weight:650;display:block}
+#future-experience .ft-direction summary small{font-size:14px;color:#546b5e;display:block;margin-top:5px}
+#future-experience .ft-direction-no{font-size:20px;font-weight:600;color:#896e41}
+#future-experience .ft-direction[open] .ft-direction-chevron{transform:rotate(45deg)}
+#future-experience .ft-direction-body{background:#fff;border-top:1px solid #e2e7df;padding:20px;line-height:1.9}
+#future-experience .ft-direction-body h3{font-size:16px;color:#896e41;margin:12px 0 5px}
+#future-experience .ft-direction-body p{margin-bottom:12px;white-space:pre-line}
+#solution-book .outcome-agreed{position:relative;margin:24px 0;padding:24px 30px;background:#28483c;border:0;border-inline-start:6px solid #cfb47f;color:#fff;border-radius:18px;box-shadow:0 10px 30px #203e3322}
+#solution-book .outcome-agreed h3{color:#ecd6aa;font-size:clamp(20px,2vw,32px);margin:0 0 12px}
+#solution-book .outcome-agreed p{font-size:clamp(20px,2.3vw,36px);font-weight:600;line-height:1.6;margin:0;overflow-wrap:anywhere}
+#solution-book .outcome-agreement-mark{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff1a;color:#f3dfb2;font-size:24px;margin-bottom:12px}
+#solution-book .outcome-agreed.is-pending{background:#f1eee4;color:#425448;border:1px solid #d2c3a2;box-shadow:none}
+#solution-book .outcome-agreed.is-pending h3,#solution-book .outcome-agreed.is-pending .outcome-agreement-mark{color:#78603d}
+#solution-book .outcome-pair>section{border:1px solid #e2e7df;border-radius:14px;padding:20px;background:#f8faf8}
+#solution-book .outcome-pair h3{margin:0 0 7px;color:#78603d}
+#solution-book .outcome-pair h3:before{display:inline-block;content:"◈";margin-inline-end:8px;color:#9a8050}
+.manage-links{display:grid;gap:12px;margin:16px 0}.manage-links a{text-align:center}
+@media(max-width:800px){#future-experience .ft-master{grid-template-columns:1fr}#future-experience .ft-axis-sidebar{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}#future-experience .ft-axis-sidebar h2{grid-column:1/-1}#future-experience .ft-axis-nav{padding:10px;gap:7px}#future-experience .ft-axis-nav .ft-symbol{width:30px;height:30px}#future-experience .ft-axis-nav .ft-axis-nav .ft-symbol svg{width:20px;height:20px}#future-experience .ft-direction-pane{padding:15px}#solution-book .outcome-agreed{padding:20px}}

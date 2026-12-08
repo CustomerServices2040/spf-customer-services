@@ -11,13 +11,13 @@
     card.dataset.editScope='outcome.'+r.id;
     const header=node('header');header.append(node('span',approved?'مخرج معتمد':agreed?'حل متفق عليه':'مدخل من المشورة','outcome-status'),node('h2',r.axis),node('p',r.division||'جميع التقسيمات المعنية','outcome-division'));
     card.append(header);
-    const two=node('div','','outcome-pair');two.append(field('التحدي',r.desc||'لم يرد في المدخل'),field('الأثر',r.impact||'لم يرد في المدخل'));card.append(two);
+    const two=node('div','','outcome-pair');two.append(field('التحدي',r.desc||'لم يرد في المدخل'),field('الأثر',r.impact||'لم يرد في المدخل'));
     const agreedText=agreed || (approved ? [r.solution,r.divAlt].filter(Boolean).join('\n\n') : '');
     const agreement=field('الحل المتفق عليه',agreedText || 'بانتظار توثيق الاتفاق','outcome-agreed');
     if(edit)agreement.querySelector('p').dataset.forumEdit='outcomes.'+r.id+'.agreement';
-    card.append(agreement);
+    agreement.classList.toggle('is-pending',!agreedText);const mark=node('span',agreedText?'✓':'—','outcome-agreement-mark');mark.setAttribute('aria-hidden','true');agreement.prepend(mark);card.append(agreement,two);
     if(!approved){
-      const proposals=node('details');proposals.open=!agreed;
+      const proposals=node('details');proposals.open=false;
       proposals.append(node('summary','الحلول المطروحة في المشورة'));
       if(r.solution)proposals.append(field('مقترح المديرية العامة لخدمات المتعاملين',r.solution));
       if(r.divAlt)proposals.append(field('مقترح '+(r.proposingDivision||'التقسيم الإداري المعني'),r.divAlt));
