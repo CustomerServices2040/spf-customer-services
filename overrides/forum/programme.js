@@ -42,8 +42,9 @@ window.createForumProgramme = function (showPage) {
     const stage = $('slide-stage');
     stage.dataset.editScope='programme.'+day+'.'+row.key;
     stage.replaceChildren();
-    stage.classList.toggle('original-slide', Boolean(archive));
-    if (archive) {
+    const showOriginal = Boolean(archive) || number === 3;
+    stage.classList.toggle('original-slide', showOriginal);
+    if (showOriginal) {
       const image = new Image();
       image.src = 'slides/' + String(number).padStart(2,'0') + '.webp';
       image.alt = captions[number];
