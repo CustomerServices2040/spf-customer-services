@@ -18,9 +18,20 @@ function showPlan(){const j=+$('which').value,box=$('plan');box.replaceChildren(
 function mode(single){$('plan').hidden=$('whichLabel').hidden=!single;$('grid').hidden=$('kindLabel').hidden=single;$('individual').setAttribute('aria-pressed',single);$('overview').setAttribute('aria-pressed',!single);if(single)showPlan()}
 const head=elem('tr','');['المهمة',...days].forEach(x=>head.append(elem('th',x)));document.querySelector('thead').append(head);$('overview').onclick=()=>mode(false);$('individual').onclick=()=>mode(true);$('kind').onchange=grid;$('which').onchange=showPlan;
 
+// Preview data is local to the facilitator's analysis and is never submitted.
+const previewPlans=[
+ {table:'السبلة',matrix:[[1,2,3],[4,5,9],[6,7,8],[10,11],[12]]},
+ {table:'الرؤية',matrix:[[2,1,3],[4,9,10],[5,6,7],[8,11],[12]]},
+ {table:'الوفاق',matrix:[[3,2,1],[5,4,11],[8,6],[7,12],[9]]},
+ {table:'البرزة',matrix:[[1,3,2],[4,10],[6,5],[7,9],[8]]},
+ {table:'المشورة',matrix:[[2,3,1],[5,9],[4,10,12],[6,8],[7,11]]},
+ {table:'العريش',matrix:[[3,1,2],[4,5],[7,11],[8,12],[10]]}
+];
+
 window.planAnalysis={update(submitted,taskNames){
  const final=submitted.filter(p=>p.phase==='final');
- const current=final.filter(p=>Array.isArray(p.matrix)&&p.matrix.length===5&&p.matrix.every(Array.isArray));
+ const preview=final.length===0 && !!taskNames?.length;
+ const current=preview ? previewPlans : final.filter(p=>Array.isArray(p.matrix)&&p.matrix.length===5&&p.matrix.every(Array.isArray));
  const key=JSON.stringify([taskNames,current.map(p=>[p.table,p.matrix]),final.length]);
  if(key===snapshot)return;
  snapshot=key;
@@ -29,7 +40,7 @@ window.planAnalysis={update(submitted,taskNames){
  maps=plans.map(plan=>{const map=new Map();plan.forEach((row,d)=>row.forEach((id,t)=>{if(id)map.set(id,{d,t})}));return map});
  $('which').replaceChildren(...names.map((name,i)=>new Option(name,i)));
  if(names.includes(previous))$('which').value=String(names.indexOf(previous));
- $('sample').textContent=plans.length?'عدد الخطط النهائية المشمولة في التحليل · '+num(plans.length):'بانتظار خطط نهائية بنموذج الأيام الخمسة.';
+ $('sample').textContent=preview ? 'بيانات تجريبية للفحص · ٦ طاولات. تظهر النتائج الفعلية هنا عند استلام أول خطة نهائية.' : plans.length?'عدد الخطط النهائية المشمولة في التحليل · '+num(plans.length):'بانتظار خطط نهائية بنموذج الأيام الخمسة.';
  if(final.length>plans.length)$('sample').textContent+=' · خطط بنموذج سابق خارج التحليل: '+num(final.length-plans.length);
  $('analysisContent').hidden=!plans.length;
  grid();if(plans.length)showPlan();else $('plan').replaceChildren();
