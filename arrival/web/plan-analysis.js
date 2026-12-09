@@ -6,9 +6,34 @@ let names=[], tasks=[], plans=[], maps=[], snapshot='', selected=null;
 const days=['اليوم الأول','اليوم الثاني','اليوم الثالث','اليوم الرابع','اليوم الخامس','لم تسند'],teams=['أ','ب','ج','د'];
 function elem(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 function chip(text){const e=elem('span',text);e.className='chip';return e}
-$('openPanel').onclick=()=>{$('panel').showModal();$('openPanel').setAttribute('aria-expanded','true')};
-$('closePanel').onclick=()=>$('panel').close();
-$('panel').onclose=()=>$('openPanel').setAttribute('aria-expanded','false');
+const panel=$('panel');
+let ownsFullscreen=false;
+$('openPanel').onclick=()=>{
+  panel.showModal();
+  $('openPanel').setAttribute('aria-expanded','true');
+  const root=document.documentElement;
+  if(!document.fullscreenElement && document.fullscreenEnabled && root.requestFullscreen){
+    root.requestFullscreen().then(()=>{
+      ownsFullscreen=true;
+      if(!panel.open)leaveFullscreen();
+    }).catch(()=>{ /* The dialog still fills the viewport. */ });
+  }
+};
+function leaveFullscreen(){
+  if(ownsFullscreen && document.fullscreenElement===document.documentElement){
+    document.exitFullscreen().catch(()=>{});
+  }
+  ownsFullscreen=false;
+}
+$('closePanel').onclick=()=>panel.close();
+panel.onclose=()=>{
+  leaveFullscreen();
+  $('openPanel').setAttribute('aria-expanded','false');
+  $('openPanel').focus();
+};
+document.addEventListener('fullscreenchange',()=>{
+  if(ownsFullscreen && !document.fullscreenElement && panel.open)panel.close();
+});
 function grid(){const body=document.querySelector('tbody');body.replaceChildren();$('info').textContent='اختر رقما لاستعراض التفاصيل.';
 tasks.forEach((task,i)=>{if(($('kind').selectedIndex===1&&i>=8)||($('kind').selectedIndex===2&&i<8))return;const row=elem('tr','');row.append(elem('th',task));
 days.forEach((day,d)=>{const ids=names.map((_,j)=>j).filter(j=>(maps[j].get(i+1)?.d??5)===d),td=elem('td','٠');if(ids.length){const b=elem('button',num(ids.length));b.className='num';b.style.background=d===5?'#f2dfbe':['','#edf4ee','#d6e8da','#b9d7c5','#89b39a','#527c65','#35594b'][ids.length];if(d!==5&&ids.length>=5)b.style.color='white';b.setAttribute('aria-label',task+'، '+day+'، '+num(ids.length));b.setAttribute('aria-pressed',false);b.dataset.key=i+'-'+d;b.onclick=()=>{selected=b.dataset.key;document.querySelectorAll('.num').forEach(x=>x.setAttribute('aria-pressed',x===b));$('info').replaceChildren(elem('b',task+' · '+day+' · '+num(ids.length)+' من '+num(plans.length)+' طاولات'),elem('br',''),...ids.map(j=>chip(names[j]+(d===5?'':' · الفريق '+teams[maps[j].get(i+1).t]))))};td.replaceChildren(b)}row.append(td)});body.append(row)});
