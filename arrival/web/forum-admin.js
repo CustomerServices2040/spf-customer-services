@@ -16,7 +16,7 @@
   }
   function render(){
     const s=data.state;
-    window.planAnalysis.update(data.plans,data.taskNames);
+    window.planAnalysis.update(data.plans,data.taskNames,s.reveal);
     $('controls').hidden=$('logout').hidden=false;$('login').hidden=true;
     $('roster').hidden=$('feedback-export').hidden=role!=='organizer';
     $('arrival-state').textContent=arrival?'التسجيل مفتوح':'التسجيل مغلق';gate('arrival',arrival,'تسجيل الوصول');
@@ -32,25 +32,18 @@
     $('plans').replaceChildren(...data.plans.map(p=>{
       const d=document.createElement('details');d.dataset.plan=p.table+p.phase;d.open=open.has(d.dataset.plan);
       const final=p.phase==='final';
-      const facts=p.matrix.length===5 ? p.facts : null;
-      const scored=final && Number.isInteger(facts?.critical) && Array.isArray(facts.missing);
-      const score=scored ? ' · '+facts.critical+' من 8' : '';
-      d.append(node('summary',p.table+' · '+(final?'خطة نهائية':'خطة أولية')+score));
-      if(scored){
-        const missing=new Set(facts.missing);
-        const names=data.taskNames.slice(0,8);
-        const completed=names.filter((_,i)=>!missing.has(i+1));
-        const pending=names.filter((_,i)=>missing.has(i+1));
-        d.append(node('h3','تفاصيل درجة الأعمال الإلزامية'),
-          node('p','أعمال مسندة وفق الشروط · '+(completed.join('، ')||'لا توجد')),
-          node('p','أعمال لم تسند · '+(pending.join('، ')||'لا توجد')),
-          node('p',pending.length?'للنقاش · ما أثر تأجيل '+pending[0]+'؟ وما المطلوب لمعالجته؟':'للنقاش · بعد تغطية الأعمال الثمانية، ما الخطر الذي أخذتموه في الحسبان عند اتخاذ قرار التدشين؟'));
-      }else if(final){
-        d.append(node('p','تراجع هذه الخطة يدويا وفق نموذجها الأصلي.'));
-      }
-      d.append(node('h3','توزيع الأعمال وقرار الطاولة'));
-      p.matrix.forEach((row,i)=>d.append(node('p',(p.matrix.length===5?'اليوم ':'الفترة ')+(i+1)+' · '+row.map((v,j)=>v?'فريق '+['أ','ب','ج','د'][j]+' — '+(data.taskNames?.[v-1]||v):'').filter(Boolean).join(' / '))));
-      for(const [k,label] of Object.entries({owners:'التنسيق',deferred:'المؤجل',risks:'المخاطر',adaptation:'التكيف'}))if(p[k])d.append(node('p',label+' · '+p[k]));
+      const facts=p.facts;
+      const score=facts.percent.toLocaleString('ar-EG')+'٪';
+      d.append(node('summary',p.table+' · '+(final?'نهائية':'أولية')+' · '+score),
+        node('p',(p.reveal?'بعد المستجد الإعلامي':'قبل المستجد الإعلامي')+' · '+facts.correct+' من '+facts.total+' مقارنة ترتيب صحيحة'),
+        node('h3','تسلسل الطاولة'));
+      p.matrix.forEach((row,i)=>d.append(node('p','اليوم '+(i+1)+' · '+(row.filter(Boolean).map(v=>data.taskNames[v-1]).join(' ← ')||'دون مهام'))));
+      d.append(node('h3','الترتيب الموصى به للتعقيب'),
+        node('ol',''));
+      const reference=d.lastElementChild;
+      for(const id of facts.reference)reference.append(node('li',data.taskNames[id-1]));
+      if(p.beforeUpdate)d.append(node('p','درجة الخطة المحفوظة قبل المستجد · '+p.beforeUpdate.facts.percent+'٪'));
+      for(const [k,label] of Object.entries({owners:'مبرر ترتيب الأولويات',deferred:'المؤجل',risks:'المخاطر',adaptation:'التكيف'}))if(p[k])d.append(node('p',label+' · '+p[k]));
       d.append(node('b',p.decision==='ready'?'جاهز للتدشين':'يحتاج إلى تصعيد'));return d
     }));
     if(!data.plans.some(p=>p.phase==='final'))$('plans').prepend(node('p','بانتظار تسليم أول خطة نهائية.'));

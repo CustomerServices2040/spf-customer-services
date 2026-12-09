@@ -9,48 +9,43 @@ PATH = '/api/forum-sabla'
 ORIGIN = 'https://customerservices2040.github.io'
 TOTAL_SECONDS = 30 * 60
 TABLES = ['السبلة','الرؤية','الوفاق','البرزة','المشورة','العريش']
-DEPS = {4:[1],5:[1,2],6:[4],7:[4],8:[4,5],10:[2],11:[1],12:[5]}
+TASK_NAMES = ['١ · إعداد الخطة الاتصالية والإعلامية', '٢ · تحليل الأعمال وتحديد المتطلبات التقنية ومسارات الخدمة', '٣ · تهيئة مقدمي الخدمة والتقسيمات الداعمة وقنوات التواصل الرقمي', '٤ · تحديد الاحتياجات اللوجستية والبشرية', '٥ · التدشين النهائي للمنفعة', '٦ · إعداد سجل المخاطر وضمان الحوكمة والامتثال', '٧ · تطوير الشاشات والأنظمة وتهيئتها', '٨ · تحديد الشركاء والدعم المطلوب', '٩ · إعداد الأدلة الاسترشادية وأدلة المستخدم', '١٠ · التدشين المبدئي للمنفعة', '١١ · فحص الشاشات والأنظمة والقنوات الرقمية واعتمادها', '١٢ · إقامة ملتقى إعلامي تمهيدا لتدشين المنفعة']
+# Values are public card numbers; their sequence is organizer-only.
+REFERENCE = (2, 4, 7, 9, 1, 6, 3, 8, 11, 12, 10, 5)
 WEB = Path(__file__).resolve().parents[1] / 'web'
 
-def analyze(matrix, cols):
-    if not isinstance(matrix,list) or len(matrix)!=5 or any(not isinstance(row,list) or len(row)!=cols for row in matrix):
-        raise HTTPException(400,'مصفوفة الموارد غير صحيحة')
-    seen={}
-    for i,row in enumerate(matrix):
-        for task in row:
-            if type(task) is not int or not 0<=task<=12:
-                raise HTTPException(400,'بطاقة عمل غير معروفة')
-            if not task: continue
-            if task in seen or (task<=3 and i!=0):
-                raise HTTPException(400,'تكرار أو توقيت غير صحيح')
-            seen[task]=i
-    for task,i in seen.items():
-        if any(dep not in seen or seen[dep]>=i for dep in DEPS.get(task,[])):
-            raise HTTPException(400,'يجب إكمال الاعتمادات في يوم سابق')
-    return {'used':len(seen),'critical':sum(x in seen for x in range(1,9)),'missing':[x for x in range(1,9) if x not in seen]}
+def analyze(matrix, reveal):
+    reference = [task for task in REFERENCE if reveal or task != 12]
+    if not isinstance(matrix,list) or len(matrix)!=5 or any(not isinstance(day,list) or len(day)>3 for day in matrix):
+        raise HTTPException(400,'وزعوا المهام على خمسة أيام، بحد أقصى ثلاث مهام في اليوم.')
+    sequence=[]
+    for day in matrix:
+        for task in day:
+            if type(task) is not int or task not in [0,*reference]:
+                raise HTTPException(400,'تتضمن الخطة مهمة غير متاحة.')
+            if task: sequence.append(task)
+    if sorted(sequence)!=sorted(reference):
+        raise HTTPException(400,'يجب إدراج كل مهمة متاحة مرة واحدة.')
+    positions={task:i for i,task in enumerate(sequence)}
+    correct=sum(positions[a]<positions[b] for i,a in enumerate(reference) for b in reference[i+1:])
+    total=len(reference)*(len(reference)-1)//2
+    return {'correct':correct,'total':total,'percent':round(100*correct/total,1),'reference':reference}
 
 def install(app,store,auth,throttle):
     with store.db(True) as db:
         db.execute('CREATE TABLE IF NOT EXISTS sabla_state(id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)')
-        db.execute('CREATE TABLE IF NOT EXISTS sabla_plans(table_id INTEGER, phase TEXT, payload TEXT NOT NULL, updated REAL NOT NULL, PRIMARY KEY(table_id,phase))')
+        db.execute('CREATE TABLE IF NOT EXISTS sabla_priority_plans(table_id INTEGER, phase TEXT, payload TEXT NOT NULL, updated REAL NOT NULL, PRIMARY KEY(table_id,phase))')
         db.execute('INSERT OR IGNORE INTO sabla_state VALUES(1,?)',(json.dumps({'stage':0,'reveal':False,'running':False,'end':0,'remaining':300}),))
         saved=json.loads(db.execute('SELECT payload FROM sabla_state WHERE id=1').fetchone()[0])
-        if saved.get('version')!=2:
-            # Keep submitted plans. Convert only the live clock.
-            stage=saved['stage']
-            elapsed=sum([300,300,420,180,600][:stage])
-            left=max(0,saved['end']-time.time()) if saved['running'] else saved['remaining']
-            elapsed+=max(0,[300,300,420,180,600][stage]-left)
-            remaining=max(0,TOTAL_SECONDS-int(elapsed))
-            saved.update(version=2,remaining=remaining,end=time.time()+remaining if saved['running'] else 0,
-                         finalOpen=stage in (2,3),initialOpen=stage==1)
+        if saved.get('version')!=3:
+            saved.update(version=3,stage=0,reveal=False,revealedAt=0,running=False,end=0,remaining=TOTAL_SECONDS,finalOpen=False,initialOpen=False)
             db.execute('UPDATE sabla_state SET payload=? WHERE id=1',(json.dumps(saved),))
     def state(db):
         return json.loads(db.execute('SELECT payload FROM sabla_state WHERE id=1').fetchone()[0])
     def status(db):
         s=state(db)
         if s['running'] and s['end']<=time.time(): s.update(running=False,remaining=0)
-        return dict(s,serverTime=time.time(),finalCount=db.execute("SELECT COUNT(*) FROM sabla_plans WHERE phase='final'").fetchone()[0])
+        return dict(s,serverTime=time.time(),finalCount=db.execute("SELECT COUNT(*) FROM sabla_priority_plans WHERE phase='final'").fetchone()[0])
     @app.options(PATH)
     def preflight(req:Request):
         if req.headers.get('origin')!=ORIGIN: raise HTTPException(403)
@@ -69,23 +64,33 @@ def install(app,store,auth,throttle):
             s=state(db)
             if not (s['initialOpen'] if phase=='initial' else s['finalOpen']):
                 raise HTTPException(409,'استقبال هذه الخطة مغلق حاليا')
-            facts=analyze(b.get('matrix'),3 if s['reveal'] else 4)
+            if b.get('version')!=3 or b.get('reveal') is not s['reveal']:
+                raise HTTPException(409,'تغيرت حالة النشاط. حدثوا الاستمارة وراجعوا المهام المتاحة.')
+            facts=analyze(b.get('matrix'),s['reveal'])
             decision=b.get('decision')
-            if decision not in ('ready','escalate') or decision=='ready' and facts['critical']!=8 or b.get('consensus') is not True:
+            if decision not in ('ready','escalate') or b.get('consensus') is not True:
                 raise HTTPException(400,'تحققوا من شروط التدشين والتوافق')
-            payload={'matrix':b['matrix'],'decision':decision,'consensus':True,'facts':facts}
+            payload={'version':3,'reveal':s['reveal'],'matrix':b['matrix'],'decision':decision,'consensus':True,'facts':facts}
             for k,n in [('owners',3500),('deferred',2000),('risks',2500),('adaptation',2000)]:
                 v=b.get(k,'')
                 if not isinstance(v,str) or len(v)>n or not v.strip() and (k in ('owners','risks') or k=='adaptation' and s['reveal']):
                     raise HTTPException(400,'استكملوا الحقول المطلوبة')
                 payload[k]=v.strip()
-            db.execute('INSERT INTO sabla_plans VALUES(?,?,?,?) ON CONFLICT(table_id,phase) DO UPDATE SET payload=excluded.payload,updated=excluded.updated',(table,phase,json.dumps(payload,ensure_ascii=False),time.time()))
+            if phase=='final' and s['reveal']:
+                previous=db.execute("SELECT payload FROM sabla_priority_plans WHERE table_id=? ORDER BY CASE phase WHEN 'final' THEN 0 ELSE 1 END",(table,)).fetchall()
+                for row in previous:
+                    prior=json.loads(row[0])
+                    original=prior.get('beforeUpdate') if prior.get('reveal') else prior
+                    if original:
+                        payload['beforeUpdate']=original
+                        break
+            db.execute('INSERT INTO sabla_priority_plans VALUES(?,?,?,?) ON CONFLICT(table_id,phase) DO UPDATE SET payload=excluded.payload,updated=excluded.updated',(table,phase,json.dumps(payload,ensure_ascii=False),time.time()))
         return {'received':True,'phase':phase}
     @app.get('/api/admin/sabla')
     def admin(req:Request):
         auth(req,'organizer')
         with store.db() as db:
-            return {'state':status(db),'taskNames':['نطاق الخدمة', 'التجهيز التقني', 'استمرارية الأعمال', 'الإجراءات', 'الاختبار التقني', 'التأهيل', 'التواصل', 'الجاهزية والإسناد', 'أسئلة شائعة موسعة', 'اختبارات إضافية', 'مواد تدريبية موسعة', 'لوحة متابعة إضافية'],'tables':[{'id':i,'name':name} for i,name in enumerate(TABLES)],'plans':[dict(table=TABLES[r['table_id']],phase=r['phase'],updated=r['updated'],**json.loads(r['payload'])) for r in db.execute('SELECT * FROM sabla_plans ORDER BY table_id,phase')]}
+            return {'state':status(db),'taskNames':TASK_NAMES,'tables':[{'id':i,'name':name} for i,name in enumerate(TABLES)],'plans':[dict(table=TABLES[r['table_id']],phase=r['phase'],updated=r['updated'],**json.loads(r['payload'])) for r in db.execute('SELECT * FROM sabla_priority_plans ORDER BY table_id,phase')]}
     @app.post('/api/admin/sabla')
     async def command(req:Request):
         auth(req,'organizer',True);b=await req.json();action=b.get('action')
@@ -116,6 +121,13 @@ def install(app,store,auth,throttle):
     def export(req:Request):
         data=admin(req)
         return JSONResponse(data['plans'],headers={'Content-Disposition':'attachment; filename="sabla-plans.json"'})
+    @app.get('/api/admin/sabla/archive')
+    def archive(req:Request):
+        auth(req,'organizer')
+        with store.db() as db:
+            exists=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sabla_plans'").fetchone()
+            previous=[] if not exists else [dict(table=TABLES[r['table_id']],phase=r['phase'],**json.loads(r['payload'])) for r in db.execute('SELECT * FROM sabla_plans ORDER BY table_id,phase')]
+        return JSONResponse(previous,headers={'Content-Disposition':'attachment; filename="sabla-previous-plans.json"'})
     @app.get('/forum-admin')
     def panel():return FileResponse(WEB/'forum-admin.html')
 

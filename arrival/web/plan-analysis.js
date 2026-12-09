@@ -3,7 +3,7 @@
 
 const $=id=>document.getElementById(id),num=n=>n.toLocaleString('ar-EG');
 let names=[], tasks=[], plans=[], maps=[], snapshot='', selected=null;
-const days=['اليوم الأول','اليوم الثاني','اليوم الثالث','اليوم الرابع','اليوم الخامس','لم تسند'],teams=['أ','ب','ج','د'];
+const days=['اليوم الأول','اليوم الثاني','اليوم الثالث','اليوم الرابع','اليوم الخامس','لم تسند'];
 function elem(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 function chip(text){const e=elem('span',text);e.className='chip';return e}
 const panel=$('panel');
@@ -35,40 +35,44 @@ document.addEventListener('fullscreenchange',()=>{
   if(ownsFullscreen && !document.fullscreenElement && panel.open)panel.close();
 });
 function grid(){const body=document.querySelector('tbody');body.replaceChildren();$('info').textContent='اختر رقما لاستعراض التفاصيل.';
-tasks.forEach((task,i)=>{if(($('kind').selectedIndex===1&&i>=8)||($('kind').selectedIndex===2&&i<8))return;const row=elem('tr','');row.append(elem('th',task));
-days.forEach((day,d)=>{const ids=names.map((_,j)=>j).filter(j=>(maps[j].get(i+1)?.d??5)===d),td=elem('td','٠');if(ids.length){const b=elem('button',num(ids.length));b.className='num';b.style.background=d===5?'#f2dfbe':['','#edf4ee','#d6e8da','#b9d7c5','#89b39a','#527c65','#35594b'][ids.length];if(d!==5&&ids.length>=5)b.style.color='white';b.setAttribute('aria-label',task+'، '+day+'، '+num(ids.length));b.setAttribute('aria-pressed',false);b.dataset.key=i+'-'+d;b.onclick=()=>{selected=b.dataset.key;document.querySelectorAll('.num').forEach(x=>x.setAttribute('aria-pressed',x===b));$('info').replaceChildren(elem('b',task+' · '+day+' · '+num(ids.length)+' من '+num(plans.length)+' طاولات'),elem('br',''),...ids.map(j=>chip(names[j]+(d===5?'':' · الفريق '+teams[maps[j].get(i+1).t]))))};td.replaceChildren(b)}row.append(td)});body.append(row)});
+tasks.forEach((task,i)=>{const row=elem('tr','');row.append(elem('th',task));
+days.forEach((day,d)=>{const ids=names.map((_,j)=>j).filter(j=>(i<11||source[j].reveal)&&(maps[j].get(i+1)?.d??5)===d),td=elem('td','٠');if(ids.length){const b=elem('button',num(ids.length));b.className='num';b.style.background=d===5?'#f2dfbe':['','#edf4ee','#d6e8da','#b9d7c5','#89b39a','#527c65','#35594b'][ids.length];if(d!==5&&ids.length>=5)b.style.color='white';b.setAttribute('aria-label',task+'، '+day+'، '+num(ids.length));b.setAttribute('aria-pressed',false);b.dataset.key=i+'-'+d;b.onclick=()=>{selected=b.dataset.key;document.querySelectorAll('.num').forEach(x=>x.setAttribute('aria-pressed',x===b));$('info').replaceChildren(elem('b',task+' · '+day+' · '+num(ids.length)+' من '+num(i<11?plans.length:source.filter(p=>p.reveal).length)+' طاولات'),elem('br',''),...ids.map(j=>chip(names[j]+(d===5?'':' · الأولوية '+num(maps[j].get(i+1).t+1)))))};td.replaceChildren(b)}row.append(td)});body.append(row)});
 const choice=[...body.querySelectorAll('button')].find(b=>b.dataset.key===selected);if(choice)choice.click();else selected=null;
 }
-function showPlan(){const j=+$('which').value,box=$('plan');box.replaceChildren();plans[j].forEach((row,d)=>{const e=elem('div','');e.className='line';e.append(elem('b',days[d]),...row.flatMap((id,t)=>id?[chip('الفريق '+teams[t]+' · '+tasks[id-1])]:[]));if(!row.some(Boolean))e.append(elem('span','دون تكليف'));box.append(e)});box.append(elem('p','المهام غير المسندة · '+(tasks.filter((_,i)=>!maps[j].has(i+1)).join('، ')||'جميع المهام مسندة')))}
-function mode(single){$('plan').hidden=$('whichLabel').hidden=!single;$('grid').hidden=$('kindLabel').hidden=single;$('individual').setAttribute('aria-pressed',single);$('overview').setAttribute('aria-pressed',!single);if(single)showPlan()}
-const head=elem('tr','');['المهمة',...days].forEach(x=>head.append(elem('th',x)));document.querySelector('thead').append(head);$('overview').onclick=()=>mode(false);$('individual').onclick=()=>mode(true);$('kind').onchange=grid;$('which').onchange=showPlan;
+function showPlan(){const j=+$('which').value,box=$('plan');box.replaceChildren();plans[j].forEach((row,d)=>{const e=elem('div','');e.className='line';e.append(elem('b',days[d]),...row.flatMap((id,t)=>id?[chip('الأولوية '+num(t+1)+' · '+tasks[id-1])]:[]));if(!row.some(Boolean))e.append(elem('span','دون تكليف'));box.append(e)});box.append(elem('p','المهام غير المسندة · '+(tasks.filter((_,i)=>(i<11||source[j].reveal)&&!maps[j].has(i+1)).join('، ')||'جميع المهام مسندة')))}
+function mode(single){$('plan').hidden=$('whichLabel').hidden=!single;$('grid').hidden=$('kindLabel').hidden=single;$('individual').setAttribute('aria-pressed',single);$('overview').setAttribute('aria-pressed',!single);if(single&&plans.length)showPlan()}
+const head=elem('tr','');['المهمة',...days].forEach(x=>head.append(elem('th',x)));document.querySelector('thead').append(head);$('overview').onclick=()=>mode(false);$('individual').onclick=()=>mode(true);$('kind').onchange=refresh;$('which').onchange=showPlan;
 
-// Preview data is local to the facilitator's analysis and is never submitted.
-const previewPlans=[
- {table:'السبلة',matrix:[[1,2,3],[4,5,9],[6,7,8],[10,11],[12]]},
- {table:'الرؤية',matrix:[[2,1,3],[4,9,10],[5,6,7],[8,11],[12]]},
- {table:'الوفاق',matrix:[[3,2,1],[5,4,11],[8,6],[7,12],[9]]},
- {table:'البرزة',matrix:[[1,3,2],[4,10],[6,5],[7,9],[8]]},
- {table:'المشورة',matrix:[[2,3,1],[5,9],[4,10,12],[6,8],[7,11]]},
- {table:'العريش',matrix:[[3,1,2],[4,5],[7,11],[8,12],[10]]}
+// Example decisions for a rehearsal; stored submissions always take precedence.
+const examples=[
+ [1,2,4,7,9,6,3,8,11,10,5],[2,4,7,9,6,1,3,8,11,10,5],
+ [4,2,8,1,7,6,9,3,11,10,5],[2,7,4,1,9,6,3,11,8,10,5],
+ [6,2,4,8,7,9,1,3,11,10,5],[2,4,7,9,1,6,8,3,11,10,5]
 ];
-
-window.planAnalysis={update(submitted,taskNames){
- const final=submitted.filter(p=>p.phase==='final');
- const preview=final.length===0 && !!taskNames?.length;
- const current=preview ? previewPlans : final.filter(p=>Array.isArray(p.matrix)&&p.matrix.length===5&&p.matrix.every(Array.isArray));
- const key=JSON.stringify([taskNames,current.map(p=>[p.table,p.matrix]),final.length]);
- if(key===snapshot)return;
- snapshot=key;
+let available=[],source=[],catalog=[],preview=false;
+function refresh(){
+ const selection=$('kind').selectedIndex;
+ source=available.filter(p=>selection===0||p.reveal===(selection===2));
  const previous=names[+$('which').value];
- names=current.map(p=>p.table);tasks=taskNames||[];plans=current.map(p=>p.matrix);
+ names=source.map(p=>p.table);tasks=catalog.slice(0,source.some(p=>p.reveal)?12:11);plans=source.map(p=>p.matrix);
  maps=plans.map(plan=>{const map=new Map();plan.forEach((row,d)=>row.forEach((id,t)=>{if(id)map.set(id,{d,t})}));return map});
  $('which').replaceChildren(...names.map((name,i)=>new Option(name,i)));
  if(names.includes(previous))$('which').value=String(names.indexOf(previous));
- $('sample').textContent=preview ? 'بيانات تجريبية للفحص · ٦ طاولات. تظهر النتائج الفعلية هنا عند استلام أول خطة نهائية.' : plans.length?'عدد الخطط النهائية المشمولة في التحليل · '+num(plans.length):'بانتظار خطط نهائية بنموذج الأيام الخمسة.';
- if(final.length>plans.length)$('sample').textContent+=' · خطط بنموذج سابق خارج التحليل: '+num(final.length-plans.length);
- $('analysisContent').hidden=!plans.length;
+ $('sample').textContent=(preview?'بيانات تجريبية للفحص · ':'خطط نهائية مستلمة · ')+num(plans.length)+' طاولات';
+ if(!plans.length)$('sample').textContent+=' · لا توجد خطط ضمن الاختيار الحالي.';
+ $('analysisContent').hidden=!available.length;
  grid();if(plans.length)showPlan();else $('plan').replaceChildren();
+}
+window.planAnalysis={update(submitted,taskNames,reveal=false){
+ const final=submitted.filter(p=>p.phase==='final');
+ const key=JSON.stringify([final,taskNames,reveal]);
+ if(key===snapshot)return;snapshot=key;
+ preview=!final.length && !!taskNames?.length;catalog=taskNames||[];
+ available=preview?examples.map((example,index)=>{
+   const ids=example.slice();if(reveal)ids.splice(index%2?9:8,0,12);
+   return {table:['السبلة','الرؤية','الوفاق','البرزة','المشورة','العريش'][index],reveal,
+     matrix:[ids.slice(0,2),ids.slice(2,5),ids.slice(5,7),ids.slice(7,10),ids.slice(10)]};
+ }):final;
+ refresh();
 }};
-
 })();

@@ -113,16 +113,16 @@ def install(app, store, auth, throttle):
             title='إجابات الجدار';headers=['الإجابة','وقت المشاركة بتوقيت عمان']
             with store.db() as db:rows=[list(r) for r in db.execute('SELECT answer,created FROM pride_answers WHERE room=? ORDER BY rowid',(wall_id(db),))]
         elif kind=='final':
-            title='الخطط النهائية';headers=['الطاولة','القرار','التنسيق','المؤجل','المخاطر','التكيف','التوافق']
-            rows=[];assign=w.create_sheet('توزيع الأعمال');assign.append(['الطاولة','اليوم أو الفترة','الفريق','العمل'])
-            tasks=['نطاق الخدمة','التجهيز التقني','استمرارية الأعمال','الإجراءات','الاختبار التقني','التأهيل','التواصل','الجاهزية والإسناد','أسئلة شائعة موسعة','اختبارات إضافية','مواد تدريبية موسعة','لوحة متابعة إضافية']
+            from .sabla import TASK_NAMES
+            title='الخطط النهائية';headers=['الطاولة','القرار','مبرر ترتيب الأولويات','تفاصيل مؤجلة','المخاطر','أثر المستجد','التوافق','نسبة توافق الترتيب','الأزواج المتوافقة','إجمالي الأزواج']
+            rows=[];assign=w.create_sheet('توزيع الأعمال');assign.append(['الطاولة','اليوم','الأولوية داخل اليوم','العمل'])
             with store.db() as db:
-                for key,raw in db.execute("SELECT table_id,payload FROM sabla_plans WHERE phase='final' ORDER BY table_id"):
+                for key,raw in db.execute("SELECT table_id,payload FROM sabla_priority_plans WHERE phase='final' ORDER BY table_id"):
                     plan=json.loads(raw);name=TABLES[key]
-                    rows.append([name,'جاهز للتدشين' if plan.get('decision')=='ready' else 'يحتاج إلى تصعيد',*[plan.get(k,'') for k in ('owners','deferred','risks','adaptation')],'نعم' if plan.get('consensus') else ''])
+                    rows.append([name,'جاهز للتدشين' if plan.get('decision')=='ready' else 'يحتاج إلى تصعيد',*[plan.get(k,'') for k in ('owners','deferred','risks','adaptation')],'نعم' if plan.get('consensus') else '',*[plan['facts'][k] for k in ('percent','correct','total')]])
                     for i,row in enumerate(plan.get('matrix',[]),1):
                         for j,t in enumerate(row):
-                            if t:assign.append([name,i,'أبجد'[j],tasks[t-1]])
+                            if t:assign.append([name,i,j+1,TASK_NAMES[t-1]])
         else:raise HTTPException(404)
         sheet.title=title;sheet.append(headers)
         for row in rows:sheet.append(row)
