@@ -12,13 +12,33 @@
   $('date').textContent=day===1?'الأربعاء، ١٦ ديسمبر ٢٠٢٦':'الخميس، ١٧ ديسمبر ٢٠٢٦';
   $('title').textContent=day===1?'تقييم اليوم الأول':'تقييم اليوم الثاني والملتقى';
   $('intro').textContent=data.intro;$('thanks').textContent=data.thanks;
+  const faces = [
+    ['0','غير راض إطلاقا','M6 18 Q12 8 18 18'],
+    ['3','غير راض','M7 17 Q12 12 17 17'],
+    ['5','محايد','M7 16 H17'],
+    ['7','راض','M7 15 Q12 20 17 15'],
+    ['10','راض جدا','M6 14 Q12 24 18 14 Z']
+  ];
+  function faceIcon(mouth){
+    const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    for(const [tag,attrs] of [['circle',{cx:12,cy:12,r:10}],['circle',{cx:8.5,cy:9,r:0.8,fill:'currentColor'}],['circle',{cx:15.5,cy:9,r:0.8,fill:'currentColor'}],['path',{d:mouth}]]){
+      const shape=document.createElementNS(ns,tag);
+      Object.entries(attrs).forEach(([k,v])=>shape.setAttribute(k,v));svg.append(shape);
+    }
+    return svg;
+  }
   function group(name,title,description,answers){
     const field=el('fieldset');field.append(el('legend',title,'sr'),el('p',title,'question'));
     if(description)field.append(el('p',description,'description'));
     const choices=el('div','','options');
-    for(const [value,label] of answers){
+    if(name.startsWith('q'))choices.classList.add('faces');
+    for(const [value,label,mouth] of answers){
       const option=el('label'),radio=el('input');radio.type='radio';radio.name=name;radio.value=value;radio.required=true;radio.checked=draft.fields?.[name]===value;
-      option.append(radio,el('span',label));choices.append(option);
+      const caption=el('span',label);
+      if(mouth)caption.prepend(faceIcon(mouth));
+      if(value==='na')option.className='not-applicable';
+      option.append(radio,caption);choices.append(option);
     }
     field.append(choices);return field;
   }
@@ -26,7 +46,7 @@
   const fmt=new Intl.NumberFormat('ar-OM-u-nu-arab');
   data.ratings.forEach((q,i)=>{
     const split=q.text.indexOf(':'),title=q.text.slice(0,split);
-    const answers=Array.from({length:11},(_,score)=>[String(score),fmt.format(score)]);
+    const answers=faces.slice();
     if(q.na)answers.push(['na','لا ينطبق']);
     $('ratings').append(group('q'+i,fmt.format(i+1)+' · '+title,q.text.slice(split+1).trim(),answers));
   });
