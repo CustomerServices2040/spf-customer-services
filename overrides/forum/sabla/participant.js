@@ -37,12 +37,6 @@
     $('consensus').checked=!!draft.consensus;$('receipt').textContent='';
   }
   const matrix=()=>grid.map(row=>row.slice(0,cols));
-  function validate(){
-    const a=S.analyze(matrix());
-    const rest=a.missing.map(id=>S.tasks[id-1][0]).join('، ');
-    $('validation').textContent='الأعمال الأساسية المكتملة '+a.critical+' من 8'+(a.issues.length?' · '+a.issues.join(' / '):rest?' · المتبقي: '+rest:' · اكتملت الأعمال الأساسية');
-    return a;
-  }
   function draw(){
     const group=document.createElement('div');group.className='sabla-matrix-row';
     const heading=document.createElement('h3');heading.textContent='توزيع أعمال اليوم '+days[day];group.append(heading);
@@ -59,7 +53,6 @@
       load.textContent=grid[i].slice(0,cols).filter(Boolean).length+' / '+cols+' تكليفات';b.append(title,load);
       b.setAttribute('aria-pressed',String(i===day));b.onclick=()=>{day=i;draw();$('day-tabs').children[i].focus()};return b;
     }));
-    validate();
   }
   function sync(){
     const open=state&&(phase==='final'?state.finalOpen:state.initialOpen);
@@ -87,17 +80,21 @@
   else {const last=read('spf-sabla-week-table');if(Number.isInteger(last)&&last>=0&&last<6)table=last}
   $('table').value=table===null?'':String(table);loadTable();draw();
   $('table').onchange=()=>{save();table=$('table').value===''?null:Number($('table').value);day=0;try{localStorage.setItem('spf-sabla-week-table',JSON.stringify(table))}catch{}loadTable();draw();sync()};
-  S.tasks.forEach(([title,description,deps,first],i)=>{
+  S.tasks.forEach(([title,description,deps],i)=>{
     const card=document.createElement('li'),badge=document.createElement('small'),name=document.createElement('strong'),body=document.createElement('p'),when=document.createElement('span');
     badge.textContent=i<8?'عمل أساسي':'عمل تطويري';name.textContent=title;body.textContent=description;
-    when.textContent=first===0?'ينفذ في اليوم الأول':deps.length?'بعد إكمال '+deps.map(id=>S.tasks[id-1][0]).join(' و'):'يمكن جدولته في أي يوم';
-    card.append(badge,name,body,when);$('tasks').append(card);
+    card.append(badge,name,body);
+    if(deps.length){
+      when.textContent='يتطلب إكمال '+deps.map(id=>S.tasks[id-1][0]).join(' و');
+      card.append(when);
+    }
+    $('tasks').append(card);
   });
   $('plan').addEventListener('input',e=>{if(fields.includes(e.target.id)||e.target.id==='consensus')save()});
   $('plan').onsubmit=async e=>{
     e.preventDefault();if(!state||busy)return;
-    const a=validate(),v=save();
-    if(a.issues.length){$('receipt').textContent=a.issues[0];return}
+    const a=S.analyze(matrix()),v=save();
+    if(a.issues.length){$('receipt').textContent=a.issues[0].includes('اليوم الأول')?'راجعوا توقيت الأعمال في الخطة قبل الإرسال.':a.issues[0];return}
     if(v.decision==='ready'&&a.missing.length){$('receipt').textContent='أكملوا الأعمال الأساسية أو اختاروا التصعيد.';return}
     busy=true;sync();
     try{
