@@ -67,14 +67,18 @@ function showFields(){
  const title=document.createElement('h2');title.textContent='محتوى الشاشة الحالية';dialog.append(title);
  const fields=copyFields(true);
  for(const el of all('[data-forum-edit]'))if(el.getClientRects().length&&!el.dataset.forumEdit.startsWith('data.governorates.all.'))fields.set(el.dataset.forumEdit,el.textContent);
- const media=imageFields(true);for(const [key,img] of media)fields.set(key,img.value);
+ const media=imageFields(true);
+ if(document.querySelector('#map')?.getClientRects().length){
+  for(const [key,item] of window.ForumFilms?.media||[])media.set(key,{label:item.label,value:working[key]||item.src});
+ }
+ for(const [key,img] of media)fields.set(key,img.value);
  const inputs=[];
  for(const [key,val] of fields){
  const label=document.createElement('label');label.style.display='block';label.textContent=media.get(key)?.label||val.slice(0,85);
  const box=document.createElement('textarea');box.value=val;box.maxLength=12000;box.style.cssText='width:100%;font:inherit';label.append(box);dialog.append(label);inputs.push([key,val,box]);
  }
  const done=document.createElement('button');done.textContent='تطبيق على المسودة';done.onclick=()=>{
- for(const [key,val,box] of inputs){if(val===box.value)continue;if(media.has(key)&&(!box.value.trim()||!validImage(box.value,val))){box.setCustomValidity('أدخل رابط صورة صالحًا');box.reportValidity();box.oninput=()=>box.setCustomValidity('');return}if(key.startsWith('data.')&&typeof sourceValue(key)==='number'){const n=numberValue(box.value);if(!box.value.trim()||!Number.isInteger(n)||n<(key.endsWith('.staff')?1:0)){box.setCustomValidity('أدخل قيمة عددية صالحة');box.reportValidity();box.oninput=()=>box.setCustomValidity('');return}}}
+ for(const [key,val,box] of inputs){if(val===box.value)continue;if(media.has(key)&&(!box.value.trim()||!validImage(box.value,val))){box.setCustomValidity('أدخل رابط وسائط صالحا');box.reportValidity();box.oninput=()=>box.setCustomValidity('');return}if(key.startsWith('data.')&&typeof sourceValue(key)==='number'){const n=numberValue(box.value);if(!box.value.trim()||!Number.isInteger(n)||n<(key.endsWith('.staff')?1:0)){box.setCustomValidity('أدخل قيمة عددية صالحة');box.reportValidity();box.oninput=()=>box.setCustomValidity('');return}}}
  for(const [key,val,box] of inputs)if(val!==box.value)working[key]=box.value;
  dialog.close();apply();};
  const cancel=document.createElement('button');cancel.textContent='إغلاق';cancel.onclick=()=>dialog.close();

@@ -4,6 +4,7 @@ window.ForumFilms = (() => {
   const player = document.getElementById('film-player');
   const video = document.getElementById('gov-film');
   const notice = document.getElementById('film-status');
+  const media=new Map();
   let opener, enteredFullscreen = false;
   function endFilm(){
     video.pause();video.removeAttribute('src');video.load();enteredFullscreen=false;
@@ -20,7 +21,7 @@ window.ForumFilms = (() => {
   video.addEventListener('error',()=>{if(dialog.open && video.hasAttribute('src'))notice.textContent='تعذر تحميل الفيديو. تحقق من الاتصال ثم أعد فتحه.';});
   function play(id,name,button){
     opener=button;notice.textContent='';document.getElementById('film-title').textContent='أعمال دائرة الحماية الاجتماعية بمحافظة '+name;
-    video.src='media/'+id+'.mp4';
+    video.src=window.ForumEditor?.value('film.'+id,'media/'+id+'.mp4')||'media/'+id+'.mp4';
     dialog.showModal();
     if(player.requestFullscreen) player.requestFullscreen().catch(()=>{});
     else if(video.webkitEnterFullscreen) {
@@ -32,6 +33,7 @@ window.ForumFilms = (() => {
   function detailButton(id,name,compact=false){
     const b=document.createElement('button');b.type='button';b.className='film-button'+(compact?' compact':'');
     const label='تشغيل فيديو '+name;
+    media.set('film.'+id,{label:'فيديو · '+name,src:'media/'+id+'.mp4'});
     b.title=label;b.setAttribute('aria-label',label);
     const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='▶';b.append(icon);
     if(!compact)b.append(document.createTextNode('فيديو الدائرة'));
@@ -46,5 +48,5 @@ window.ForumFilms = (() => {
     const b=governorateButton(id,name);b.className='map-pin';b.setAttribute('aria-label','محافظة '+name);
     group.append(b,detailButton(id,name,true));return group;
   }
-  return {governorateButton,detailButton,pin};
+  return {media,governorateButton,detailButton,pin};
 })();
