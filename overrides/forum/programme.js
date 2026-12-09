@@ -62,7 +62,10 @@ window.createForumProgramme = function (showPage) {
       const copy = element('div','','slide-copy');
       if(row.key==='lab')copy.append(element('div','','lab-art'));
       const meta=element('span',names[day-1]);
-      copy.append(meta,element('h1',row.title));
+      const heading=element('h1',row.title);
+      heading.style.setProperty('font-size','8.7cqw','important');
+      heading.style.setProperty('line-height','1.22','important');
+      copy.append(meta,heading);
       const detail=number===3 || number===4 ? captions[number] : row.detail;
       if(detail && detail!==row.title)copy.append(element('p',detail));
       stage.append(logos,copy);
