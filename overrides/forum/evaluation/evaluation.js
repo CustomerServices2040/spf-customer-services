@@ -9,8 +9,7 @@
   function save(value){try{sessionStorage.setItem(key,JSON.stringify(value));}catch{}}
   const draft=restore();
   if(typeof draft.id==='string')id=draft.id;
-  $('date').textContent=day===1?'الأربعاء، ١٦ ديسمبر ٢٠٢٦':'الخميس، ١٧ ديسمبر ٢٠٢٦';
-  $('title').textContent=day===1?'تقييم اليوم الأول':'تقييم اليوم الثاني والملتقى';
+  $('title').textContent=day===1?'تقييم اليوم الأول':'تقييم اليوم الثاني';
   $('intro').textContent=data.intro;$('thanks').textContent=data.thanks;
   const faces = [
     ['0','غير راض إطلاقا','M6 18 Q12 8 18 18'],

@@ -17,12 +17,12 @@ function stableKey(el){const scope=el.closest('[data-edit-scope]')||el.closest('
 
 // Keep generated text, button labels and captions editable without replacing their controls.
 const textOrigins=new WeakMap();
-const roots='.main-nav,main .page,.forum-masthead,.bw,dialog[open]:not(.forum-login)';
+const roots='.programme-nav,.agenda-dialog[open],.main-nav,main .page,.forum-masthead,.bw,dialog[open]:not(.forum-login)';
 const protectedContent='script,style,svg,textarea,select,[contenteditable="true"],[aria-hidden="true"],#editor-toolbar,#answer-wall,#answer-count,#connection,#join-short,#qr-wrap,#public-timer,#session-timer,.timer-block,[role="status"],#forum-tools,#session-controls,#session-setup,.arrival-code,#arrival-service-status';
 function copyFields(visibleOnly){
  const fields=new Map();
  for(const area of all(roots)){
-  if(area.matches('dialog')&&area.querySelector('input,form,textarea'))continue;
+  if(area.matches('dialog:not(.agenda-dialog)')&&area.querySelector('input,form,textarea'))continue;
   if(visibleOnly&&!area.getClientRects().length)continue;
   const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
   for(let node;node=walker.nextNode();){
@@ -82,12 +82,49 @@ function showFields(){
 }
 const choose=document.createElement('button');choose.textContent='تعديل محتوى الشاشة';choose.className='outline';choose.onclick=showFields;$('#save-content').before(choose);
 
+// Participant pages share the published content file and the organizer's existing save action.
+const participantPages=[
+ ['evaluation/?day=1','استمارة تقييم اليوم الأول'],['evaluation/?day=2','استمارة تقييم اليوم الثاني'],
+ ['sabla/','استمارة خطة الطاولة'],['join.html','مشاركة دروازة الاعتزاز'],
+ ['facilitator.html','شاشة الميسر'],['arrival/index.html','مدخل تسجيل الوصول'],['arrival/checkin.html','مدخل المشارك']
+];
+function editParticipantPage(){
+ if(!editing||busy)return;
+ const dialog=document.createElement('dialog');dialog.className='forum-login';dialog.dir='rtl';
+ dialog.style.cssText='width:min(720px,94vw);max-height:85vh;overflow:auto';
+ const title=document.createElement('h2');title.textContent='تحرير صفحات المشاركين';
+ const select=document.createElement('select');select.setAttribute('aria-label','اختر الصفحة');
+ for(const [url,name] of participantPages)select.add(new Option(name,url));
+ const frame=document.createElement('iframe');frame.title='تحميل محتوى الصفحة';frame.hidden=true;
+ const fields=document.createElement('div'),close=document.createElement('button');
+ close.textContent='العودة إلى المحرر';close.onclick=()=>dialog.close();
+ function render(){
+   try{
+    const bridge=frame.contentWindow.ForumParticipantCopy;
+    if(!bridge)throw Error();
+    bridge.preview(working);fields.replaceChildren();
+    for(const [key,field] of bridge.scan(working)){
+      const label=document.createElement('label'),box=document.createElement('textarea');
+      label.style.display='block';label.textContent=field.label;box.value=field.value;box.maxLength=12000;
+      box.style.cssText='width:100%;font:inherit';box.oninput=()=>{
+        if(field.image&&!validImage(box.value,field.value)){box.setCustomValidity('أدخل رابط صورة صالحا');box.reportValidity();return}
+        box.setCustomValidity('');working[key]=box.value;
+      };label.append(box);fields.append(label);
+    }
+   }catch{fields.textContent='تعذر تحميل محرر هذه الصفحة.'}
+ }
+ frame.onload=render;
+ select.onchange=()=>{fields.textContent='جار تحميل المحتوى…';frame.src=select.value};
+ dialog.append(title,select,fields,close,frame);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();select.onchange();
+}
+const participantButton=document.createElement('button');participantButton.className='outline';participantButton.textContent='صفحات المشاركين';participantButton.onclick=editParticipantPage;$('#save-content').before(participantButton);
+
 function prepare(){
  const candidates=all('main .page h1,main .page h2,main .page h3,main .page p,main .page span,main .page strong,main .page small,main .page b,main .page em,main .page li');
  for(const el of candidates){if(el.closest('[data-no-edit]')||el.dataset.forumEdit||el.parentElement.closest('[data-forum-edit]'))continue;
  if(el.closest('#answer-wall,#answer-count,#connection,#wall-caption,#qr-wrap,#join-short,#current-mission,#stage-track,#emergency,.timer-block,.mission-limit,.gov-metrics,.work-row,.branch-stat,.branch-secondary,.future-orbit,.future-total,.future-focus>header>strong,.future-card>span,.future-card>b,.activity-footer,.agreement-rules,.paths-budget,.solution-cost,.solution-index,.solution-open,.solution-detail>aside,.reflection-count,.reflection-controls,.stage,.join-steps,.title-visual,[aria-hidden="true"]'))continue;
  if(el.closest('button')&&!el.closest('.solution-card'))continue;
- if(el.querySelector('h1,h2,h3,p,span,strong,small,b,em,li')||!el.textContent.trim())continue;
+ if(el.querySelector('svg,img,input,select,button,textarea,video,h1,h2,h3,p,span,strong,small,b,em,li')||!el.textContent.trim())continue;
  if(el.closest('#gov-detail')&&/^[\d,.%\s]+$/.test(el.textContent))continue;
  const key=stableKey(el);if(key)el.dataset.forumEdit=key;
  }

@@ -74,7 +74,8 @@ window.createForumProgramme = function (showPage) {
     const stage = element('div','','arrival-stage evaluation-stage');
     const copy = element('div','','arrival-copy');
     const logos = document.querySelector('.arrival-issuer-lockup').cloneNode(true);
-    copy.append(logos,element('span',dates[day-1]),element('h1','تقييم '+names[day-1]),element('p','امسح الرمز بهاتفك وشاركنا تقييمك للملتقى.'));
+    const heading=element('h1','تقييم '+names[day-1]);heading.id='evaluation-heading';heading.dataset.forumEdit='evaluation.invite.title.'+day;
+    copy.append(logos,heading,element('p','امسح الرمز بهاتفك وشاركنا تقييمك للملتقى.'));
     const card = element('div','','evaluation-code');
     const img = new Image(); img.src = 'evaluation/qr-'+day+'.svg'; img.alt = 'رمز استمارة '+names[day-1]; img.width=320; img.height=320;
     const link = element('a','فتح استمارة التقييم','primary'); link.href = 'evaluation/?day='+day; link.target='_blank'; link.rel='noopener';

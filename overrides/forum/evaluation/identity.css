@@ -1,0 +1,10 @@
+.mast.eval-brands,#evaluation .arrival-issuer-lockup{
+ display:flex!important;align-items:center!important;justify-content:center;gap:clamp(12px,2vw,28px);direction:rtl
+}
+.mast.eval-brands{background:linear-gradient(105deg,#45182ef0,#55233de8),url('../arrival/invitation-background.webp') center/cover;padding:22px 16px}
+#evaluation .arrival-issuer-lockup{justify-content:flex-start;margin-block-end:clamp(20px,3vw,40px)}
+.mast.eval-brands img,#evaluation .arrival-issuer-lockup img{height:clamp(42px,6vw,80px)!important;width:auto!important;max-width:50%;max-height:none;object-fit:contain;flex:0 1 auto;min-width:0}
+.mast.eval-brands i,#evaluation .arrival-logo-divider{display:block;width:1px;height:clamp(32px,4vw,50px);background:#e3c98e99;flex:none}
+header.intro:has(#title){background:#45182e;color:#fff;border-radius:16px;padding:clamp(18px,3vw,30px)}
+header.intro #title,#evaluation #evaluation-heading{font-size:clamp(36px,5vw,78px)!important;color:#efd69f!important;line-height:1.35!important;margin:0 0 .25em}
+header.intro:has(#title) small{color:#ecdfd4}
