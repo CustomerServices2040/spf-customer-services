@@ -8,7 +8,7 @@
     const j=await r.json();if(!r.ok){const err=Error(j.detail||'تعذر إتمام الطلب');err.status=r.status;throw err}return j;
   }
   function signedOut(){
-    epoch++;csrf='';data=null;room=null;$('controls').hidden=$('logout').hidden=true;$('login').hidden=false;
+    window.planAnalysis.update([],[]);if($('panel').open)$('panel').close();epoch++;csrf='';data=null;room=null;$('controls').hidden=$('logout').hidden=true;$('login').hidden=false;
     $('plans').replaceChildren();
   }
   function gate(id,open,description){
@@ -16,6 +16,7 @@
   }
   function render(){
     const s=data.state;
+    window.planAnalysis.update(data.plans,data.taskNames);
     $('controls').hidden=$('logout').hidden=false;$('login').hidden=true;
     $('roster').hidden=$('feedback-export').hidden=role!=='organizer';
     $('arrival-state').textContent=arrival?'التسجيل مفتوح':'التسجيل مغلق';gate('arrival',arrival,'تسجيل الوصول');

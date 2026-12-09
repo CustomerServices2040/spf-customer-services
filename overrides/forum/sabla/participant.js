@@ -1,6 +1,20 @@
 'use strict';
 (() => {
   const S=window.Sabla, $=id=>document.getElementById(id);
+  const assignmentLabels=[
+    'تحديد متطلبات الخدمة ومسؤوليات التنفيذ',
+    'تجهيز الأنظمة وبيئة العمل لتشغيل الخدمة',
+    'تقييم المخاطر وضمان استمرار الخدمات القائمة',
+    'تحديد خطوات استقبال الطلب ومعالجته',
+    'اختبار الأنظمة وصلاحيات الوصول قبل التدشين',
+    'تدريب الموظفين على إجراءات تقديم الخدمة',
+    'إعداد رسائل توضح شروط الخدمة وقنواتها',
+    'مراجعة الجاهزية وتحديد آلية الدعم والتصعيد',
+    'إعداد إجابات موسعة عن أسئلة المتعاملين',
+    'إجراء اختبارات تقنية إضافية بعد التجهيز',
+    'إعداد مواد تدريبية إضافية للموظفين',
+    'إعداد لوحة إضافية لمتابعة أداء الخدمة'
+  ];
   const days=['الأول','الثاني','الثالث','الرابع','الخامس'], teams=['أ','ب','ج','د'];
   const fields=['owners','deferred','risks','adaptation','decision'];
   let table=null, day=0, cols=4, phase='final', state=null, busy=false, polling=false;
@@ -35,7 +49,7 @@
     for(let j=0;j<cols;j++){
       const label=document.createElement('label'),sel=document.createElement('select');
       label.textContent='الفريق '+teams[j];sel.append(new Option('دون تكليف','0'));
-      S.tasks.forEach((t,i)=>sel.add(new Option(t[0]+(i<8?' · أساسي':' · تطويري'),String(i+1))));
+      assignmentLabels.forEach((label,i)=>sel.add(new Option(label,String(i+1))));
       sel.disabled=table===null;sel.value=String(grid[day][j]);sel.onchange=()=>{grid[day][j]=Number(sel.value);save();draw()};
       label.append(sel);group.append(label);
     }
