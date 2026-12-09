@@ -117,3 +117,15 @@ body.presenting nav.programme-nav,html:fullscreen nav.programme-nav,html:-webkit
 #cooperation-results .lab-head h1,#activity .sabla-title h1{margin:0;color:white!important}
 #cooperation-results .lab-head>.lab-icon,#activity .sabla-title>.sabla-symbol{box-sizing:content-box;flex:none;width:clamp(24px,3vw,44px);height:clamp(24px,3vw,44px);padding:.55em;border:1px solid #d4bc8799;border-radius:50%;color:#efd69f!important;background:#45182e77;margin:0}
 @media(max-width:650px){#activity .sabla-top{flex-wrap:wrap}}
+
+/* Allow the two-day results deck to use the projection screen. */
+:is(body.presenting, :fullscreen) main:has(> #cooperation-results.active){
+  box-sizing:border-box;width:100%!important;max-width:none!important;
+  margin-inline:0!important;padding-inline:clamp(10px,1.25vw,24px)!important;
+}
+:is(body.presenting, :fullscreen) #cooperation-results.active,
+:is(body.presenting, :fullscreen) #cooperation-results.active > .cc-results-placeholder,
+:is(body.presenting, :fullscreen) #cooperation-results.active #solution-book{
+  box-sizing:border-box;width:100%!important;max-width:none!important;
+  padding-inline:0!important;margin-inline:0!important;
+}
