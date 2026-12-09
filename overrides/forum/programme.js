@@ -7,7 +7,6 @@ window.createForumProgramme = function (showPage) {
   const dates = ['الأربعاء، ١٦ ديسمبر ٢٠٢٦', 'الخميس، ١٧ ديسمبر ٢٠٢٦'];
   const labels = {welcome:'حياكم الله','arrival-reception':'تسجيل الوصول', pride:'دروازة الاعتزاز', overview:'نبذة عامة', map:'خريطة التفاعل', activity:'سبلة التوافق', cooperation:'المشورة', 'cooperation-results':'مختبر الحلول', future:'التوجهات المستقبلية', evaluation:'تقييم الملتقى'};
   const captions = {1:'لقاء المديرين',2:'مرحبًا بكم في لقاء المديرين',3:'هاشم الهاشمي · المدير العام لخدمات المتعاملين',4:'عصام البلوشي · مدير دائرة الحماية الاجتماعية بمسقط',5:'حيّ على الصلاة',6:'الفوالة',7:'دروازة الاعتزاز',8:'المشورة',9:'سبلة التوافق',10:'مختبر الحلول'};
-  const closing = {key:'end',title:'تقييم الملتقى',time:'ختام اليوم',page:'evaluation'};
   let day = 1, rows = [], sequence = [], at = 0, extra = '';
   function element(tag, text, cls) {
     const el = document.createElement(tag);
@@ -17,9 +16,10 @@ window.createForumProgramme = function (showPage) {
   }
   function selectDay(value) {
     day = value;
-    rows = [...days[day - 1]];
+    const closing = {key:'end', title:'تقييم '+names[day - 1], detail:'استمارة المشاركين', page:'evaluation'};
+    rows = [...days[day - 1], closing];
     sequence = rows.flatMap(row => [
-      ...(row.key === 'welcome' ? [] : [{row, page:'programme-slide', hash:'slide-' + row.key}]),
+      ...(row.key === 'welcome' || row === closing ? [] : [{row, page:'programme-slide', hash:'slide-' + row.key}]),
       ...(row.page ? [{row, page:row.page, hash:row === closing ? 'day-evaluation' : row.page}] : []),
       ...(row.key === 'welcome' ? [{row, page:'arrival-reception', hash:'arrival-reception'}] : [])
     ]);
@@ -101,7 +101,7 @@ window.createForumProgramme = function (showPage) {
   }
   function openPage(page) {
     if(dialog.open) dialog.close();
-    if(page==='practices'||page==='evaluation') {go(at,page);return;}
+    if(page==='practices') {go(at,page);return;}
     let found=sequence.findIndex(item=>item.page===page);
     if(found<0){
       const other=days.findIndex(items=>items.some(item=>item.page===page));
@@ -115,7 +115,7 @@ window.createForumProgramme = function (showPage) {
     const requested=location.hash.slice(1);
     const requestedDay=Number(new URLSearchParams(location.search).get('day'));
     selectDay(requestedDay===2 ? 2 : 1);
-    if(['screen-1','screen-4','practices','evaluation'].includes(requested)){go(0,requested);return;}
+    if(['screen-1','screen-4','practices'].includes(requested)){go(0,requested);return;}
     const i=sequence.findIndex(item=>item.hash===requested);
     if(day===2 && requested==='slide-address')go(sequence.findIndex(item=>item.row.key==='recap'));else if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
   }
