@@ -51,7 +51,7 @@
   }
   const command=action=>api('/api/admin/sabla',{action});
   $('arrival').onclick=()=>perform(()=>api('/api/admin/open',{open:!arrival}));
-  $('pride').onclick=()=>perform(async()=>{if(!room)return;const id=room.id||(await api('/api/admin/forum-room/start',{previous:null})).id;await api('/api/admin/forum-room/control',{id,command:room.accepting?'close':'open'})});
+  $('pride').onclick=()=>perform(async()=>{if(!room)return;const id=room.id;await api('/api/admin/forum-room/control',{id,command:room.accepting?'close':'open'})});
   $('final').onclick=()=>perform(()=>command(data.state.finalOpen?'close-final':'open-final'));
   $('initial').onclick=()=>perform(()=>command(data.state.initialOpen?'close-initial':'open-initial'));
   $('clock').onclick=()=>perform(()=>command(data.state.running?'pause':'start'));

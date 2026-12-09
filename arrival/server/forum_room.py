@@ -1,26 +1,9 @@
 """Manage the presentation room using the existing organizer session."""
 import json
-from urllib.error import HTTPError, URLError
-from urllib.request import Request as RemoteRequest, urlopen
-from uuid import UUID
 
 from fastapi import HTTPException, Request
 
-ROOMS = 'https://spf-governorates-forum-review.spf2040.chatgpt.site/api/rooms'
 KEY = 'organizer_forum_room'
-
-
-def remote(room=None, body=None):
-    url = ROOMS if room is None else ROOMS + '/' + str(UUID(room['id']))
-    headers = {'Content-Type': 'application/json'}
-    if room:
-        headers['Authorization'] = 'Bearer ' + room['token']
-    request = RemoteRequest(url, data=None if body is None else json.dumps(body).encode(), headers=headers)
-    try:
-        with urlopen(request, timeout=8) as response:
-            return json.load(response)
-    except (HTTPError, URLError, TimeoutError, ValueError) as exc:
-        raise HTTPException(502, 'تعذر الاتصال بخدمة جلسات الملتقى') from exc
 
 
 def read_room(db):
@@ -28,51 +11,126 @@ def read_room(db):
     return json.loads(row[0]) if row else None
 
 
-def install(app, store, auth):
-    @app.get('/api/forum-room')
-    def current():
-        with store.db() as db:
-            room = read_room(db)
-        return {'id': room['id'] if room else None}
+DEFAULT_ROOM = '4afd88e2-80f1-4f19-825b-b3cd5bd46a3e'
+PUBLIC_FORUM = 'https://customerservices2040.github.io/spf-customer-services/legacy/forum'
+OPEN_KEY = 'pride_wall_accepting'
 
+def wall_id(db):
+    stored=read_room(db)
+    return stored['id'] if stored else DEFAULT_ROOM
+
+def accepting(db):
+    row=db.execute('SELECT value FROM settings WHERE key=?',(OPEN_KEY,)).fetchone()
+    return bool(row and row[0]=='true')
+
+def install(app, store, auth, throttle):
+    from fastapi.responses import Response
+    import hashlib, io, re
+    from .sabla import TABLES
+    with store.db(True) as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS pride_answers (
+          room TEXT NOT NULL, participant TEXT NOT NULL, answer TEXT NOT NULL,
+          created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%S','now','+4 hours')),
+          PRIMARY KEY(room,participant))""")
+
+    @app.get('/api/forum-room')
     @app.get('/api/admin/forum-room/status')
-    def status(req:Request):
-        auth(req,'organizer')
-        with store.db() as db:room=read_room(db)
-        return {'id':room['id'] if room else None,
-                'accepting':bool(remote(room).get('accepting')) if room else False}
+    def current(req:Request):
+        if req.url.path.startswith('/api/admin/'):auth(req,'organizer')
+        with store.db() as db:return {'id':wall_id(db),'accepting':accepting(db),'native':True}
 
     @app.post('/api/admin/forum-room/start')
-    def start(req: Request, body: dict):
-        user = auth(req, 'organizer', True)
+    def start(req:Request,body:dict):
+        from uuid import uuid4
+        user=auth(req,'organizer',True)
         with store.db(True) as db:
-            previous = read_room(db)
-            if body.get('previous') != (previous['id'] if previous else None):
-                raise HTTPException(409, 'تغيرت الجلسة الحالية. حدث الصفحة.')
-            result = remote(body={})
-            if not result.get('token') or not result.get('id'):
-                raise HTTPException(502, 'تعذر بدء جلسة المشاركة')
-            room = {'id': str(UUID(result['id'])), 'token': result['token']}
-            db.execute('INSERT OR REPLACE INTO settings VALUES(?,?)', (KEY, json.dumps(room)))
-            store.audit(db, user['username'], 'forum_room_start')
-        return {'id': room['id']}
+            old=read_room(db)
+            if body.get('previous') not in ([wall_id(db)] if old else [None,DEFAULT_ROOM]):
+                raise HTTPException(409,'تغيرت جلسة المشاركة. حدث الصفحة.')
+            room={'id':str(uuid4())}
+            db.execute('INSERT OR REPLACE INTO settings VALUES(?,?)',(KEY,json.dumps(room)))
+            db.execute('INSERT OR REPLACE INTO settings VALUES(?,?)',(OPEN_KEY,'false'))
+            store.audit(db,user['username'],'forum_room_start')
+        return room
 
     @app.post('/api/admin/forum-room/control')
     def control(req: Request, body: dict):
-        auth(req, 'organizer', True)
-        with store.db() as db:
-            room = read_room(db)
-        if not room or room['id'] != body.get('id'):
-            raise HTTPException(409, 'تغيرت جلسة المشاركة. حدث الصفحة.')
-        command = body.get('command')
-        if command in ('open', 'close'):
-            payload = {'action':'accepting', 'value':command=='open'}
-        elif command in ('start','pause','restart','reset','reveal'):
-            payload = {'action':'activity','command':command}
-        elif command=='stage' and type(body.get('stage')) is int and 0 <= body['stage'] < 5:
-            payload = {'action':'activity','command':'stage','value':body['stage']}
-        else:
-            raise HTTPException(400, 'أمر غير معروف')
-        remote(room, payload)
+        user=auth(req,'organizer',True)
+        with store.db(True) as db:
+            if wall_id(db)!=body.get('id'):raise HTTPException(409,'تغيرت جلسة المشاركة. حدث الصفحة.')
+            command=body.get('command')
+            if command not in ('open','close'):raise HTTPException(400,'أمر غير معروف')
+            db.execute('INSERT OR REPLACE INTO settings VALUES(?,?)',(OPEN_KEY,json.dumps(command=='open')))
+            store.audit(db,user['username'],'pride_'+command)
         return {'ok':True}
 
+    @app.get('/api/forum-pride/{room}')
+    def wall(room:str,status:int=0):
+        with store.db() as db:
+            if room!=wall_id(db):raise HTTPException(404,'جلسة غير موجودة')
+            result={'accepting':accepting(db)}
+            if not status:
+                result['answers']=[{'text':r[0]} for r in db.execute('SELECT answer FROM pride_answers WHERE room=? ORDER BY rowid',(room,))]
+            return result
+
+    @app.options('/api/forum-pride/{room}')
+    def preflight(room:str):
+        return Response(headers={'Access-Control-Allow-Methods':'GET, POST','Access-Control-Allow-Headers':'Content-Type'})
+
+    @app.post('/api/forum-pride/{room}')
+    def answer(room:str,req:Request,body:dict):
+        throttle(req,'pride-answer',300,300)
+        who,answer=body.get('participant'),body.get('text')
+        if not isinstance(who,str) or not re.fullmatch(r'[0-9a-f]{48}',who) or not isinstance(answer,str) or not 1<=len(answer.strip())<=500:
+            raise HTTPException(400,'اكتب إجابة من حرف واحد إلى 500 حرف')
+        participant=hashlib.sha256(who.encode()).hexdigest()
+        with store.db(True) as db:
+            if room!=wall_id(db) or not accepting(db):raise HTTPException(409,'استقبال الإجابات مغلق حاليا')
+            old=db.execute('SELECT 1 FROM pride_answers WHERE room=? AND participant=?',(room,participant)).fetchone()
+            if not old and db.execute('SELECT COUNT(*) FROM pride_answers WHERE room=?',(room,)).fetchone()[0]>=50:
+                raise HTTPException(409,'اكتمل عدد المشاركات المتاحة')
+            db.execute('INSERT INTO pride_answers(room,participant,answer) VALUES(?,?,?) ON CONFLICT(room,participant) DO UPDATE SET answer=excluded.answer',(room,participant,answer.strip()))
+        return {'received':True}
+
+    @app.get('/api/forum-pride/{room}/qr.svg')
+    def qr(room:str):
+        import qrcode, qrcode.image.svg
+        with store.db() as db:
+            if room!=wall_id(db):raise HTTPException(404)
+        stream=io.BytesIO();qrcode.make(PUBLIC_FORUM+'/join.html?room='+room+'&wall=1',image_factory=qrcode.image.svg.SvgPathImage,border=4,box_size=12).save(stream)
+        return Response(stream.getvalue(),media_type='image/svg+xml')
+
+    @app.get('/api/admin/participation-export/{kind}')
+    def export(req:Request,kind:str):
+        auth(req,'organizer')
+        from openpyxl import Workbook
+        from openpyxl.utils import get_column_letter
+        w=Workbook();sheet=w.active
+        if kind=='arrival':
+            title='الحضور المسجل';headers=['الاسم','التقسيم الإداري','المحافظة','وقت الوصول بتوقيت عمان']
+            rows=[[r['name'],r['division'],r['governorate'],r['arrived_at']] for r in store.roster() if r['arrived_at']]
+        elif kind=='pride':
+            title='إجابات الجدار';headers=['الإجابة','وقت المشاركة بتوقيت عمان']
+            with store.db() as db:rows=[list(r) for r in db.execute('SELECT answer,created FROM pride_answers WHERE room=? ORDER BY rowid',(wall_id(db),))]
+        elif kind=='final':
+            title='الخطط النهائية';headers=['الطاولة','القرار','التنسيق','المؤجل','المخاطر','التكيف','التوافق']
+            rows=[];assign=w.create_sheet('توزيع الأعمال');assign.append(['الطاولة','اليوم أو الفترة','الفريق','العمل'])
+            tasks=['نطاق الخدمة','التجهيز التقني','استمرارية الأعمال','الإجراءات','الاختبار التقني','التأهيل','التواصل','الجاهزية والإسناد','أسئلة شائعة موسعة','اختبارات إضافية','مواد تدريبية موسعة','لوحة متابعة إضافية']
+            with store.db() as db:
+                for key,raw in db.execute("SELECT table_id,payload FROM sabla_plans WHERE phase='final' ORDER BY table_id"):
+                    plan=json.loads(raw);name=TABLES[key]
+                    rows.append([name,'جاهز للتدشين' if plan.get('decision')=='ready' else 'يحتاج إلى تصعيد',*[plan.get(k,'') for k in ('owners','deferred','risks','adaptation')],'نعم' if plan.get('consensus') else ''])
+                    for i,row in enumerate(plan.get('matrix',[]),1):
+                        for j,t in enumerate(row):
+                            if t:assign.append([name,i,'أبجد'[j],tasks[t-1]])
+        else:raise HTTPException(404)
+        sheet.title=title;sheet.append(headers)
+        for row in rows:sheet.append(row)
+        for tab in w:
+            tab.sheet_view.rightToLeft=True;tab.freeze_panes='A2';tab.auto_filter.ref=tab.dimensions
+            for col in tab.columns:
+                tab.column_dimensions[get_column_letter(col[0].column)].width=min(75,max(18,max(len(str(c.value or '')) for c in col)+3))
+                for c in col:
+                    if isinstance(c.value,str):c.data_type='s'
+        stream=io.BytesIO();w.save(stream)
+        return Response(stream.getvalue(),media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':f'attachment; filename="forum-{kind}.xlsx"'})

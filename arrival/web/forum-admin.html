@@ -2,12 +2,12 @@
 <header><small>ملتقى المديرين الثالث · ديسمبر ٢٠٢٦</small><h1>إدارة استقبال المشاركات</h1><nav><a href="https://customerservices2040.github.io/spf-customer-services/legacy/forum/">العودة إلى العرض</a> <button id="logout" hidden>تسجيل الخروج</button></nav></header>
 <form id="login" hidden><h2>دخول المنظم</h2><label>اسم المستخدم<input name="username" required autocomplete="username"></label><label>كلمة المرور<input type="password" name="password" required autocomplete="current-password"></label><button>دخول</button></form>
 <p id="notice" role="status"></p><div id="controls" hidden><div class="gate-grid">
-<section><small>تسجيل الوصول</small><h2>استقبال الحضور</h2><p id="arrival-state"></p><button id="arrival"></button><a id="roster" href="/admin" hidden>قائمة الحضور</a></section>
-<section><small>دروازة الاعتزاز</small><h2>مشاركات الجدار</h2><p id="pride-state"></p><button id="pride"></button></section>
-<section><small>سبلة التوافق</small><h2>الخطط النهائية</h2><p id="final-state"></p><button id="final"></button></section></div>
+<section><small>تسجيل الوصول</small><h2>استقبال الحضور</h2><p id="arrival-state"></p><button id="arrival"></button><a id="roster" href="/admin" hidden>قائمة الحضور</a><a href="/api/admin/participation-export/arrival" download>تصدير سجل الحضور · Excel</a></section>
+<section><small>دروازة الاعتزاز</small><h2>مشاركات الجدار</h2><p id="pride-state"></p><button id="pride"></button><a href="/api/admin/participation-export/pride" download>تصدير إجابات الجدار · Excel</a></section>
+<section><small>سبلة التوافق</small><h2>الخطط النهائية</h2><p id="final-state"></p><button id="final"></button><a href="/api/admin/participation-export/final" download>تصدير الخطط النهائية · Excel</a></section></div>
 <section><h2>مؤقت سبلة التوافق</h2><strong id="time" dir="ltr">30:00</strong><p>وقت واحد لجميع خطوات النشاط.</p><button id="clock"></button>
 <details><summary>خيارات النشاط</summary><button id="restart">إعادة المؤقت إلى ٣٠ دقيقة</button><button id="initial"></button><button id="reveal">إعلان إعادة تخصيص الفريق د</button></details></section>
 <details class="gate-section"><summary>خطط الطاولات المستلمة</summary><a href="/api/admin/sabla/export" download>تنزيل الخطط</a><div id="plans"></div></details>
 <details class="gate-section"><summary>استقبال تقييم اليومين</summary><button id="eval1"></button><button id="eval2"></button><a id="feedback-export" hidden href="/api/admin/forum-evaluations">تنزيل نتائج التقييم</a></details>
-</div></main><script src="/assets/forum-admin.js?v=alert1"></script></body></html>
+</div></main><script src="/assets/forum-admin.js?v=wall2"></script></body></html>
 
