@@ -38,12 +38,12 @@ window.createForumProgramme = function (showPage) {
       return b;
     }));
   }
-  function drawSlide(row, number) {
+  function drawSlide(row, number, archive) {
     const stage = $('slide-stage');
     stage.dataset.editScope='programme.'+day+'.'+row.key;
     stage.replaceChildren();
-    stage.classList.toggle('original-slide', Boolean(number));
-    if (number) {
+    stage.classList.toggle('original-slide', Boolean(archive));
+    if (archive) {
       const image = new Image();
       image.src = 'slides/' + String(number).padStart(2,'0') + '.webp';
       image.alt = captions[number];
@@ -63,7 +63,8 @@ window.createForumProgramme = function (showPage) {
       if(row.key==='lab')copy.append(element('div','','lab-art'));
       const meta=element('span',names[day-1]);
       copy.append(meta,element('h1',row.title));
-      if(row.detail!==row.title)copy.append(element('p',row.detail));
+      const detail=number===3 || number===4 ? captions[number] : row.detail;
+      if(detail && detail!==row.title)copy.append(element('p',detail));
       stage.append(logos,copy);
     }
     stage.append(element('span','ملتقى المديرين الثالث - ديسمبر ٢٠٢٦','slide-edition'));
@@ -87,7 +88,7 @@ window.createForumProgramme = function (showPage) {
     const {row,page,hash}=sequence[at];
     const extraSlide = extra.startsWith('screen-') && Number(extra.slice(7));
     const target = extraSlide ? 'programme-slide' : extra || page;
-    if(target==='programme-slide') drawSlide(row,extraSlide || row.slide);
+    if(target==='programme-slide') drawSlide(row,extraSlide || row.slide,extraSlide);
     if(target==='evaluation') drawEvaluation();
     showPage(target);
     $('now-title').textContent = extraSlide ? captions[extraSlide] : extra==='practices' ? 'الممارسات' : extra==='evaluation' ? 'تقييم الملتقى' : target==='arrival-reception' ? labels[target] : row.title;

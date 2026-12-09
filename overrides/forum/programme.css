@@ -129,3 +129,16 @@ body.presenting nav.programme-nav,html:fullscreen nav.programme-nav,html:-webkit
   box-sizing:border-box;width:100%!important;max-width:none!important;
   padding-inline:0!important;margin-inline:0!important;
 }
+
+/* Size every agenda title against the same slide canvas, including two-line titles. */
+html[data-forum-appearance] #programme-slide .slide-copy {
+  inset: 23% 4% 13%;
+  gap: .5cqw;
+}
+html[data-forum-appearance] #programme-slide .slide-copy h1 {
+  font-size: 8.7cqw !important;
+  line-height: 1.22;
+  max-width: 100%;
+  text-wrap: balance;
+}
+#programme-slide .slide-copy .lab-art { width: 12cqw; margin: 0 }

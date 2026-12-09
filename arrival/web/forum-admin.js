@@ -30,11 +30,30 @@
     const open=new Set([...$('plans').querySelectorAll('details[open]')].map(e=>e.dataset.plan));
     $('plans').replaceChildren(...data.plans.map(p=>{
       const d=document.createElement('details');d.dataset.plan=p.table+p.phase;d.open=open.has(d.dataset.plan);
-      d.append(node('summary',p.table+' · '+(p.phase==='final'?'نهائية':'أولية')));
+      const final=p.phase==='final';
+      const facts=p.matrix.length===5 ? p.facts : null;
+      const scored=final && Number.isInteger(facts?.critical) && Array.isArray(facts.missing);
+      const score=scored ? ' · '+facts.critical+' من 8' : '';
+      d.append(node('summary',p.table+' · '+(final?'خطة نهائية':'خطة أولية')+score));
+      if(scored){
+        const missing=new Set(facts.missing);
+        const names=data.taskNames.slice(0,8);
+        const completed=names.filter((_,i)=>!missing.has(i+1));
+        const pending=names.filter((_,i)=>missing.has(i+1));
+        d.append(node('h3','تفاصيل درجة الأعمال الإلزامية'),
+          node('p','أعمال مسندة وفق الشروط · '+(completed.join('، ')||'لا توجد')),
+          node('p','أعمال لم تسند · '+(pending.join('، ')||'لا توجد')),
+          node('p',pending.length?'للنقاش · ما أثر تأجيل '+pending[0]+'؟ وما المطلوب لمعالجته؟':'للنقاش · بعد تغطية الأعمال الثمانية، ما الخطر الذي أخذتموه في الحسبان عند اتخاذ قرار التدشين؟'));
+      }else if(final){
+        d.append(node('p','تراجع هذه الخطة يدويا وفق نموذجها الأصلي.'));
+      }
+      d.append(node('h3','توزيع الأعمال وقرار الطاولة'));
       p.matrix.forEach((row,i)=>d.append(node('p',(p.matrix.length===5?'اليوم ':'الفترة ')+(i+1)+' · '+row.map((v,j)=>v?'فريق '+['أ','ب','ج','د'][j]+' — '+(data.taskNames?.[v-1]||v):'').filter(Boolean).join(' / '))));
       for(const [k,label] of Object.entries({owners:'التنسيق',deferred:'المؤجل',risks:'المخاطر',adaptation:'التكيف'}))if(p[k])d.append(node('p',label+' · '+p[k]));
       d.append(node('b',p.decision==='ready'?'جاهز للتدشين':'يحتاج إلى تصعيد'));return d
-    }));tick();
+    }));
+    if(!data.plans.some(p=>p.phase==='final'))$('plans').prepend(node('p','بانتظار تسليم أول خطة نهائية.'));
+    tick();
   }
   function tick(){if(!data)return;const s=data.state,n=Math.max(0,s.running?Math.ceil(s.end-s.serverTime-(Date.now()-data.at)/1000):s.remaining);$('time').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
   async function refresh(){
