@@ -14,7 +14,8 @@
       if(!entry||raw!==entry.last){
         if(!raw||(!/[\u0600-\u06ffA-Za-z]/.test(raw)))return;
         let hash=2166136261;for(const ch of raw)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
-        const key=scope+'.'+attr+'.'+(hash>>>0).toString(36);
+        const shared=attr==='text'&&node.parentElement?.dataset.sharedCopy;
+        const key=shared||scope+'.'+attr+'.'+(hash>>>0).toString(36);
         entry=slots[attr]={key,raw,last:raw};
       }
       const value=edits[entry.key]??entry.raw;
