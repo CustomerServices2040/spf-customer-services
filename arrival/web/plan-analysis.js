@@ -34,34 +34,70 @@ panel.onclose=()=>{
 document.addEventListener('fullscreenchange',()=>{
   if(ownsFullscreen && !document.fullscreenElement && panel.open)panel.close();
 });
-function grid(){
- const body=document.querySelector('tbody');body.replaceChildren();$('info').textContent='اختر خلية لمعرفة الطاولات وأولوياتها.';
- let majority=0,unanimous=0,spread=0;
- tasks.forEach((task,i)=>{
+let showAll=false,dayFocus=-1,filter='all';
+const dayLabels=['الأول','الثاني','الثالث','الرابع','الخامس','غير مسند'];
+function model(){
+ return tasks.map((task,i)=>{
   const eligible=source.map((p,j)=>j).filter(j=>i<11||source[j].reveal);
-  const counts=days.map((_,d)=>eligible.filter(j=>(maps[j].get(i+1)?.d??5)===d));
-  const peak=Math.max(0,...counts.slice(0,5).map(x=>x.length));
-  if(eligible.length){if(peak===eligible.length)unanimous++;if(peak>eligible.length/2)majority++;else spread++;}
-  const row=elem('tr',''),label=elem('th',task);label.scope='row';row.append(label);
-  days.forEach((day,d)=>{
-   const ids=counts[d],ratio=eligible.length?ids.length/eligible.length:0,td=elem('td','');
-   if(!ids.length){td.className='heat-empty';td.textContent='—';row.append(td);return;}
-   const b=elem('button','');b.type='button';b.className='num heat-cell';
-   const level=d===5?'unassigned':ratio===1?'unanimous':ratio>.5?'majority':ratio>=.34?'medium':'low';
-   b.dataset.level=level;b.dataset.key=i+'-'+d;
-   b.append(elem('strong',num(ids.length)),elem('small',num(Math.round(ratio*100))+'٪'));
-   if(d<5&&ratio>.5&&eligible.length>1){const flag=elem('span',ratio===1?'إجماع':'أغلبية');flag.className='heat-flag';b.append(flag);}
-   b.setAttribute('aria-label',task+'، '+day+'، '+num(ids.length)+' من '+num(eligible.length)+' طاولات');b.setAttribute('aria-pressed','false');
-   b.onclick=()=>{selected=b.dataset.key;document.querySelectorAll('.num').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('info').replaceChildren(elem('b',task+' · '+day+' · '+num(ids.length)+' من '+num(eligible.length)+' طاولات'),elem('br',''),...ids.map(j=>chip(names[j]+(d===5?'':' · الأولوية '+num(maps[j].get(i+1).t+1)))));};
-   td.append(b);row.append(td);
+  const cells=days.map((_,d)=>eligible.filter(j=>(maps[j].get(i+1)?.d??5)===d));
+  const n=eligible.length,peak=Math.max(0,...cells.slice(0,5).map(x=>x.length));
+  const best=cells.slice(0,5).map((x,d)=>x.length===peak&&peak>0?d:-1).filter(d=>d>=0);
+  return {task,i,n,cells,peak,best,rate:n?peak/n:0};
+ });
+}
+function level(count,total,d){return d===5?'unassigned':total>1&&count===total?'unanimous':total>1&&count>total/2?'majority':count/total>=.34?'medium':'low'}
+function cleanTask(t){return t.replace(/^[\s\d٠-٩]+[·.\-:]\s*/,'')}
+function displayDetail(r,d,focus=false){
+ selected=r.i+'-'+d;
+ const ids=r.cells[d]; const detail=$('info');detail.replaceChildren();
+ const top=elem('div','');top.className='pulse-detail-head';
+ const copy=elem('div','');copy.append(elem('small',d===5?'لم تسند':days[d]),elem('h3',cleanTask(r.task)));
+ const score=elem('strong',num(ids.length)+' / '+num(r.n));score.className='pulse-score';top.append(copy,score);detail.append(top);
+ detail.append(elem('p',num(Math.round(ids.length/r.n*100))+'٪ من الطاولات المؤهلة اختارت هذا الموضع.'));
+ const chips=elem('div','');chips.className='pulse-detail-chips';
+ ids.forEach(j=>chips.append(chip(names[j]+(d===5?'':' · أولوية '+num(maps[j].get(r.i+1).t+1)))));detail.append(chips);
+ document.querySelectorAll('.pulse-dot').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.key===selected)));
+ if(focus&&window.matchMedia('(max-width:1100px)').matches)detail.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function grid(){
+ const rows=model(),valid=rows.filter(r=>r.n>0),unanimous=valid.filter(r=>r.n>1&&r.peak===r.n),majority=valid.filter(r=>r.n>1&&r.peak>r.n/2&&r.peak<r.n),spread=valid.filter(r=>r.n>1&&r.peak<=r.n/2);
+ $('heat-majority').textContent=plans.length>1?num(majority.length):'—';$('heat-unanimous').textContent=plans.length>1?num(unanimous.length):'—';$('heat-spread').textContent=plans.length>1?num(spread.length):'—';$('heat-tables').textContent=num(plans.length)+' / ٦';
+ $('pulse-more').textContent=showAll?'عرض مختصر':'عرض جميع المهام ('+num(valid.length)+')';$('pulse-more').setAttribute('aria-pressed',String(showAll));
+ $('pulse-filter').value=filter;
+ const sorted=valid.slice().sort((a,b)=>b.rate-a.rate||a.i-b.i);
+ let visible=filter==='agreement'?sorted.filter(r=>r.n>1&&r.rate>.5):filter==='spread'?sorted.filter(r=>r.n>1&&r.rate<=.5):valid;
+ if(!showAll&&filter==='all'){const priority=[...sorted.slice(0,5),...sorted.slice(-3)].map(r=>r.i);visible=valid.filter(r=>priority.includes(r.i));}
+ const body=$('pulse-body');body.replaceChildren();
+ const hasMissing=valid.some(r=>r.cells[5].length);
+ const columns=hasMissing?6:5; $('pulse-chart').style.setProperty('--days',columns);
+ const header=elem('div','');header.className='pulse-row pulse-header';header.append(elem('span','المهام'));
+ days.slice(0,columns).forEach((d,i)=>{const btn=elem('button',i===5?'غير مسند':d);btn.type='button';btn.setAttribute('aria-pressed',String(dayFocus===i));btn.onclick=()=>{dayFocus=dayFocus===i?-1:i;grid()};header.append(btn)});body.append(header);
+ visible.forEach(r=>{
+  const row=elem('div','');row.className='pulse-row';const title=elem('span',cleanTask(r.task));title.className='pulse-task';row.append(title);
+  r.cells.slice(0,columns).forEach((ids,d)=>{
+   const cell=elem('div','');cell.className='pulse-cell';if(dayFocus!==-1&&dayFocus!==d)cell.classList.add('pulse-dim');
+   if(ids.length){const dot=elem('button','');dot.type='button';dot.className='pulse-dot';dot.dataset.level=level(ids.length,r.n,d);dot.dataset.key=r.i+'-'+d;dot.style.setProperty('--dot',Math.round(23+Math.sqrt(ids.length/6)*25)+'px');dot.setAttribute('aria-label',r.task+'، '+days[d]+'، '+num(ids.length)+' من '+num(r.n));dot.setAttribute('aria-pressed',String(dot.dataset.key===selected));dot.append(elem('strong',num(ids.length)));dot.onclick=()=>displayDetail(r,d,true);cell.append(dot)}else cell.append(elem('span','·'));
+   row.append(cell);
   });body.append(row);
  });
- $('heat-majority').textContent=num(majority);$('heat-unanimous').textContent=num(unanimous);$('heat-spread').textContent=num(spread);
- const choice=[...body.querySelectorAll('button')].find(b=>b.dataset.key===selected);if(choice)choice.click();else selected=null;
+ if(!visible.length)body.append(elem('p',plans.length?'لا توجد مهام ضمن هذا الاختيار.':'لا توجد خطط ضمن هذا الاختيار.'));
+ $('pulse-count').textContent='عرض '+num(visible.length)+' من '+num(valid.length)+' مهمة';
+ const bars=$('pulse-days');bars.replaceChildren();const totals=days.slice(0,5).map((_,d)=>valid.reduce((sum,r)=>sum+r.cells[d].length,0));const max=Math.max(1,...totals);
+ totals.forEach((n,d)=>{const button=elem('button','');button.type='button';button.className='pulse-day';button.setAttribute('aria-pressed',String(dayFocus===d));button.setAttribute('aria-label',days[d]+'، '+num(n)+' إسنادا');const bar=elem('span','');bar.className='pulse-bar';bar.style.setProperty('--height',Math.round(n/max*100)+'%');button.append(elem('strong',num(n)),bar,elem('small',dayLabels[d]));button.onclick=()=>{dayFocus=dayFocus===d?-1:d;grid()};bars.append(button)});
+ const insights=$('pulse-insights');insights.replaceChildren();
+ const ranked=dayFocus>=0?valid.filter(r=>r.cells[dayFocus].length).sort((a,b)=>b.cells[dayFocus].length-a.cells[dayFocus].length):sorted;
+ $('pulse-insight-title').textContent=dayFocus>=0?'أولويات '+days[dayFocus]:'أبرز نقاط التوافق';
+ const choose=ranked.filter(r=>dayFocus>=0||r.n>1&&r.rate>.5).slice(0,3);
+ choose.forEach(r=>{const d=dayFocus>=0?dayFocus:r.best[0],count=r.cells[d].length;const btn=elem('button','');btn.type='button';btn.className='pulse-insight';btn.append(elem('span',cleanTask(r.task)),elem('small',days[d]),elem('strong',num(count)+'/'+num(r.n)));btn.onclick=()=>displayDetail(r,d,true);insights.append(btn)});
+ if(!choose.length)insights.append(elem('p','لا توجد أغلبية ضمن الاختيار الحالي.'));
+ const old=selected&&selected.split('-').map(Number),r=old&&valid.find(x=>x.i===old[0]);
+ if(r&&r.cells[old[1]]?.length)displayDetail(r,old[1]);else if(sorted[0]?.best.length)displayDetail(sorted[0],sorted[0].best[0]);else{$('info').textContent='تظهر تفاصيل الطاولة هنا عند اختيار دائرة.';selected=null;}
 }
-function showPlan(){const j=+$('which').value,box=$('plan');box.replaceChildren();plans[j].forEach((row,d)=>{const e=elem('div','');e.className='line';e.append(elem('b',days[d]),...row.flatMap((id,t)=>id?[chip('الأولوية '+num(t+1)+' · '+tasks[id-1])]:[]));if(!row.some(Boolean))e.append(elem('span','دون تكليف'));box.append(e)});box.append(elem('p','المهام غير المسندة · '+(tasks.filter((_,i)=>(i<11||source[j].reveal)&&!maps[j].has(i+1)).join('، ')||'جميع المهام مسندة')))}
+$('pulse-more').onclick=()=>{showAll=!showAll;grid()};
+$('pulse-filter').onchange=()=>{filter=$('pulse-filter').value;grid()};
+function showPlan(){const j=+$('which').value,box=$('plan');box.replaceChildren();if(!plans[j])return;plans[j].forEach((row,d)=>{const e=elem('div','');e.className='line';e.append(elem('b',days[d]),...row.flatMap((id,t)=>id?[chip('الأولوية '+num(t+1)+' · '+tasks[id-1])]:[]));if(!row.some(Boolean))e.append(elem('span','دون تكليف'));box.append(e)});box.append(elem('p','المهام غير المسندة · '+(tasks.filter((_,i)=>(i<11||source[j].reveal)&&!maps[j].has(i+1)).join('، ')||'جميع المهام مسندة')))}
 function mode(single){$('plan').hidden=$('whichLabel').hidden=!single;$('grid').hidden=$('kindLabel').hidden=single;$('individual').setAttribute('aria-pressed',single);$('overview').setAttribute('aria-pressed',!single);if(single&&plans.length)showPlan()}
-const head=elem('tr','');['المهمة',...days].forEach(x=>head.append(elem('th',x)));document.querySelector('thead').append(head);$('overview').onclick=()=>mode(false);$('individual').onclick=()=>mode(true);$('kind').onchange=refresh;$('which').onchange=showPlan;
+$('overview').onclick=()=>mode(false);$('individual').onclick=()=>mode(true);$('kind').onchange=refresh;$('which').onchange=showPlan;
 
 // Example decisions for a rehearsal; stored submissions always take precedence.
 const examples=[
