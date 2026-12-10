@@ -246,8 +246,8 @@ jobs:
               raise SystemExit("Forum governorates map image is missing or points to an invalid path")
           future_js = (html_path.parent / "forum" / "future.js").read_text(encoding="utf-8")
           future_axes = __import__("json").loads(re.search(r"const axes=(\[.*?\]);", future_js, re.S).group(1))
-          if len(future_axes) != 6 or sum(len(axis["items"]) for axis in future_axes) != 27:
-              raise SystemExit("Forum future directions must contain 27 directions across 6 axes")
+          if len(future_axes) != 6 or sum(len(axis["items"]) for axis in future_axes) != 30:
+              raise SystemExit("Forum future directions must contain 30 directions across 6 axes")
           if any(not title or not description for axis in future_axes for title, description in axis["items"]):
               raise SystemExit("A future direction is missing its title or explanation")
           for removed_phrase in ("مؤشرات تشغيلية مساندة", "قراءة الشبكة", "لا تدخل في مجموع حجم الأعمال أعلاه"):
