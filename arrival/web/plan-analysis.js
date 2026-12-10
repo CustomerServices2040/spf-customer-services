@@ -117,8 +117,83 @@ function refresh(){
  $('sample').textContent=(preview?'بيانات تجريبية للفحص · ':'خطط نهائية مستلمة · ')+num(plans.length)+' طاولات';
  if(!plans.length)$('sample').textContent+=' · لا توجد خطط ضمن الاختيار الحالي.';
  $('analysisContent').hidden=!available.length;
- grid();if(plans.length)showPlan();else $('plan').replaceChildren();
+ grid();if(plans.length)showPlan();else $('plan').replaceChildren();if(!journey.hidden){$('analysisContent').hidden=true;renderJourney();}
 }
+
+/* Presentation journey: no changes to server scoring or stored submissions. */
+const journey=elem('div','');journey.id='journey';journey.hidden=true;
+const launcher=elem('button','رحلة كشف النتائج');launcher.type='button';
+$('panel').querySelector('.bar').append(launcher);
+$('analysisContent').before(journey);
+const style=elem('style',`
+#journey{background:#281b27;color:#fff;border-radius:20px;padding:clamp(16px,2vw,36px);margin:12px 0;min-height:65vh}
+#journey h3{color:#f2d9a1;font-size:clamp(26px,3vw,54px);margin:.3em 0}
+#journey p{color:#e8dce4}#journey nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+#journey button{background:#483343;color:white;border:1px solid #806475;font-size:clamp(15px,1.25vw,25px)}
+#journey button[aria-pressed=true],#journey .j-primary{background:#e2c58a;color:#281b27;font-weight:800}
+#journey .j-board{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#journey .j-card{background:#412d3d;border:1px solid #75576b;border-radius:14px;padding:clamp(12px,2vw,28px);text-align:center}
+#journey .j-card strong{display:block;font-size:clamp(32px,5vw,90px);color:#f3d99d;line-height:1.2}
+#journey .j-card:first-child{border-color:#e2c58a}
+#journey .j-scroll{overflow:auto}#journey table{min-width:680px;border-spacing:5px}
+#journey th{color:#efdaac;text-align:start;background:transparent;position:static}
+#journey td{background:#41323f;border-radius:7px;padding:5px;text-align:center}
+#journey td button{width:100%;margin:0;border:0;font-size:clamp(18px,2vw,34px);font-weight:800}
+#journey .j-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#journey ol{padding-inline-start:1.5em;margin:0}#journey li{padding:4px 8px;border-bottom:1px solid #ffffff20;font-size:clamp(16px,1.4vw,26px)}
+#journey .j-note{padding:12px;border-inline-start:4px solid #e2c58a;background:#412d3d;border-radius:8px}
+#journey .j-card{animation:jAppear .3s ease-out}@keyframes jAppear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:700px){#journey .j-board{grid-template-columns:repeat(2,minmax(0,1fr))}#journey .j-pair{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#journey .j-card{animation:none}}
+`);document.head.append(style);
+let step=0,revealed=0,chosen='',cohort=true,cellKey='';
+const stages=['إعلان النتائج','خريطة التوافق','تحليل الخطط','أثر التحديث العاجل'];
+const referenceIds=[2,4,7,9,1,6,3,8,11,12,10,5];
+function demoFacts(p){const ref=referenceIds.filter(id=>p.reveal||id!==12),seq=p.matrix.flat().filter(Boolean);let correct=0;for(let i=0;i<ref.length;i++)for(let j=i+1;j<ref.length;j++)if(seq.indexOf(ref[i])<seq.indexOf(ref[j]))correct++;return {reference:ref,percent:Math.round(1000*correct/(ref.length*(ref.length-1)/2))/10}}
+function factsOf(p){return p.facts||(preview?demoFacts(p):null)}
+function btn(label,fn,active=false){const b=elem('button',label);b.type='button';b.setAttribute('aria-pressed',String(active));b.onclick=fn;return b}
+function showJourney(){
+ journey.replaceChildren();
+ const top=elem('nav','');stages.forEach((s,i)=>top.append(btn((i+1)+' · '+s,()=>{step=i;renderJourney()},step===i)));top.append(btn('التحليل التفصيلي',()=>{journey.hidden=true;$('analysisContent').hidden=!available.length;launcher.setAttribute('aria-pressed','false')}));journey.append(top);
+ journey.append(elem('p',preview?'بيانات تجريبية للفحص — ليست نتائج فعلية':'الخطط النهائية المستلمة فقط'));
+ const cohorts=elem('nav','');const hasBefore=available.some(p=>!p.reveal),hasAfter=available.some(p=>p.reveal);
+ if(!hasAfter)cohort=false;else if(!hasBefore)cohort=true;
+ if(hasBefore&&hasAfter){cohorts.append(btn('قبل المستجد',()=>{cohort=false;revealed=0;renderJourney()},!cohort),btn('بعد المستجد',()=>{cohort=true;revealed=0;renderJourney()},cohort));journey.append(cohorts)}
+ const group=available.filter(p=>!!p.reveal===cohort);
+ journey.append(elem('h3',stages[step]));
+ const note=t=>{const e=elem('p',t);e.className='j-note';journey.append(e);return e};
+ const cards=()=>{const e=elem('div','');e.className='j-board';journey.append(e);return e};
+ const card=(parent,title,value,sub)=>{const e=elem('article','');e.className='j-card';e.append(elem('span',title),elem('strong',value),elem('small',sub));parent.append(e)};
+ if(step===0){
+  const ranked=group.filter(p=>Number.isFinite(factsOf(p)?.percent)).sort((a,b)=>factsOf(b).percent-factsOf(a).percent);
+  note('الدرجة تقيس توافق ترتيب المهام مع التسلسل المرجعي · '+num(group.length)+' من 6 طاولات');
+  if(!ranked.length){note('لا توجد درجات متاحة.');return}
+  const board=cards();ranked.forEach((p,i)=>{const rank=ranked.findIndex(q=>factsOf(q).percent===factsOf(p).percent)+1;const visible=i>=ranked.length-revealed;card(board,visible?p.table:'النتيجة القادمة',visible?num(factsOf(p).percent)+'٪':'—',visible?'المركز '+num(rank):'لم تكشف بعد')});
+  const nav=elem('nav','');nav.append(btn(revealed>=ranked.length?'إعادة الكشف':'كشف النتيجة التالية',()=>{if(revealed>=ranked.length)revealed=0;else{const next=ranked[ranked.length-revealed-1],score=factsOf(next).percent;revealed=ranked.length-ranked.findIndex(p=>factsOf(p).percent===score)}renderJourney()}),btn('كشف الكل',()=>{revealed=ranked.length;renderJourney()}));journey.append(nav);
+ }else if(step===1){
+  if(!group.length){note('لا توجد خطط متاحة.');return}
+  const active=catalog.slice(0,cohort?12:11),rows=active.map((name,i)=>({name,cells:Array.from({length:5},(_,d)=>group.filter(p=>p.matrix[d]?.includes(i+1)))}));
+  const peak=r=>Math.max(...r.cells.map(x=>x.length)),n=group.length;
+  const board=cards();card(board,'الطاولات المشاركة',num(n),'من أصل 6');card(board,'إجماع',n>1?num(rows.filter(r=>peak(r)===n).length):'—','مهام');card(board,'أغلبية دون إجماع',n>1?num(rows.filter(r=>peak(r)>n/2&&peak(r)<n).length):'—','مهام');
+  const wrap=elem('div','');wrap.className='j-scroll';const table=elem('table','');const head=elem('tr','');head.append(elem('th','المهمة'),...days.slice(0,5).map(d=>elem('th',d)));table.append(head);
+  const detail=elem('p','اختر خلية لمعرفة الطاولات التي اختارت اليوم.');detail.className='j-note';
+  rows.forEach((r,i)=>{const tr=elem('tr','');tr.append(elem('th',cleanTask(r.name)));r.cells.forEach((list,d)=>{const td=elem('td','');const b=btn(list.length?num(list.length):'—',()=>{cellKey=i+'-'+d;detail.textContent=cleanTask(r.name)+' · '+days[d]+' · '+(list.map(p=>p.table).join('، ')||'لا اختيارات')});b.disabled=!list.length;b.style.background=list.length===n&&n>1?'#e2c58a':list.length>n/2&&n>1?'#37594c':'#483343';b.style.color=list.length===n&&n>1?'#281b27':'#fff';td.append(b);tr.append(td);if(cellKey===i+'-'+d&&list.length)detail.textContent=cleanTask(r.name)+' · '+days[d]+' · '+list.map(p=>p.table).join('، ')});table.append(tr)});wrap.append(table);journey.append(wrap,detail);note('الذهبي: إجماع · الأخضر: أغلبية · العنابي: اختيارات أخرى');
+ }else{
+  const eligible=step===3?available.filter(p=>p.reveal&&p.beforeUpdate):group;
+  if(!eligible.length){note(step===3?'لا توجد خطط محفوظة قبل المستجد للمقارنة.':'لا توجد خطط متاحة.');return}
+  if(!eligible.some(p=>p.table===chosen))chosen=eligible[0].table;
+  const nav=elem('nav','');eligible.forEach(p=>nav.append(btn(p.table,()=>{chosen=p.table;renderJourney()},chosen===p.table)));journey.append(nav);
+  const p=eligible.find(p=>p.table===chosen),f=factsOf(p);
+  const pair=elem('div','');pair.className='j-pair';
+  function column(title,seq){const e=elem('div','');e.className='j-card';e.style.textAlign='start';e.append(elem('h4',title));const ol=elem('ol','');seq.forEach(id=>ol.append(elem('li',cleanTask(catalog[id-1]||String(id)))));e.append(ol);pair.append(e)}
+  if(step===2){if(!f?.reference){note('التسلسل المرجعي غير متاح.');return}note('درجة توافق '+p.table+' مع المرجع: '+num(f.percent)+'٪');column('التسلسل المرجعي',f.reference);column('تسلسل الطاولة',p.matrix.flat().filter(Boolean));}
+  else{const before=p.beforeUpdate;note('الدرجة قبل المستجد: '+(before.facts?.percent??'—')+'٪ · الدرجة بعد المستجد: '+(f?.percent??'—')+'٪ · يختلف عدد المهام بين المرحلتين');column('قبل المستجد',before.matrix.flat().filter(Boolean));column('بعد المستجد',p.matrix.flat().filter(Boolean));}
+  journey.append(pair);
+ }
+}
+function renderJourney(){if(!journey.hidden)showJourney()}
+launcher.onclick=()=>{journey.hidden=false;$('analysisContent').hidden=true;launcher.setAttribute('aria-pressed','true');step=0;revealed=0;cohort=true;showJourney()};
+
 window.planAnalysis={update(submitted,taskNames,reveal=false){
  const final=submitted.filter(p=>p.phase==='final');
  const key=JSON.stringify([final,taskNames,reveal]);
