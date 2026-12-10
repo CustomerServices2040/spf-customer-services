@@ -153,3 +153,12 @@ html[data-forum-appearance] #programme-slide .slide-copy h1 {
 #overview .overview-interactive-copy>p{color:inherit;font-size:clamp(15px,1.1vw,20px);line-height:1.6;overflow-wrap:anywhere}
 #overview .overview-interactive-teaser{border-inline-start:1px solid #f1d49d65;padding-inline-start:clamp(12px,1.6vw,26px);color:#f1d49d;text-align:center;font-size:clamp(14px,1.15vw,21px);font-weight:600;max-width:24ch}
 @media(max-width:900px){#overview .overview-interactive-card{grid-template-columns:auto minmax(0,1fr)}#overview .overview-interactive-teaser{grid-column:1/-1;max-width:none;border-inline-start:0;border-block-start:1px solid #f1d49d65;padding:10px 0 0}}
+
+/* Distinct, bright teaser before the strategic pathway. */
+#overview .overview-interactive-card{background:#fffdf8!important;color:#29483e!important;border:1px solid #dfcba7!important;border-inline-start:5px solid #6c2947!important;margin-top:22px;box-shadow:0 8px 24px #142b2320}
+#overview .overview-interactive-card>svg{color:#6c2947;stroke:#6c2947!important;background:#f4e9ef;padding:12px;box-sizing:content-box;border-radius:50%;width:clamp(30px,3vw,52px);height:clamp(30px,3vw,52px)}
+#overview .overview-interactive-copy>span{color:#82612e!important}
+#overview .overview-interactive-copy>h2{color:#6c2947!important}
+#overview .overview-interactive-copy>h3{color:#29483e!important}
+#overview .overview-interactive-copy>p{color:#45584f!important}
+#overview .overview-interactive-teaser{color:#6c2947!important;border-color:#dcc9a5!important}

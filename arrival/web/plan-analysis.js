@@ -34,10 +34,30 @@ panel.onclose=()=>{
 document.addEventListener('fullscreenchange',()=>{
   if(ownsFullscreen && !document.fullscreenElement && panel.open)panel.close();
 });
-function grid(){const body=document.querySelector('tbody');body.replaceChildren();$('info').textContent='اختر رقما لاستعراض التفاصيل.';
-tasks.forEach((task,i)=>{const row=elem('tr','');row.append(elem('th',task));
-days.forEach((day,d)=>{const ids=names.map((_,j)=>j).filter(j=>(i<11||source[j].reveal)&&(maps[j].get(i+1)?.d??5)===d),td=elem('td','٠');if(ids.length){const b=elem('button',num(ids.length));b.className='num';b.style.background=d===5?'#f2dfbe':['','#edf4ee','#d6e8da','#b9d7c5','#89b39a','#527c65','#35594b'][ids.length];if(d!==5&&ids.length>=5)b.style.color='white';b.setAttribute('aria-label',task+'، '+day+'، '+num(ids.length));b.setAttribute('aria-pressed',false);b.dataset.key=i+'-'+d;b.onclick=()=>{selected=b.dataset.key;document.querySelectorAll('.num').forEach(x=>x.setAttribute('aria-pressed',x===b));$('info').replaceChildren(elem('b',task+' · '+day+' · '+num(ids.length)+' من '+num(i<11?plans.length:source.filter(p=>p.reveal).length)+' طاولات'),elem('br',''),...ids.map(j=>chip(names[j]+(d===5?'':' · الأولوية '+num(maps[j].get(i+1).t+1)))))};td.replaceChildren(b)}row.append(td)});body.append(row)});
-const choice=[...body.querySelectorAll('button')].find(b=>b.dataset.key===selected);if(choice)choice.click();else selected=null;
+function grid(){
+ const body=document.querySelector('tbody');body.replaceChildren();$('info').textContent='اختر خلية لمعرفة الطاولات وأولوياتها.';
+ let majority=0,unanimous=0,spread=0;
+ tasks.forEach((task,i)=>{
+  const eligible=source.map((p,j)=>j).filter(j=>i<11||source[j].reveal);
+  const counts=days.map((_,d)=>eligible.filter(j=>(maps[j].get(i+1)?.d??5)===d));
+  const peak=Math.max(0,...counts.slice(0,5).map(x=>x.length));
+  if(eligible.length){if(peak===eligible.length)unanimous++;if(peak>eligible.length/2)majority++;else spread++;}
+  const row=elem('tr',''),label=elem('th',task);label.scope='row';row.append(label);
+  days.forEach((day,d)=>{
+   const ids=counts[d],ratio=eligible.length?ids.length/eligible.length:0,td=elem('td','');
+   if(!ids.length){td.className='heat-empty';td.textContent='—';row.append(td);return;}
+   const b=elem('button','');b.type='button';b.className='num heat-cell';
+   const level=d===5?'unassigned':ratio===1?'unanimous':ratio>.5?'majority':ratio>=.34?'medium':'low';
+   b.dataset.level=level;b.dataset.key=i+'-'+d;
+   b.append(elem('strong',num(ids.length)),elem('small',num(Math.round(ratio*100))+'٪'));
+   if(d<5&&ratio>.5&&eligible.length>1){const flag=elem('span',ratio===1?'إجماع':'أغلبية');flag.className='heat-flag';b.append(flag);}
+   b.setAttribute('aria-label',task+'، '+day+'، '+num(ids.length)+' من '+num(eligible.length)+' طاولات');b.setAttribute('aria-pressed','false');
+   b.onclick=()=>{selected=b.dataset.key;document.querySelectorAll('.num').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('info').replaceChildren(elem('b',task+' · '+day+' · '+num(ids.length)+' من '+num(eligible.length)+' طاولات'),elem('br',''),...ids.map(j=>chip(names[j]+(d===5?'':' · الأولوية '+num(maps[j].get(i+1).t+1)))));};
+   td.append(b);row.append(td);
+  });body.append(row);
+ });
+ $('heat-majority').textContent=num(majority);$('heat-unanimous').textContent=num(unanimous);$('heat-spread').textContent=num(spread);
+ const choice=[...body.querySelectorAll('button')].find(b=>b.dataset.key===selected);if(choice)choice.click();else selected=null;
 }
 function showPlan(){const j=+$('which').value,box=$('plan');box.replaceChildren();plans[j].forEach((row,d)=>{const e=elem('div','');e.className='line';e.append(elem('b',days[d]),...row.flatMap((id,t)=>id?[chip('الأولوية '+num(t+1)+' · '+tasks[id-1])]:[]));if(!row.some(Boolean))e.append(elem('span','دون تكليف'));box.append(e)});box.append(elem('p','المهام غير المسندة · '+(tasks.filter((_,i)=>(i<11||source[j].reveal)&&!maps[j].has(i+1)).join('، ')||'جميع المهام مسندة')))}
 function mode(single){$('plan').hidden=$('whichLabel').hidden=!single;$('grid').hidden=$('kindLabel').hidden=single;$('individual').setAttribute('aria-pressed',single);$('overview').setAttribute('aria-pressed',!single);if(single&&plans.length)showPlan()}

@@ -6,8 +6,8 @@
   const params = new URLSearchParams(location.search);
   const room = params.get('council');
   const role = params.get('seat') || 'host';
-  const prefix = 'spf-council-six-v1:';
-  const layoutVersion='six-v1';
+  const prefix = 'spf-council-six-v2:';
+  const layoutVersion='six-v2';
   const ui=window.ForumCouncilUI;
   const labels = {
     axis:'عنوان المحور',desc:'التحدي',impact:'الأثر',solution:'الحل المقترح من المديرية',
