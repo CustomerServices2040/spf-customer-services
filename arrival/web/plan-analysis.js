@@ -61,7 +61,7 @@ function displayDetail(r,d,focus=false){
 }
 function grid(){
  const rows=model(),valid=rows.filter(r=>r.n>0),unanimous=valid.filter(r=>r.n>1&&r.peak===r.n),majority=valid.filter(r=>r.n>1&&r.peak>r.n/2&&r.peak<r.n),spread=valid.filter(r=>r.n>1&&r.peak<=r.n/2);
- $('heat-majority').textContent=plans.length>1?num(majority.length):'—';$('heat-unanimous').textContent=plans.length>1?num(unanimous.length):'—';$('heat-spread').textContent=plans.length>1?num(spread.length):'—';$('heat-tables').textContent=num(plans.length)+' / ٦';
+ $('heat-majority').textContent=plans.length>1?num(majority.length):'—';$('heat-unanimous').textContent=plans.length>1?num(unanimous.length):'—';$('heat-spread').textContent=plans.length>1?num(spread.length):'—';$('heat-tables').textContent=num(plans.length)+' / '+num(6);
  $('pulse-more').textContent=showAll?'عرض مختصر':'عرض جميع المهام ('+num(valid.length)+')';$('pulse-more').setAttribute('aria-pressed',String(showAll));
  $('pulse-filter').value=filter;
  const sorted=valid.slice().sort((a,b)=>b.rate-a.rate||a.i-b.i);
@@ -71,12 +71,12 @@ function grid(){
  const hasMissing=valid.some(r=>r.cells[5].length);
  const columns=hasMissing?6:5; $('pulse-chart').style.setProperty('--days',columns);
  const header=elem('div','');header.className='pulse-row pulse-header';header.append(elem('span','المهام'));
- days.slice(0,columns).forEach((d,i)=>{const btn=elem('button',i===5?'غير مسند':d);btn.type='button';btn.setAttribute('aria-pressed',String(dayFocus===i));btn.onclick=()=>{dayFocus=dayFocus===i?-1:i;grid()};header.append(btn)});body.append(header);
+ days.slice(0,columns).forEach((d,i)=>{const btn=elem('button',i===5?'غير مسند':'اليوم '+num(i+1));btn.type='button';btn.setAttribute('aria-pressed',String(dayFocus===i));btn.onclick=()=>{dayFocus=dayFocus===i?-1:i;grid()};header.append(btn)});body.append(header);
  visible.forEach(r=>{
   const row=elem('div','');row.className='pulse-row';const title=elem('span',cleanTask(r.task));title.className='pulse-task';row.append(title);
   r.cells.slice(0,columns).forEach((ids,d)=>{
    const cell=elem('div','');cell.className='pulse-cell';if(dayFocus!==-1&&dayFocus!==d)cell.classList.add('pulse-dim');
-   if(ids.length){const dot=elem('button','');dot.type='button';dot.className='pulse-dot';dot.dataset.level=level(ids.length,r.n,d);dot.dataset.key=r.i+'-'+d;dot.style.setProperty('--dot',Math.round(23+Math.sqrt(ids.length/6)*25)+'px');dot.setAttribute('aria-label',r.task+'، '+days[d]+'، '+num(ids.length)+' من '+num(r.n));dot.setAttribute('aria-pressed',String(dot.dataset.key===selected));dot.append(elem('strong',num(ids.length)));dot.onclick=()=>displayDetail(r,d,true);cell.append(dot)}else cell.append(elem('span','·'));
+   if(ids.length){const dot=elem('button','');dot.type='button';dot.className='pulse-dot';dot.dataset.level=level(ids.length,r.n,d);dot.dataset.key=r.i+'-'+d;dot.style.setProperty('--dot',Math.round(20+Math.sqrt(ids.length/6)*28)+'px');dot.setAttribute('aria-label',r.task+'، '+days[d]+'، '+num(ids.length)+' من '+num(r.n));dot.setAttribute('aria-pressed',String(dot.dataset.key===selected));dot.append(elem('strong',num(ids.length)));dot.onclick=()=>displayDetail(r,d,true);cell.append(dot)}else cell.append(elem('span','·'));
    row.append(cell);
   });body.append(row);
  });
@@ -89,7 +89,7 @@ function grid(){
  $('pulse-insight-title').textContent=dayFocus>=0?'أولويات '+days[dayFocus]:'أبرز نقاط التوافق';
  const choose=ranked.filter(r=>dayFocus>=0||r.n>1&&r.rate>.5).slice(0,3);
  choose.forEach(r=>{const d=dayFocus>=0?dayFocus:r.best[0],count=r.cells[d].length;const btn=elem('button','');btn.type='button';btn.className='pulse-insight';btn.append(elem('span',cleanTask(r.task)),elem('small',days[d]),elem('strong',num(count)+'/'+num(r.n)));btn.onclick=()=>displayDetail(r,d,true);insights.append(btn)});
- if(!choose.length)insights.append(elem('p','لا توجد أغلبية ضمن الاختيار الحالي.'));
+ if(!choose.length)insights.append(elem('p',dayFocus>=0?'لا توجد مهام مسندة في هذا اليوم.':'لا توجد أغلبية ضمن الاختيار الحالي.'));
  const old=selected&&selected.split('-').map(Number),r=old&&valid.find(x=>x.i===old[0]);
  if(r&&r.cells[old[1]]?.length)displayDetail(r,old[1]);else if(sorted[0]?.best.length)displayDetail(sorted[0],sorted[0].best[0]);else{$('info').textContent='تظهر تفاصيل الطاولة هنا عند اختيار دائرة.';selected=null;}
 }
