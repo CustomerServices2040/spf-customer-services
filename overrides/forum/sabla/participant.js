@@ -71,10 +71,14 @@
   $('table').value=table===null?'':String(table);loadTable();draw();
   $('table').onchange=()=>{save();table=$('table').value===''?null:Number($('table').value);day=0;try{localStorage.setItem('spf-sabla-week-table',JSON.stringify(table))}catch{}loadTable();draw();sync()};
   function drawCards(){
-    $('tasks').replaceChildren(...S.tasks.slice(0,revealed?12:11).map(([title,description,output])=>{
-      const card=document.createElement('li'),name=document.createElement('strong'),body=document.createElement('p'),result=document.createElement('span');
-      name.textContent=title;body.textContent=description;result.textContent=output;
-      card.append(name,body,result);return card;
+    $('tasks').replaceChildren(...S.tasks.slice(0,revealed?12:11).map(([title,description,activities])=>{
+      const card=document.createElement('li'),name=document.createElement('strong'),body=document.createElement('p'),list=document.createElement('ul');
+      name.textContent=title;body.textContent=description;for(const activity of activities){
+        const item=document.createElement('li');
+        item.textContent=activity;
+        list.append(item);
+      }
+      card.append(name,body,list);return card;
     }));
   }
   drawCards();

@@ -28,7 +28,7 @@ window.ForumProgramme = [
     {
       "key": "support",
       "title": "الدعم المؤسسي",
-      "detail": "مساحة الدعم المؤسسي"
+      "detail": "لقاء مع المديرية العامة للدعم المؤسسي"
     },
     {
       "key": "journey",
@@ -71,7 +71,7 @@ window.ForumProgramme = [
     {
       "key": "planning",
       "title": "رسم الدرب",
-      "detail": "مساحة لدائرة التخطيط"
+      "detail": "لقاء مع دائرة التخطيط ومتابعة رؤية عمان 2040"
     },
     {
       "key": "harvest",
@@ -123,7 +123,7 @@ window.ForumProgramme = [
     {
       "key": "policy",
       "title": "منبر السياسات",
-      "detail": "مساحة للسياسات الحماية الاجتماعية"
+      "detail": "لقاء مع المديرية العامة لسياسات الحماية الاجتماعية"
     },
     {
       "key": "outcomes",
