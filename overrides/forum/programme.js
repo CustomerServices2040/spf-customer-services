@@ -5,7 +5,7 @@ window.createForumProgramme = function (showPage) {
   const days = window.ForumProgramme;
   const names = ['اليوم الأول', 'اليوم الثاني'];
   const dates = ['الأربعاء، ١٦ ديسمبر ٢٠٢٦', 'الخميس، ١٧ ديسمبر ٢٠٢٦'];
-  const labels = {welcome:'حياكم الله','arrival-reception':'تسجيل الوصول', pride:'دروازة الاعتزاز', overview:'نبذة عامة', map:'خريطة التفاعل', activity:'سبلة التوافق', cooperation:'المشورة', 'cooperation-results':'مختبر الحلول', future:'التوجهات المستقبلية', evaluation:'تقييم الملتقى'};
+  const labels = {welcome:'حياكم الله','arrival-reception':'تسجيل الوصول', pride:'دروازة الاعتزاز', overview:'نبذة عامة', map:'الخريطة التفاعلية', activity:'سبلة التوافق', cooperation:'المشورة', 'cooperation-results':'مختبر الحلول', future:'التوجهات المستقبلية', evaluation:'تقييم الملتقى'};
   const captions = {1:'لقاء المديرين',2:'مرحبًا بكم في لقاء المديرين',3:'هاشم الهاشمي · المدير العام لخدمات المتعاملين',4:'عصام البلوشي · مدير دائرة الحماية الاجتماعية بمسقط',5:'حيّ على الصلاة',6:'الفوالة',7:'دروازة الاعتزاز',8:'المشورة',9:'سبلة التوافق',10:'مختبر الحلول'};
   let day = 1, rows = [], sequence = [], at = 0, extra = '';
   function element(tag, text, cls) {
@@ -32,6 +32,11 @@ window.createForumProgramme = function (showPage) {
       const time = element('bdi', String(rows.indexOf(row)+1).padStart(2,'0'), 'agenda-time');
       const copy = element('span', '', 'agenda-copy');
       copy.append(element('strong',row.title),element('small',row.detail || 'استمارة المشاركين'));
+      if (row.time) {
+        const schedule = element('bdi', row.time, 'agenda-clock');
+        schedule.dir = 'ltr';
+        time.append(schedule);
+      }
       b.append(time,copy);
       if (row.page) b.append(element('span',labels[row.page],'agenda-tab'));
       b.onclick = () => { dialog.close(); go(sequence.findIndex(item => item.row === row)); };
@@ -42,6 +47,7 @@ window.createForumProgramme = function (showPage) {
     const stage = $('slide-stage');
     stage.dataset.editScope='programme.'+day+'.'+row.key;
     stage.replaceChildren();
+    stage.classList.toggle('media-slide', Boolean(row.media) && !archive);
     const showOriginal = Boolean(archive) || number === 3;
     stage.classList.toggle('original-slide', showOriginal);
     if (showOriginal) {
@@ -66,6 +72,19 @@ window.createForumProgramme = function (showPage) {
       const heading=element('h1',row.title);
       heading.style.setProperty('font-size','8.7cqw','important');
       heading.style.setProperty('line-height','1.22','important');
+      if (row.media) {
+        const trigger = element('button', '', 'programme-title-button');
+        trigger.type = 'button';
+        trigger.setAttribute('aria-haspopup', 'dialog');
+        trigger.title = row.media === 'story' ? 'تشغيل الفيديو' : 'فتح العرض';
+        const title = element('span', row.title, 'programme-title-text');
+        title.dataset.forumEdit = 'text.programme.' + day + '.' + row.key + '.div:1/h1:0';
+        trigger.append(title);
+        trigger.onclick = () => {
+          if (!document.body.classList.contains('forum-editing')) window.ForumFilms.openProgramme(row.media, trigger);
+        };
+        heading.replaceChildren(trigger);
+      }
       copy.append(meta,heading);
       const detail=number===3 || number===4 ? captions[number] : row.detail;
       if(detail && detail!==row.title)copy.append(element('p',detail));
@@ -123,7 +142,7 @@ window.createForumProgramme = function (showPage) {
     selectDay(requestedDay===2 ? 2 : 1);
     if(['screen-1','screen-4','practices'].includes(requested)){go(0,requested);return;}
     const i=sequence.findIndex(item=>item.hash===requested);
-    if(day===2 && requested==='slide-address')go(sequence.findIndex(item=>item.row.key==='recap'));else if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
+    if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
   }
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(+b.dataset.day!==day){selectDay(+b.dataset.day);go(0);}});
   document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.page));

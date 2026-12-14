@@ -162,3 +162,122 @@ html[data-forum-appearance] #programme-slide .slide-copy h1 {
 #overview .overview-interactive-copy>h3{color:#29483e!important}
 #overview .overview-interactive-copy>p{color:#45584f!important}
 #overview .overview-interactive-teaser{color:#6c2947!important;border-color:#dcc9a5!important}
+
+#programme-film {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  padding: 4px;
+  color: var(--p-ink);
+}
+#programme-film:hover { background: var(--p-surface) }
+.agenda-time { display: grid; justify-items: start; gap: 2px }
+.agenda-clock { color: inherit; font-size: .82em; font-weight: 500; white-space: nowrap }
+html[data-forum-appearance] #programme-slide .media-slide .slide-copy {
+  inset: 21% 4% 29%;
+  gap: .5cqw;
+}
+#programme-slide .programme-title-button {
+  display: inline;
+  position: relative;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0 .15em;
+  border-radius: .13em;
+  cursor: pointer;
+}
+#programme-slide .programme-title-button .programme-title-text {
+  font: inherit;
+  color: inherit;
+}
+#programme-slide .programme-title-button::after {
+  content: '';
+  display: inline-block;
+  width: .26em;
+  height: .26em;
+  margin-inline-start: .14em;
+  vertical-align: .18em;
+  background: currentColor;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+#programme-slide .programme-title-button:hover,
+#programme-slide .programme-title-button:focus-visible { color: #703048 }
+#programme-slide .programme-title-button:focus-visible { outline: 3px solid #875c22; outline-offset: 3px }
+html[data-forum-appearance] #programme-slide .media-slide .slide-copy p {
+  max-width: 92%;
+  padding: .12em .8em;
+  margin: 0;
+  border-radius: .45em;
+  background: #fff;
+  color: #293f36 !important;
+  font-size: clamp(12px, 2.35cqw, 44px);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+#support-dialog[open] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #14211c;
+  color: white;
+}
+#support-dialog header, #planning-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  padding: .4em 1em;
+  background: #14251c;
+  color: #fff;
+}
+#support-dialog header { justify-content: space-between }
+#support-dialog h2 { margin: 0; color: inherit; font-size: clamp(15px,1.4vw,22px) }
+#support-frame { flex: 1; min-height: 0 }
+#support-frame iframe { display: block; width: 100%; height: 100%; border: 0 }
+#planning-controls[hidden] { display: none }
+#planning-controls button, #support-dialog header button {
+  font: inherit;
+  line-height: 1.5;
+  padding: .25em .8em;
+  color: #fff;
+  background: transparent;
+  border: 1px solid #91a499;
+  border-radius: .55em;
+  cursor: pointer;
+}
+#planning-controls button:disabled { opacity: .5; cursor: default }
+#planning-controls a { margin-inline-start: auto; color: #f5deb5; font: inherit }
+#planning-controls output { font-variant-numeric: tabular-nums }
+@media (max-width: 480px) {
+  #planning-controls { flex-wrap: wrap; font-size: 13px }
+  #programme-film { min-width: 34px }
+}
+
+/* Keep title triggers at the projection heading size when the appearance studio is active. */
+@layer busola {
+  #programme-slide .programme-title-button,
+  #programme-slide .programme-title-text {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+  }
+  #programme-slide .media-slide .slide-copy p {
+    font-size: clamp(12px, 2.35cqw, 44px) !important;
+    line-height: 1.5 !important;
+    background: #fff !important;
+    color: #293f36 !important;
+  }
+  #support-dialog, #film-player { --bs-context-text: #fff; --bs-context-muted: #e2ebe5 }
+}
