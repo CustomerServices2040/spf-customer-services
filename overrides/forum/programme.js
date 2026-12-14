@@ -16,8 +16,8 @@ window.createForumProgramme = function (showPage) {
   }
   function selectDay(value) {
     day = value;
-    const closing = {key:'end', title:'تقييم '+names[day - 1], detail:'استمارة المشاركين', page:'evaluation'};
-    rows = [...days[day - 1], closing];
+    rows = window.forumDayRows(day);
+    const closing = rows[rows.length-1];
     sequence = rows.flatMap(row => [
       ...(row.key === 'welcome' || row === closing ? [] : [{row, page:'programme-slide', hash:'slide-' + row.key}]),
       ...(row.page ? [{row, page:row.page, hash:row === closing ? 'day-evaluation' : row.page}] : []),

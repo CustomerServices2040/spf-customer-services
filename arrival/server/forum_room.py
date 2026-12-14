@@ -114,12 +114,12 @@ def install(app, store, auth, throttle):
             with store.db() as db:rows=[list(r) for r in db.execute('SELECT answer,created FROM pride_answers WHERE room=? ORDER BY rowid',(wall_id(db),))]
         elif kind=='final':
             from .sabla import TASK_NAMES
-            title='الخطط النهائية';headers=['الطاولة','القرار','مبرر ترتيب الأولويات','تفاصيل مؤجلة','المخاطر','أثر المستجد','التوافق','نسبة توافق الترتيب','الأزواج المتوافقة','إجمالي الأزواج']
+            title='الخطط النهائية';headers=['الطاولة','مبرر ترتيب الأولويات','تفاصيل مؤجلة','المخاطر','أثر المستجد','التوافق','نسبة توافق الترتيب','الأزواج المتوافقة','إجمالي الأزواج']
             rows=[];assign=w.create_sheet('توزيع الأعمال');assign.append(['الطاولة','اليوم','الأولوية داخل اليوم','العمل'])
             with store.db() as db:
                 for key,raw in db.execute("SELECT table_id,payload FROM sabla_priority_plans WHERE phase='final' ORDER BY table_id"):
                     plan=json.loads(raw);name=TABLES[key]
-                    rows.append([name,'جاهز للتدشين' if plan.get('decision')=='ready' else 'يحتاج إلى تصعيد',*[plan.get(k,'') for k in ('owners','deferred','risks','adaptation')],'نعم' if plan.get('consensus') else '',*[plan['facts'][k] for k in ('percent','correct','total')]])
+                    rows.append([name,*[plan.get(k,'') for k in ('owners','deferred','risks','adaptation')],'نعم' if plan.get('consensus') else '',*[plan['facts'][k] for k in ('percent','correct','total')]])
                     for i,row in enumerate(plan.get('matrix',[]),1):
                         for j,t in enumerate(row):
                             if t:assign.append([name,i,j+1,TASK_NAMES[t-1]])

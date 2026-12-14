@@ -44,7 +44,7 @@
       for(const id of facts.reference)reference.append(node('li',data.taskNames[id-1]));
       if(p.beforeUpdate)d.append(node('p','درجة الخطة المحفوظة قبل المستجد · '+p.beforeUpdate.facts.percent+'٪'));
       for(const [k,label] of Object.entries({owners:'مبرر ترتيب الأولويات',deferred:'المؤجل',risks:'المخاطر',adaptation:'التكيف'}))if(p[k])d.append(node('p',label+' · '+p[k]));
-      d.append(node('b',p.decision==='ready'?'جاهز للتدشين':'يحتاج إلى تصعيد'));return d
+      return d
     }));
     if(!data.plans.some(p=>p.phase==='final'))$('plans').prepend(node('p','بانتظار تسليم أول خطة نهائية.'));
     tick();

@@ -67,10 +67,9 @@ def install(app,store,auth,throttle):
             if b.get('version')!=3 or b.get('reveal') is not s['reveal']:
                 raise HTTPException(409,'تغيرت حالة النشاط. حدثوا الاستمارة وراجعوا المهام المتاحة.')
             facts=analyze(b.get('matrix'),s['reveal'])
-            decision=b.get('decision')
-            if decision not in ('ready','escalate') or b.get('consensus') is not True:
-                raise HTTPException(400,'تحققوا من شروط التدشين والتوافق')
-            payload={'version':3,'reveal':s['reveal'],'matrix':b['matrix'],'decision':decision,'consensus':True,'facts':facts}
+            if b.get('consensus') is not True:
+                raise HTTPException(400,'أكدوا توافق أعضاء الطاولة على الخطة')
+            payload={'version':3,'reveal':s['reveal'],'matrix':b['matrix'],'consensus':True,'facts':facts}
             for k,n in [('owners',3500),('deferred',2000),('risks',2500),('adaptation',2000)]:
                 v=b.get(k,'')
                 if not isinstance(v,str) or len(v)>n or not v.strip() and (k in ('owners','risks') or k=='adaptation' and s['reveal']):
@@ -130,5 +129,3 @@ def install(app,store,auth,throttle):
         return JSONResponse(previous,headers={'Content-Disposition':'attachment; filename="sabla-previous-plans.json"'})
     @app.get('/forum-admin')
     def panel():return FileResponse(WEB/'forum-admin.html')
-
-

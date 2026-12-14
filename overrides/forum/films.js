@@ -11,12 +11,9 @@ window.ForumFilms = (() => {
   const previous = document.getElementById('planning-prev');
   const next = document.getElementById('planning-next');
   const count = document.getElementById('planning-count');
-  const slideSeconds = 12;
-  const programme = {
-    intro: {title: 'فيديو الملتقى', src: 'media/forum-intro.mp4'},
-    planning: {title: 'رسم الدرب · عرض دائرة التخطيط', src: 'media/planning.mp4'},
-    story: {title: 'خلف كل خدمة حكاية', src: 'media/service-story.mp4'}
-  };
+  const programme = window.ForumMaterials;
+  const slideSeconds = programme.planning.slideSeconds;
+  planning.querySelector('a').href = programme.planning.file;
   let opener, enteredFullscreen = false;
   function endFilm(){
     planning.hidden = true;
@@ -85,7 +82,7 @@ window.ForumFilms = (() => {
       opener = button;
       const frame = document.createElement('iframe');
       frame.title = 'عرض الدعم المؤسسي ودوائر المحافظات';
-      frame.src = 'presentations/institutional-support.html';
+      frame.src = programme.support.src;
       frame.allowFullscreen = true;
       frameHost.replaceChildren(frame);
       support.showModal();

@@ -2,7 +2,7 @@
 (() => {
   const S=window.Sabla, $=id=>document.getElementById(id);
   const days=['الأول','الثاني','الثالث','الرابع','الخامس'];
-  const fields=['owners','deferred','risks','adaptation','decision'];
+  const fields=['owners','deferred','risks','adaptation'];
   let table=null, day=0, revealed=false, phase='final', state=null, busy=false, polling=false;
   const empty=()=>days.map(()=>[0,0,0]);
   let grid=empty();
@@ -97,4 +97,3 @@
   };
   poll();setInterval(poll,3500);
 })();
-

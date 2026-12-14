@@ -1,4 +1,5 @@
 (() => {
+  if(document.documentElement.classList.contains('participant-reader'))return;
   const storageKey = 'forum-programme-publisher';
   const incoming = /^#broadcast=([A-Za-z0-9_-]{43})$/.exec(location.hash);
   if (incoming) {
