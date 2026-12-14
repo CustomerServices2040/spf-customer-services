@@ -95,6 +95,7 @@ function show(row) {
 function updateBanner() {
   const row=live && slotRows(live.day).find(r=>r.key===live.key);
   $('now').textContent=row?names[live.day-1]+' · '+row.title:offline?'تعذر الاتصال بالبث':'بانتظار بدء البث';
+  document.querySelector('.broadcast').dataset.state = row ? 'live' : 'idle';
   const action = $('action');
   const target = row && ({
     welcome: ['سجل حضورك', window.ARRIVAL_PARTICIPANT_URL],
@@ -106,12 +107,45 @@ function updateBanner() {
   if(target){action.textContent=target[0];action.href=target[1]}
   $('follow').hidden=!row;$('follow').textContent=browsing?'العودة للفقرة الحالية':'فتح الفقرة الحالية';
 }
+const programmeIcons = {
+  welcome: 'badge', address: 'mic', pride: 'chat', map: 'map', support: 'table',
+  journey: 'compass', simulation: 'table', coffee: 'coffee', consultation: 'chat',
+  prayer: 'moon', lab: 'light', planning: 'compass', harvest: 'leaf', lunch: 'lunch',
+  direction: 'compass', future: 'compass', policy: 'book', outcomes: 'book',
+  honours: 'star', closing: 'flag', story: 'film', recap: 'book', end: 'flag'
+};
+function icon(name, className = 'icon') {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', className);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', 'symbols.svg#' + name);
+  svg.append(use);
+  return svg;
+}
 function render() {
   document.querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.day===day)));
-  $('rows').replaceChildren(...slotRows(day).map(row=>{
-    const b=create('button');b.className='row';const t=create('bdi',row.time||'');t.dir='ltr';
-    b.append(t,create('strong',row.title));if(live?.day===day && live.key===row.key){b.setAttribute('aria-current','step');b.append(create('small','الآن'))}
-    b.onclick=()=>show(row);return b;
+  $('rows').replaceChildren(...slotRows(day).map(row => {
+    const button = create('button');
+    button.className = 'row';
+    const marker = create('span');
+    marker.className = 'row-marker';
+    marker.append(icon(programmeIcons[row.key] || 'calendar'));
+    button.append(marker, create('strong', row.title));
+    if (live?.day === day && live.key === row.key) {
+      button.setAttribute('aria-current', 'step');
+      button.append(create('small', 'الآن'));
+    }
+    if (row.time) {
+      const time = create('bdi', row.time);
+      time.dir = 'ltr';
+      button.append(time);
+    }
+    button.append(icon('chevron', 'row-end'));
+    button.onclick = () => show(row);
+    return button;
   }));
 }
 let room='4afd88e2-80f1-4f19-825b-b3cd5bd46a3e',offline=false;
