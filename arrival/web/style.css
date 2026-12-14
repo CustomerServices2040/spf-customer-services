@@ -54,3 +54,92 @@ body.participant-view{min-height:100svh;background:linear-gradient(120deg,#102b2
 
 footer .evaluation-export { display: none }
 body:has(.dashboard [data-action="new"]) footer .evaluation-export { display: inline-block; color: inherit; margin-inline: 12px }
+
+/* The same carved arch marks confirmation and the completed arrival. */
+.participant-view .arrival-gate {
+  width: clamp(160px, 45vw, 220px);
+  max-width: 84%;
+  margin: 0 auto 20px;
+  position: relative;
+  direction: ltr;
+  --arch-shape: 52% 52% 0 0 / 54% 54% 0 0;
+}
+.arrival-gate .gate-frame {
+  margin-inline: 7%;
+  padding: 6px 6px 0;
+  border-radius: var(--arch-shape);
+  border: 1px solid #9f8050;
+  background: linear-gradient(100deg,#aa8751,#eddbac 24%,#bd995f 54%,#f2e4c4 79%,#af8f57);
+  box-shadow: inset 0 0 0 2px #ead8ab, inset 0 0 0 3px #aa8e5a;
+}
+.arrival-gate .gate-arch {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 1.14;
+  border-radius: var(--arch-shape);
+  border: 1px solid #796440;
+  background: radial-gradient(ellipse at 50% 73%,#fff9df 7%,#efdbab 58%,#ab874f);
+  perspective: 480px;
+}
+.arrival-gate .gate-leaf {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  background: repeating-linear-gradient(90deg,transparent 0 13%,#142e24aa 13.5% 14%,#78907866 15% 16%),linear-gradient(105deg,#435e47,#294637 80%);
+  border: 1px solid #b79b63;
+  backface-visibility: visible;
+}
+.arrival-gate .gate-left { left: 0; transform-origin: left center; --door-angle: 79deg; }
+.arrival-gate .gate-right { right: 0; transform-origin: right center; --door-angle: -79deg; }
+.arrival-gate .gate-panel {
+  position: absolute;
+  inset: 12% 10% 8%;
+  border: 3px double #ab956a;
+  background: repeating-linear-gradient(45deg,transparent 0 8px,#b4a27342 8px 9px) top / 100% 27% no-repeat,
+              repeating-linear-gradient(-45deg,transparent 0 8px,#b4a27342 8px 9px) top / 100% 27% no-repeat;
+}
+.arrival-gate .gate-rail {
+  position: absolute;
+  inset: 44% 0 auto;
+  height: 6%;
+  border-block: 1px solid #a78f60;
+  background: radial-gradient(circle,#cfb37a 1px,transparent 2px) center / 12px 100%,#42513b;
+}
+.arrival-gate .gate-ring {
+  position: absolute;
+  top: 55%;
+  width: 14%;
+  aspect-ratio: .84;
+  border: 2px solid #dfc388;
+  border-radius: 50%;
+  box-shadow: 0 2px 2px #142b20;
+}
+.arrival-gate .gate-left .gate-ring { right: 16%; }
+.arrival-gate .gate-right .gate-ring { left: 16%; }
+.arrival-gate .gate-sill {
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg,#e6dcc4,#b29561 20%,#d4bc87 76%,#e8dfc9);
+}
+.arrival-gate .gate-emblem {
+  position: absolute;
+  top: 47%; left: 50%; transform: translate(-50%,-15%);
+  display: grid; place-items: center;
+  width: 28%; aspect-ratio: 1;
+  border: 3px double #d7bd82; border-radius: 50%;
+  background: var(--green); color: #f4e1ae;
+}
+.arrival-gate .gate-emblem svg { width: 58%; height: 58%; }
+.participant-view .success .gate-leaf { transform: rotateY(var(--door-angle)); }
+.participant-view .success .gate-opening .gate-leaf {
+  animation: arrival-door-open 1150ms cubic-bezier(.32,.06,.18,1) 160ms both;
+}
+@keyframes arrival-door-open {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(var(--door-angle)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .participant-view .success .gate-opening .gate-leaf { animation: none; }
+}
