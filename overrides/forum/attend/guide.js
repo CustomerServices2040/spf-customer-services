@@ -90,7 +90,7 @@ function show(row) {
     case 'consultation':case 'outcomes':case 'lab':body.append(create('h3','محاور المشورة'));council();break;
     default:if(row.slide){const img=create('img');img.src='../slides/'+String(row.slide).padStart(2,'0')+'.webp';img.alt=row.title;body.append(img)}
   }
-  link('عرض الصفحة كما تظهر في الملتقى',section.href);
+  link('عرض الصفحة',section.href);
 }
 function updateBanner() {
   const row=live && slotRows(live.day).find(r=>r.key===live.key);
