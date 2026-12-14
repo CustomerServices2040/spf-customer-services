@@ -32,12 +32,12 @@ def create_app(db_path=None,demo=False,provider=None):
         if request.method in ('POST','PUT','PATCH','DELETE'):
             origin=request.headers.get('origin')
             expected=os.getenv('PUBLIC_ORIGIN',str(request.base_url).rstrip('/'))
-            survey_origin=(request.url.path in (evaluations.PATH, '/api/forum-sabla') or request.url.path.startswith('/api/forum-pride/')) and origin==evaluations.FORUM_ORIGIN
+            survey_origin=(request.url.path in (evaluations.PATH, '/api/forum-programme', '/api/forum-sabla') or request.url.path.startswith('/api/forum-pride/')) and origin==evaluations.FORUM_ORIGIN
             if origin and origin!=expected and not survey_origin:return JSONResponse({'detail':'مصدر الطلب غير معتمد'},403)
             length=int(request.headers.get('content-length','0'))
             if length>20000:return JSONResponse({'detail':'الطلب أكبر من الحد المسموح'},413)
         response=await call_next(request)
-        if (request.url.path in (evaluations.PATH, '/api/forum-sabla', '/api/forum-room') or request.url.path.startswith('/api/forum-pride/')) and request.headers.get('origin')==evaluations.FORUM_ORIGIN:
+        if (request.url.path in (evaluations.PATH, '/api/forum-programme', '/api/forum-sabla', '/api/forum-room') or request.url.path.startswith('/api/forum-pride/')) and request.headers.get('origin')==evaluations.FORUM_ORIGIN:
             response.headers['Access-Control-Allow-Origin']=evaluations.FORUM_ORIGIN
             response.headers['Vary']='Origin'
         response.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
@@ -50,7 +50,7 @@ def create_app(db_path=None,demo=False,provider=None):
     gate_hash=os.getenv('FORUM_CONTROL_HASH','')
     gate_user='forum2040'
     gate_principal='gate:'+digest(gate_hash)
-    gate_paths={'/api/admin/session','/api/logout','/api/admin/open','/api/admin/sabla',
+    gate_paths={'/api/admin/programme-start','/api/admin/session','/api/logout','/api/admin/open','/api/admin/sabla',
                 '/api/admin/forum-room/start','/api/admin/forum-room/control','/api/admin/forum-room/status',
                 '/api/admin/feedback-gate','/api/admin/sabla/export',
                 *(f'/api/admin/participation-export/{k}' for k in ('arrival','pride','final'))}
@@ -200,6 +200,8 @@ def create_app(db_path=None,demo=False,provider=None):
         return {'ok':True}
     evaluations.install(app, store, auth, throttle)
     from . import sabla, forum_room
+    from . import programme
+    programme.install(app, store, auth)
     forum_room.install(app, store, auth, throttle)
     sabla.install(app, store, auth, throttle)
     app.mount('/assets',StaticFiles(directory=ROOT/'web'),name='assets')
@@ -207,4 +209,3 @@ def create_app(db_path=None,demo=False,provider=None):
     @app.get('/admin')
     def index():return FileResponse(ROOT/'web'/'index.html')
     return app
-

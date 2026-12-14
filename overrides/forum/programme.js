@@ -114,6 +114,7 @@ window.createForumProgramme = function (showPage) {
     if(target==='programme-slide') drawSlide(row,extraSlide || row.slide,extraSlide);
     if(target==='evaluation') drawEvaluation();
     showPage(target);
+    window.publishForumSlot?.(day, row.key);
     $('now-title').textContent = extraSlide ? captions[extraSlide] : extra==='practices' ? 'الممارسات' : extra==='evaluation' ? 'تقييم الملتقى' : target==='arrival-reception' ? labels[target] : row.title;
     $('now-time').textContent = '';
     $('prev-slot').disabled = !extra && at===0;

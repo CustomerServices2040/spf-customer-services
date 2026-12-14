@@ -62,6 +62,10 @@
     catch(e){$('notice').textContent=e.message;if(e.status===401)signedOut()}
     finally{busy=false;$('controls').inert=false}
   }
+  $('start-programme').onclick = () => perform(async () => {
+    const {token} = await api('/api/admin/programme-start', {});
+    location.assign('https://customerservices2040.github.io/spf-customer-services/legacy/forum/#broadcast=' + encodeURIComponent(token));
+  });
   const command=action=>api('/api/admin/sabla',{action});
   $('arrival').onclick=()=>perform(()=>api('/api/admin/open',{open:!arrival}));
   $('pride').onclick=()=>perform(async()=>{if(!room)return;const id=room.id;await api('/api/admin/forum-room/control',{id,command:room.accepting?'close':'open'})});
@@ -77,4 +81,3 @@
   api('/api/admin/session').then(enter).catch(()=>signedOut());
   setInterval(tick,500);setInterval(()=>{if(csrf&&!busy&&!document.hidden)refresh().catch(e=>{if(e.status===401)signedOut();$('notice').textContent=e.message})},9000);
 })();
-
