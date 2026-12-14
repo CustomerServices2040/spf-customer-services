@@ -14,11 +14,11 @@ async function api(path,body){
 function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('#toast').hidden=true,4500)}
 function err(){return state.error?`<div class="error" role="alert">${esc(state.error)}</div>`:''}
 function steps(){return `<ol class="steps">${['رقم الهاتف','تأكيد الوصول','تسجيل الوصول'].map((t,i)=>`<li class="${(state.step===0?0:state.step<3?1:2)===i?'current':''}"><i>${i+1}</i>${t}</li>`).join('')}</ol>`}
-function arrivalGate() {
+function arrivalGate(welcoming = false) {
  const panel = '<span class="gate-panel"></span><span class="gate-rail"></span><span class="gate-ring"></span>';
- return `<div class="arrival-gate" aria-hidden="true">
+ return `<div class="arrival-gate${welcoming ? ' gate-welcome' : ''}" aria-hidden="true">
    <div class="gate-frame"><div class="gate-arch">
-     <span class="gate-emblem">${icon('check')}</span>
+     <span class="gate-emblem">${icon(welcoming ? 'person' : 'check')}</span>
      <span class="gate-leaf gate-left">${panel}</span><span class="gate-leaf gate-right">${panel}</span>
    </div></div><div class="gate-sill"></div>
  </div>`;
@@ -27,7 +27,7 @@ function participant(){
  let content='';
  if(state.step===0)content=`<div class="welcome-symbol" aria-hidden="true">${icon("person")}</div><h2 class="welcome-title">مرحبا بك في ملتقى دوائر المحافظات</h2><p>يسعدنا حضورك ومشاركتك في الملتقى. يرجى إدخال رقم هاتفك المسجل ضمن قائمة المدعوين لإتمام تسجيل الوصول.</p><form id="phone-form"><div class="field"><label for="phone">رقم الهاتف</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+968 9XXX XXXX" value="${esc(state.phone)}" required></div>${err()}<button class="wide" type="submit">${state.error?'إعادة المحاولة':'متابعة'} </button></form><small class="hint">تسجيل وصول فعلي عند مدخل الملتقى</small>${state.config.demo?'<div class="test-hint">للتجربة فقط: <button data-sample="99000001">رقم صحيح</button><button data-sample="99000008">رقم مكرر</button><button data-sample="99000999">غير موجود</button><br>رقم صحيح: <bdi>99000001</bdi></div>':''}`;
  if(state.step===1)content=`<div class="avatar">${icon('shield')}</div><h2>خطوة لحماية بياناتك</h2><p>${state.config.demo?'هذه محاكاة للتحقق، ولم ترسل رسالة.':'أرسلنا رمز تحقق إلى رقمك عبر واتساب.'} أدخل الرمز للمتابعة.</p><form id="verify-form"><div class="field"><label for="code">رمز التحقق</label><input id="code" name="code" class="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="••••••"></div>${err()}<button class="wide">التحقق وعرض بياناتي</button></form><button class="quiet wide" data-action="restart">تعديل الرقم أو طلب رمز جديد</button>${state.config.demo?'<div class="test-hint">رمز التجربة: <bdi>246810</bdi><button data-action="demo-verify">تطبيق رمز التجربة</button></div>':''}`;
- if(state.step===2){content=`${arrivalGate()}<h2>يسعدنا حضورك</h2><p>تم العثور على الرقم ضمن قائمة المدعوين. أكد وصولك عند وجودك في مقر الملتقى.</p><div class="info">حفاظا على الخصوصية، تعرض البيانات التفصيلية لفريق الاستقبال فقط.</div><form id="arrive-form">${err()}<button class="wide">تأكيد تسجيل الوصول</button></form><button class="quiet wide" data-action="restart">تعديل رقم الهاتف</button>`;}
+ if(state.step===2){content=`${arrivalGate(true)}<h2 class="arrival-welcome-title">سعدنا بحضورك</h2><p>تم العثور على الرقم ضمن قائمة المدعوين. أكد وصولك عند وجودك في مقر الملتقى.</p><div class="info">حفاظا على الخصوصية، تعرض البيانات التفصيلية لفريق الاستقبال فقط.</div><form id="arrive-form">${err()}<button class="wide">تأكيد تسجيل الوصول</button></form><button class="quiet wide" data-action="restart">تعديل رقم الهاتف</button>`;}
  if(state.step===3){const a=state.arrival;content=`<div class="success">${a.duplicate ? `<div class="success-icon">${icon('check')}</div>` : arrivalGate()}<h2 id="arrival-greeting" tabindex="-1">أهلا وسهلا بك،<br>${esc(a.name)}.</h2><p>${a.duplicate?'أهلا وسهلا بك مجددا. تم تسجيل وصولك مسبقا، ولا تحتاج إلى إعادة التسجيل.':'تم تسجيل وصولك إلى ملتقى دوائر المحافظات بنجاح.'}</p><div class="info">${a.duplicate?'وقت الوصول المسجل':'وقت وصولك'}<time>${fmt(a.arrived_at)} · بتوقيت سلطنة عمان</time></div><p>سعداء بحضورك، ونتمنى لك مشاركة مثمرة وتجربة مميزة.</p><small class="hint">${state.config.demo?'هذه تجربة مراجعة فقط.':'المديرية العامة لخدمات المتعاملين · صندوق الحماية الاجتماعية'}</small><button class="secondary wide" data-action="restart">العودة إلى البداية</button></div>`;}
  return `<section class="journey"><aside class="hero"><div><span class="eyebrow">ملتقى دوائر المحافظات</span><h1>بحضورك،<br><strong>يكتمل اللقاء.</strong></h1><p>أهلا بك في مساحة تجمع الخبرات، وتفتح آفاق التعاون والعمل المشترك.</p></div></aside><section class="flow">${steps()}${content}</section></section>`;
 }
@@ -51,7 +51,7 @@ function editModal(r={}){modal(`<h2>${r.id?'تعديل بيانات المدعو
 document.addEventListener('submit',async event=>{
  const form=event.target;if(!form.id.endsWith('-form'))return;event.preventDefault();if(state.busy)return;state.busy=true;state.error='';const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);const f=new FormData(form);
  try{
-  if(form.id==='phone-form'){state.phone=f.get('phone');const d=await api('challenge',{phone:state.phone,consent:f.get('consent')==='on',gate});state.ticket=d.ticket;state.person=d.participant;state.step=2;render()}
+  if(form.id==='phone-form'){state.phone=f.get('phone');const d=await api('challenge',{phone:state.phone,consent:f.get('consent')==='on',gate});state.ticket=d.ticket;state.person=d.participant;state.step=2;render();const door=$('.gate-welcome');if(door.getBoundingClientRect().top<0 || door.getBoundingClientRect().bottom>innerHeight)door.scrollIntoView({block:'center',behavior:'instant'})}
   else if(form.id==='verify-form'){const d=await api('verify',{challenge:state.challenge,code:f.get('code')});state.ticket=d.ticket;state.person=d.participant;if(d.arrived_at){state.arrival={duplicate:true,name:d.participant.nickname||d.participant.name,arrived_at:d.arrived_at};state.step=3}else state.step=2;render()}
   else if(form.id==='arrive-form'){state.arrival=await api('arrive',{ticket:state.ticket,gate,consent:f.get('consent')==='on'});state.step=3;render();
    const door = $('.success .arrival-gate');
