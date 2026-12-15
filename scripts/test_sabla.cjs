@@ -1,1 +1,25 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const context={window:{}};vm.runInNewContext(fs.readFileSync('overrides/forum/sabla/common.js','utf8'),context);const S=context.window.Sabla;assert.equal(S.tables.length,6);assert.equal(S.durations.reduce((a,b)=>a+b,0),30);let plan=S.analyze([[1,2,3,0],[4,5,0,0],[6,7,8,0]]);assert.equal(plan.critical,8);assert.equal(plan.issues.length,0);plan=S.analyze([[1,2,3],[4,5,0],[6,7,8]]);assert.equal(plan.used,8);assert.equal(plan.critical,8);assert.equal(plan.issues.length,0);assert.ok(S.analyze([[1,2,3],[6,5,0],[4,7,8]]).issues.length);assert.ok(S.analyze([[1,2,3],[4,5,4],[6,7,8]]).issues.length);vm.runInNewContext(fs.readFileSync('overrides/forum/programme-data.js','utf8'),context);assert.equal(context.window.ForumProgramme[0].length,14);assert.equal(context.window.ForumProgramme[1].length,15);assert.equal(context.window.ForumProgramme[0][10].title,'مختبر الحلول');assert.equal(context.window.ForumProgramme[1][14].title,'زاد المجلس');for(const day of context.window.ForumProgramme)assert.ok(day.every(r=>!r.time));console.log('Sabla resource/dependency checks and revised agenda checks passed.');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const context = vm.createContext({window: {}});
+for (const file of ['sabla/common.js', 'programme-data.js']) {
+  vm.runInContext(fs.readFileSync('overrides/forum/' + file, 'utf8'), context);
+}
+const {Sabla, ForumProgramme, forumDayRows} = context.window;
+assert.equal(Sabla.minutes, 30);
+assert.equal(Sabla.tables.length, 6);
+assert.equal(Sabla.tasks.length, 12);
+assert.ok(Sabla.tasks.every(([title, description, activities]) =>
+  title && description && activities.length > 0));
+const [first, second] = ForumProgramme;
+assert.ok(first.some(row => row.key === 'journey'));
+assert.ok(!second.some(row => row.key === 'journey'));
+assert.ok(first.some(row => row.key === 'lab'));
+assert.ok(second.some(row => row.media === 'story'));
+for (const day of [1, 2]) {
+  const rows = forumDayRows(day);
+  assert.equal(new Set(rows.map(row => row.key)).size, rows.length);
+  assert.equal(rows.at(-1).page, 'evaluation');
+}
+console.log('Sabla duration, task cards, tables and both days of the programme passed.');

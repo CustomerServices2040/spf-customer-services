@@ -48,6 +48,7 @@ window.createForumProgramme = function (showPage) {
     stage.dataset.editScope='programme.'+day+'.'+row.key;
     stage.replaceChildren();
     stage.classList.toggle('media-slide', Boolean(row.media) && !archive);
+    stage.classList.toggle('caption-slide', !archive && (Boolean(row.media) || row.key === 'policy'));
     const showOriginal = Boolean(archive) || number === 3;
     stage.classList.toggle('original-slide', showOriginal);
     if (showOriginal) {

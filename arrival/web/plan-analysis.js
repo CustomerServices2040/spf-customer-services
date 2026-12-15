@@ -7,29 +7,26 @@ const days=['اليوم الأول','اليوم الثاني','اليوم الث
 function elem(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
 function chip(text){const e=elem('span',text);e.className='chip';return e}
 const panel=$('panel');
-let ownsFullscreen=false;
-$('openPanel').onclick=()=>{
-  panel.showModal();
-  $('openPanel').setAttribute('aria-expanded','true');
-  const root=document.documentElement;
-  if(!document.fullscreenElement && document.fullscreenEnabled && root.requestFullscreen){
-    root.requestFullscreen().then(()=>{
-      ownsFullscreen=true;
-      if(!panel.open)leaveFullscreen();
-    }).catch(()=>{ /* The dialog still fills the viewport. */ });
-  }
+// Put the dialog on top after the browser completes its fullscreen transition.
+const opener=$('openPanel');
+let entering=false, ownsFullscreen=false;
+opener.onclick=async()=>{
+  if(entering || panel.open)return;
+  entering=true;
+  try {
+    if(!document.fullscreenElement && document.fullscreenEnabled){
+      try{await document.documentElement.requestFullscreen();ownsFullscreen=true}catch{}
+    }
+    panel.showModal();
+    opener.setAttribute('aria-expanded','true');
+  } finally {entering=false}
 };
-function leaveFullscreen(){
-  if(ownsFullscreen && document.fullscreenElement===document.documentElement){
-    document.exitFullscreen().catch(()=>{});
-  }
-  ownsFullscreen=false;
-}
 $('closePanel').onclick=()=>panel.close();
 panel.onclose=()=>{
-  leaveFullscreen();
-  $('openPanel').setAttribute('aria-expanded','false');
-  $('openPanel').focus();
+  if(ownsFullscreen && document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  ownsFullscreen=false;
+  opener.setAttribute('aria-expanded','false');
+  opener.focus();
 };
 document.addEventListener('fullscreenchange',()=>{
   if(ownsFullscreen && !document.fullscreenElement && panel.open)panel.close();
@@ -125,27 +122,7 @@ const journey=elem('div','');journey.id='journey';journey.hidden=true;
 const launcher=elem('button','رحلة كشف النتائج');launcher.type='button';
 $('panel').querySelector('.bar').append(launcher);
 $('analysisContent').before(journey);
-const style=elem('style',`
-#journey{background:#281b27;color:#fff;border-radius:20px;padding:clamp(16px,2vw,36px);margin:12px 0;min-height:65vh}
-#journey h3{color:#f2d9a1;font-size:clamp(26px,3vw,54px);margin:.3em 0}
-#journey p{color:#e8dce4}#journey nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
-#journey button{background:#483343;color:white;border:1px solid #806475;font-size:clamp(15px,1.25vw,25px)}
-#journey button[aria-pressed=true],#journey .j-primary{background:#e2c58a;color:#281b27;font-weight:800}
-#journey .j-board{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#journey .j-card{background:#412d3d;border:1px solid #75576b;border-radius:14px;padding:clamp(12px,2vw,28px);text-align:center}
-#journey .j-card strong{display:block;font-size:clamp(32px,5vw,90px);color:#f3d99d;line-height:1.2}
-#journey .j-card:first-child{border-color:#e2c58a}
-#journey .j-scroll{overflow:auto}#journey table{min-width:680px;border-spacing:5px}
-#journey th{color:#efdaac;text-align:start;background:transparent;position:static}
-#journey td{background:#41323f;border-radius:7px;padding:5px;text-align:center}
-#journey td button{width:100%;margin:0;border:0;font-size:clamp(18px,2vw,34px);font-weight:800}
-#journey .j-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-#journey ol{padding-inline-start:1.5em;margin:0}#journey li{padding:4px 8px;border-bottom:1px solid #ffffff20;font-size:clamp(16px,1.4vw,26px)}
-#journey .j-note{padding:12px;border-inline-start:4px solid #e2c58a;background:#412d3d;border-radius:8px}
-#journey .j-card{animation:jAppear .3s ease-out}@keyframes jAppear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(max-width:700px){#journey .j-board{grid-template-columns:repeat(2,minmax(0,1fr))}#journey .j-pair{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){#journey .j-card{animation:none}}
-`);document.head.append(style);
+
 let step=0,revealed=0,chosen='',cohort=true,cellKey='';
 const stages=['إعلان النتائج','خريطة التوافق','تحليل الخطط','أثر التحديث العاجل'];
 const referenceIds=[2,4,7,9,1,6,3,8,11,12,10,5];
@@ -194,11 +171,17 @@ function showJourney(){
 function renderJourney(){if(!journey.hidden)showJourney()}
 launcher.onclick=()=>{journey.hidden=false;$('analysisContent').hidden=true;launcher.setAttribute('aria-pressed','true');step=0;revealed=0;cohort=true;showJourney()};
 
+let lastInput;
+$('demo-plans').onclick=()=>{preview=!preview;snapshot='';window.planAnalysis.update(...lastInput)};
 window.planAnalysis={update(submitted,taskNames,reveal=false){
  const final=submitted.filter(p=>p.phase==='final');
  const key=JSON.stringify([final,taskNames,reveal]);
  if(key===snapshot)return;snapshot=key;
- preview=!final.length && !!taskNames?.length;catalog=taskNames||[];
+ catalog=taskNames||[];
+ if(final.length||!catalog.length)preview=false;
+ $('demo-plans').hidden=!!final.length||!catalog.length;
+ $('demo-plans').textContent=preview?'العودة إلى النتائج الفعلية':'معاينة التحليل ببيانات تجريبية';
+ lastInput=[submitted,taskNames,reveal];
  available=preview?examples.map((example,index)=>{
    const ids=example.slice();if(reveal)ids.splice(index%2?9:8,0,12);
    return {table:['السبلة','الرؤية','الوفاق','البرزة','المشورة','العريش'][index],reveal,

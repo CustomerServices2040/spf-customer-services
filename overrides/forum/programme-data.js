@@ -128,12 +128,6 @@ window.ForumProgramme = [
       "time": "08:30–09:00"
     },
     {
-      "key": "journey",
-      "title": "الفكرة العامة",
-      "detail": "عرض رحلة الملتقى",
-      "page": "overview"
-    },
-    {
       "key": "future",
       "title": "التوجهات",
       "detail": "التوجهات المستقبلية",
@@ -205,7 +199,7 @@ window.ForumMaterials = {
   intro: {title:'فيديو الملتقى', src:'media/forum-intro.mp4'},
   planning: {title:'رسم الدرب · عرض دائرة التخطيط', src:'media/planning.mp4?v=meeting2', file:'presentations/planning.pptx?v=meeting2', slideSeconds:12},
   support: {title:'عرض الدعم المؤسسي', src:'presentations/institutional-support.html'},
-  story: {title:'خلف كل خدمة حكاية', src:'media/service-story.mp4'}
+  story: {title:'خلف كل خدمة حكاية', src:'media/service-story.mp4?v=20261215'}
 };
 window.forumDayRows = day => [...window.ForumProgramme[day-1], {
   key:'end', title:'تقييم '+(day===1?'اليوم الأول':'اليوم الثاني'), detail:'استمارة المشاركين', page:'evaluation'

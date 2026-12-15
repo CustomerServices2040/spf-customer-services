@@ -52,7 +52,7 @@ def create_app(db_path=None,demo=False,provider=None):
     gate_principal='gate:'+digest(gate_hash)
     gate_paths={'/api/admin/programme-start','/api/admin/session','/api/logout','/api/admin/open','/api/admin/sabla',
                 '/api/admin/forum-room/start','/api/admin/forum-room/control','/api/admin/forum-room/status',
-                '/api/admin/feedback-gate','/api/admin/sabla/export',
+                '/api/admin/feedback-gate','/api/admin/sabla/export','/api/admin/participation-reset',
                 *(f'/api/admin/participation-export/{k}' for k in ('arrival','pride','final'))}
     def auth(req,role=None,mutate=False):
         sid=req.cookies.get('arrival_session','')

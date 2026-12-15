@@ -6,7 +6,8 @@
   let table=null, day=0, revealed=false, phase='final', state=null, busy=false, polling=false;
   const empty=()=>days.map(()=>[0,0,0]);
   let grid=empty();
-  const key=()=> 'spf-sabla-priority-v3-'+table;
+  let revision=0;
+  const key=()=> 'spf-sabla-priority-v3-'+table+(revision?'@'+revision:'');
   function read(key){try{return JSON.parse(localStorage.getItem(key))??{}}catch{return {}}}
   function save(){
     const v={matrix:grid,consensus:$('consensus').checked};
@@ -55,6 +56,7 @@
     if(polling||document.hidden)return;polling=true;
     try{
       const d=await S.api('/api/forum-sabla');if(d.version!==3)throw Error();
+      if((d.revision||0)!==revision){revision=d.revision||0;loadTable();draw()}
       state=d;phase=d.initialOpen?'initial':'final';
       if(revealed!==d.reveal){revealed=d.reveal;draw();drawCards()}
       $('change').hidden=!d.reveal;$('change').textContent=d.reveal?S.emergency:'';
@@ -89,7 +91,7 @@
     if(count!==(revealed?12:11)){$('receipt').textContent='وزعوا جميع المهام المتاحة قبل إرسال الخطة.';return}
     busy=true;sync();
     try{
-      const res=await S.api('/api/forum-sabla',{...v,matrix:matrix(),table,phase,version:3,reveal:revealed});
+      const res=await S.api('/api/forum-sabla',{...v,matrix:matrix(),table,phase,revision,version:3,reveal:revealed});
       if(!res.received)throw Error('تعذر تأكيد الاستلام');
       $('receipt').textContent='تم استلام '+(phase==='initial'?'الخطة الأولية':'الخطة النهائية')+' لطاولة '+S.tables[table]+' لدى الميسر.';
     }catch(err){$('receipt').textContent=err.message+' · بقيت المسودة على الجهاز.'}

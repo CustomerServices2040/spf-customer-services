@@ -18,6 +18,7 @@
     const s=data.state;
     window.planAnalysis.update(data.plans,data.taskNames,s.reveal);
     $('controls').hidden=$('logout').hidden=false;$('login').hidden=true;
+    $('reset-section').hidden=!['organizer','gates'].includes(role);
     $('roster').hidden=$('feedback-export').hidden=role!=='organizer';
     $('arrival-state').textContent=arrival?'التسجيل مفتوح':'التسجيل مغلق';gate('arrival',arrival,'تسجيل الوصول');
     $('pride-state').textContent=room?(room.accepting?'الجدار يستقبل الإجابات':'استقبال الإجابات مغلق'):'تعذر التحقق من الجلسة';
@@ -49,16 +50,17 @@
     if(!data.plans.some(p=>p.phase==='final'))$('plans').prepend(node('p','بانتظار تسليم أول خطة نهائية.'));
     tick();
   }
-  function tick(){if(!data)return;const s=data.state,n=Math.max(0,s.running?Math.ceil(s.end-s.serverTime-(Date.now()-data.at)/1000):s.remaining);$('time').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+  const clockDigits=new Intl.NumberFormat("ar-OM-u-nu-arab",{minimumIntegerDigits:2});
+  function tick(){if(!data)return;const s=data.state,n=Math.max(0,s.running?Math.ceil(s.end-s.serverTime-(Date.now()-data.at)/1000):s.remaining);$('time').textContent=clockDigits.format(Math.floor(n/60))+' دقيقة و'+clockDigits.format(n%60)+' ثانية'}
   async function refresh(){
     const ticket=++epoch;
     const [plans,config,feedback,pride]=await Promise.all([api('/api/admin/sabla'),api('/api/config'),api('/api/forum-evaluations'),api('/api/admin/forum-room/status').catch(()=>null)]);
     if(ticket!==epoch||!csrf)return;
     data=plans;data.at=Date.now();arrival=config.open;days=feedback.days;room=pride;render();
   }
-  async function perform(fn){
+  async function perform(fn,success){
     if(busy)return;busy=true;$('controls').inert=true;
-    try{await fn();await refresh();$('notice').textContent='تم تحديث حالة الاستقبال'}
+    try{const result=await fn();await refresh();$('notice').textContent=success?success(result):'تم تحديث حالة الاستقبال'}
     catch(e){$('notice').textContent=e.message;if(e.status===401)signedOut()}
     finally{busy=false;$('controls').inert=false}
   }
@@ -66,6 +68,17 @@
     const {token} = await api('/api/admin/programme-start', {});
     location.assign('https://customerservices2040.github.io/spf-customer-services/legacy/forum/#broadcast=' + encodeURIComponent(token));
   });
+  const resetScope=$('reset-scope');
+  resetScope.onchange=()=>{$('clear-submissions').disabled=!resetScope.value};
+  $('clear-submissions').onclick=()=>{
+    const scope=resetScope.value;
+    if(!scope||!confirm('هل تريد حذف '+resetScope.selectedOptions[0].text+' نهائيا؟'))return;
+    perform(()=>api('/api/admin/participation-reset',{scope,confirmed:true}),result=>{
+      resetScope.value='';resetScope.onchange();
+      const count=Object.values(result.deleted).reduce((sum,n)=>sum+n,0);
+      return 'اكتمل حذف المشاركات المحددة. عدد السجلات المحذوفة '+count.toLocaleString('ar-EG');
+    });
+  };
   const command=action=>api('/api/admin/sabla',{action});
   $('arrival').onclick=()=>perform(()=>api('/api/admin/open',{open:!arrival}));
   $('pride').onclick=()=>perform(async()=>{if(!room)return;const id=room.id;await api('/api/admin/forum-room/control',{id,command:room.accepting?'close':'open'})});

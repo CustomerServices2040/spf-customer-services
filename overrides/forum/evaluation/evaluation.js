@@ -3,10 +3,28 @@
   const day = new URLSearchParams(location.search).get('day')==='2'?2:1;
   const data=window.ForumQuestions[day],$=id=>document.getElementById(id);
   const el=(tag,copy,cls)=>{const n=document.createElement(tag);if(copy)n.textContent=copy;if(cls)n.className=cls;return n;};
-  const key='forum-evaluation-2026-12-day-'+day;
+  const baseKey='forum-evaluation-2026-12-day-'+day;
+  let revision=0;
+  try{revision=Number(sessionStorage.getItem(baseKey+'-revision'))||0}catch{}
+  const key=()=>baseKey+(revision?'@'+revision:'');
+  async function checkRevision(){
+    const response=await fetch(new URL('/api/forum-evaluations',window.ARRIVAL_SERVICE_ORIGIN),{cache:'no-store',signal:AbortSignal.timeout(7000)});
+    if(!response.ok)throw Error();
+    const current=(await response.json()).revision||0;
+    if(current===revision)return true;
+    revision=current;
+    try{sessionStorage.setItem(baseKey+'-revision',current)}catch{}
+    id=crypto.randomUUID();received=false;
+    $('survey').reset();$('received').hidden=true;$('survey').hidden=false;
+    $('status').textContent='تمت تهيئة التقييم. يمكنك الآن تعبئة استمارة جديدة.';
+    save({id,fields:fields()});
+    return false;
+  }
+  checkRevision().catch(()=>{});
+  window.addEventListener('pageshow',e=>{if(e.persisted)checkRevision().catch(()=>{})});
   let id=crypto.randomUUID(),received=false;
-  function restore(){try{return JSON.parse(sessionStorage.getItem(key)||'{}')||{};}catch{return {};}}
-  function save(value){try{sessionStorage.setItem(key,JSON.stringify(value));}catch{}}
+  function restore(){try{return JSON.parse(sessionStorage.getItem(key())||'{}')||{};}catch{return {};}}
+  function save(value){try{sessionStorage.setItem(key(),JSON.stringify(value));}catch{}}
   const draft=restore();
   if(typeof draft.id==='string')id=draft.id;
   $('title').textContent=day===1?'تقييم اليوم الأول':'تقييم اليوم الثاني';
@@ -61,9 +79,10 @@
   $('survey').onsubmit=async e=>{
     e.preventDefault();if(received||$('submit').disabled)return;
     const f=fields();
-    const payload={id,day,attendance:f.attendance||null,scores:data.ratings.map((_,i)=>f['q'+i]==='na'?null:Number(f['q'+i])),comments:data.prompts.map((_,i)=>f['comment'+i].trim())};
+    const payload={id,day,revision,attendance:f.attendance||null,scores:data.ratings.map((_,i)=>f['q'+i]==='na'?null:Number(f['q'+i])),comments:data.prompts.map((_,i)=>f['comment'+i].trim())};
     $('submit').disabled=true;$('status').textContent='جارٍ إرسال التقييم…';
     try{
+      if(!await checkRevision())return;
       const url=new URL('/api/forum-evaluations',window.ARRIVAL_SERVICE_ORIGIN);
       const res=await fetch(url,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});
       const result=await res.json();

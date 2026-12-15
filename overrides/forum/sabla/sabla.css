@@ -62,3 +62,5 @@
 #sabla-audience #sabla-change{padding:clamp(16px,2vw,32px);border-inline-start:6px solid #b58a43;background:#f8edd7;color:#48263b}
 #sabla-audience #sabla-change>strong{display:block;font-size:clamp(23px,2.4vw,44px)!important;color:#6c2947!important;line-height:1.4}
 #sabla-audience #sabla-change>p{font-size:clamp(21px,2.25vw,42px)!important;line-height:1.65!important;margin:8px 0 0;overflow-wrap:anywhere}
+
+.sabla-units{display:flex;gap:1em;direction:rtl}.sabla-units span{display:grid;justify-items:center;line-height:1.4}

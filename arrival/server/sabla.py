@@ -1,6 +1,7 @@
 """Organizer-authenticated forum simulation; public endpoints disclose no submitted plans."""
 import json
 import time
+from .core import participation_revision
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse, FileResponse
 from pathlib import Path
@@ -45,7 +46,7 @@ def install(app,store,auth,throttle):
     def status(db):
         s=state(db)
         if s['running'] and s['end']<=time.time(): s.update(running=False,remaining=0)
-        return dict(s,serverTime=time.time(),finalCount=db.execute("SELECT COUNT(*) FROM sabla_priority_plans WHERE phase='final'").fetchone()[0])
+        return dict(s,revision=participation_revision(db,"plans"),serverTime=time.time(),finalCount=db.execute("SELECT COUNT(*) FROM sabla_priority_plans WHERE phase='final'").fetchone()[0])
     @app.options(PATH)
     def preflight(req:Request):
         if req.headers.get('origin')!=ORIGIN: raise HTTPException(403)
@@ -64,7 +65,7 @@ def install(app,store,auth,throttle):
             s=state(db)
             if not (s['initialOpen'] if phase=='initial' else s['finalOpen']):
                 raise HTTPException(409,'استقبال هذه الخطة مغلق حاليا')
-            if b.get('version')!=3 or b.get('reveal') is not s['reveal']:
+            if b.get('revision',0)!=participation_revision(db,'plans') or b.get('version')!=3 or b.get('reveal') is not s['reveal']:
                 raise HTTPException(409,'تغيرت حالة النشاط. حدثوا الاستمارة وراجعوا المهام المتاحة.')
             facts=analyze(b.get('matrix'),s['reveal'])
             if b.get('consensus') is not True:

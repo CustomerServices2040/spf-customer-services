@@ -173,7 +173,7 @@ html[data-forum-appearance] #programme-slide .slide-copy h1 {
 #programme-film:hover { background: var(--p-surface) }
 .agenda-time { display: grid; justify-items: start; gap: 2px }
 .agenda-clock { color: inherit; font-size: .82em; font-weight: 500; white-space: nowrap }
-html[data-forum-appearance] #programme-slide .media-slide .slide-copy {
+html[data-forum-appearance] #programme-slide .caption-slide .slide-copy {
   inset: 21% 4% 29%;
   gap: .5cqw;
 }
@@ -206,7 +206,7 @@ html[data-forum-appearance] #programme-slide .media-slide .slide-copy {
 #programme-slide .programme-title-button:hover,
 #programme-slide .programme-title-button:focus-visible { color: #703048 }
 #programme-slide .programme-title-button:focus-visible { outline: 3px solid #875c22; outline-offset: 3px }
-html[data-forum-appearance] #programme-slide .media-slide .slide-copy p {
+html[data-forum-appearance] #programme-slide .caption-slide .slide-copy p {
   max-width: 92%;
   padding: .12em .8em;
   margin: 0;
@@ -273,11 +273,42 @@ html[data-forum-appearance] #programme-slide .media-slide .slide-copy p {
     font-weight: inherit !important;
     color: inherit !important;
   }
-  #programme-slide .media-slide .slide-copy p {
+  #programme-slide .caption-slide .slide-copy p {
     font-size: clamp(12px, 2.35cqw, 44px) !important;
     line-height: 1.5 !important;
     background: #fff !important;
     color: #293f36 !important;
   }
   #support-dialog, #film-player { --bs-context-text: #fff; --bs-context-muted: #e2ebe5 }
+}
+
+/* A table keeps its colour on the selector and on each topic heading. */
+.lab-layout [data-table="1"] { --table-ink:#285847; --table-wash:#e9f2ec }
+.lab-layout [data-table="2"] { --table-ink:#30577b; --table-wash:#eaf1f8 }
+.lab-layout [data-table="3"] { --table-ink:#73334d; --table-wash:#f8edf1 }
+.lab-layout [data-table="4"] { --table-ink:#785820; --table-wash:#f8f1e2 }
+.lab-layout [data-table="5"] { --table-ink:#564975; --table-wash:#f0edf7 }
+.lab-layout [data-table="6"] { --table-ink:#17616e; --table-wash:#e7f3f4 }
+.lab-layout .lab-tables button[data-table],
+.lab-layout .lab-axes[data-table] .outcome-record > header {
+  border-inline-start:5px solid var(--table-ink);
+  background:var(--table-wash); color:var(--table-ink);
+}
+.lab-layout .lab-tables .lab-number { background:var(--table-ink); color:white }
+.lab-layout .lab-tables button[aria-pressed="true"] { background:var(--table-ink);color:white }
+.lab-layout .lab-tables button[aria-pressed="true"] .lab-number { background:white;color:var(--table-ink) }
+.lab-layout .outcome-record > header { padding:12px 18px;border-radius:12px }
+.lab-layout .lab-axis-head { border-color:var(--table-ink) }
+.lab-layout .lab-axis-head h2,.lab-layout .outcome-record > header :is(h2,p,span) { color:var(--table-ink) }
+@media (max-width:540px) {
+  .lab-layout .lab-tables { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .lab-layout .lab-tables button { min-width:0;gap:8px }
+}
+@media (max-width:320px) {
+  .lab-layout .lab-tables { grid-template-columns:1fr }
+}
+@layer busola {
+  .lab-layout .lab-tables button[data-table] :is(strong,.lab-number) { color:inherit !important }
+  .lab-layout .lab-tables button[data-table] .lab-number { color:white !important }
+  .lab-layout .lab-tables button[aria-pressed="true"] .lab-number { color:var(--table-ink) !important }
 }

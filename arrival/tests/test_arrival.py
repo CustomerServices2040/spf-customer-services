@@ -110,6 +110,23 @@ class ArrivalTests(unittest.TestCase):
   self.assertEqual(self.c.post('/api/login',json={}).status_code,429)
  def test_qr_svg_authorized_only(self):
   self.assertEqual(self.c.get('/api/admin/qr.svg').status_code,401);self.login();r=self.c.get('/api/admin/qr.svg');self.assertEqual(r.status_code,200);self.assertIn('<svg',r.text)
+ def test_reset_only_selected_forum_submissions(self):
+  url='/api/admin/participation-reset'
+  choice={'scope':'evaluations','confirmed':True}
+  self.assertEqual(self.c.post(url,json=choice).status_code,401)
+  self.login('desk')
+  self.assertEqual(self.c.post(url,json=choice).status_code,403)
+  self.login()
+  survey={'id':'00000000-0000-4000-8000-000000000001','day':1,'scores':[8]*8,'comments':['']}
+  self.assertEqual(self.c.post('/api/forum-evaluations',json=survey).status_code,200)
+  self.assertEqual(self.c.post(url,json={'scope':'evaluations'}).status_code,400)
+  self.assertEqual(self.c.post(url,json=choice).json()['deleted'],{'evaluations':1})
+  self.assertEqual(self.c.get('/api/admin/forum-evaluations').json(),[])
+  self.assertEqual(self.c.get('/api/forum-sabla').json()['revision'],0)
+  self.assertEqual(self.c.post('/api/forum-evaluations',json=survey).status_code,409)
+  revision=self.c.get('/api/forum-evaluations').json()['revision']
+  self.assertEqual(self.c.post('/api/forum-evaluations',json=dict(survey,revision=revision)).status_code,200)
+  self.assertEqual(len(self.s.roster()),1)
  def test_production_default_closed_without_demo_code(self):
   app=create_app(self.temp.name+'/prod.sqlite',demo=False);client=TestClient(app);self.assertFalse(client.get('/api/config').json()['demo']);self.assertFalse(client.get('/api/config').json()['open']);client.close()
 

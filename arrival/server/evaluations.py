@@ -1,6 +1,7 @@
 """Anonymous, idempotent forum feedback. Only the organizer can retrieve responses."""
 import json
 import uuid
+from .core import participation_revision
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -35,8 +36,9 @@ def install(app, store, auth, throttle):
 
     @app.get(PATH)
     def status():
-        with store.db() as db:days=[day for day in (1,2) if accepting(db,day)]
-        return {'days':days,'accepting':bool(days)}
+        with store.db() as db:
+            days=[day for day in (1,2) if accepting(db,day)]
+            return {'days':days,'accepting':bool(days),'revision':participation_revision(db,'evaluations')}
 
     @app.post(PATH)
     async def submit(req: Request):
@@ -59,6 +61,8 @@ def install(app, store, auth, throttle):
         if not valid:
             raise HTTPException(400, 'يرجى التحقق من الإجابات وإعادة الإرسال')
         with store.db(True) as db:
+            if data.get('revision',0)!=participation_revision(db,'evaluations'):
+                raise HTTPException(409,'تمت تهيئة التقييم. حدث الصفحة لتعبئة الاستمارة الجديدة.')
             old = db.execute('SELECT scores, comments, attendance FROM forum_evaluations WHERE day=? AND id=?',
                              (day, response_id)).fetchone()
             row = (json.dumps(scores), json.dumps(comments, ensure_ascii=False), attendance)

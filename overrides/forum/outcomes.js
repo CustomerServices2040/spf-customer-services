@@ -50,6 +50,7 @@
     const digits=new Intl.NumberFormat('ar-OM-u-nu-arab');
     const number=n=>digits.format(n);
     function select(chapter){
+      pane.dataset.table=chapter.key;
       const rows=records(chapter.key);
       for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.table===chapter.key));
       const heading=node('header','','lab-axis-head');

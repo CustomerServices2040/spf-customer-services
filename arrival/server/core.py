@@ -43,6 +43,11 @@ def password_hash(value,salt=None):
 
 def verify_password(value,encoded):return hmac.compare_digest(password_hash(value,encoded.split(':')[0]),encoded)
 
+def participation_revision(db, category):
+    row = db.execute('SELECT value FROM settings WHERE key=?', ('participation_revision_' + category,)).fetchone()
+    return int(row[0]) if row else 0
+
+
 class Store:
     def __init__(self,path):
         self.path=str(Path(path).resolve());Path(self.path).parent.mkdir(mode=0o700,parents=True,exist_ok=True)

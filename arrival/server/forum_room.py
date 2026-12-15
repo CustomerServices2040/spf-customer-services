@@ -2,6 +2,7 @@
 import json
 
 from fastapi import HTTPException, Request
+from .core import participation_revision
 
 KEY = 'organizer_forum_room'
 
@@ -68,7 +69,7 @@ def install(app, store, auth, throttle):
     def wall(room:str,status:int=0):
         with store.db() as db:
             if room!=wall_id(db):raise HTTPException(404,'جلسة غير موجودة')
-            result={'accepting':accepting(db)}
+            result={'accepting':accepting(db), 'revision':participation_revision(db,'pride')}
             if not status:
                 result['answers']=[{'text':r[0]} for r in db.execute('SELECT answer FROM pride_answers WHERE room=? ORDER BY rowid',(room,))]
             return result
@@ -86,6 +87,8 @@ def install(app, store, auth, throttle):
         participant=hashlib.sha256(who.encode()).hexdigest()
         with store.db(True) as db:
             if room!=wall_id(db) or not accepting(db):raise HTTPException(409,'استقبال الإجابات مغلق حاليا')
+            if body.get('revision',0)!=participation_revision(db,'pride'):
+                raise HTTPException(409,'تمت تهيئة الجدار. حدث الصفحة وأعد المشاركة.')
             old=db.execute('SELECT 1 FROM pride_answers WHERE room=? AND participant=?',(room,participant)).fetchone()
             if not old and db.execute('SELECT COUNT(*) FROM pride_answers WHERE room=?',(room,)).fetchone()[0]>=50:
                 raise HTTPException(409,'اكتمل عدد المشاركات المتاحة')
@@ -99,6 +102,28 @@ def install(app, store, auth, throttle):
             if room!=wall_id(db):raise HTTPException(404)
         stream=io.BytesIO();qrcode.make(PUBLIC_FORUM+'/join.html?room='+room+'&wall=1',image_factory=qrcode.image.svg.SvgPathImage,border=4,box_size=12).save(stream)
         return Response(stream.getvalue(),media_type='image/svg+xml')
+
+    @app.post('/api/admin/participation-reset')
+    def clear_submissions(req: Request, body: dict):
+        user = auth(req, 'organizer', True)
+        scope = body.get('scope')
+        if scope not in ('plans', 'evaluations', 'pride', 'all') or body.get('confirmed') is not True:
+            raise HTTPException(400, 'حدد المشاركات المطلوب حذفها وأكد الحذف.')
+        with store.db(True) as db:
+            deleted = {}
+            statements = {
+                'plans': ('DELETE FROM sabla_priority_plans', ()),
+                'evaluations': ('DELETE FROM forum_evaluations', ()),
+                'pride': ('DELETE FROM pride_answers WHERE room=?', (wall_id(db),)),
+            }
+            for category, (statement, args) in statements.items():
+                if scope in ('all', category):
+                    deleted[category] = db.execute(statement, args).rowcount
+                    revision = participation_revision(db, category) + 1
+                    db.execute('INSERT OR REPLACE INTO settings VALUES(?,?)',
+                               ('participation_revision_' + category, str(revision)))
+            store.audit(db, user['username'], 'forum_reset_' + scope + ':' + str(sum(deleted.values())))
+        return {'deleted': deleted}
 
     @app.get('/api/admin/participation-export/{kind}')
     def export(req:Request,kind:str):
