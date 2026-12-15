@@ -184,7 +184,7 @@ window.planAnalysis={update(submitted,taskNames,reveal=false){
  lastInput=[submitted,taskNames,reveal];
  available=preview?examples.map((example,index)=>{
    const ids=example.slice();if(reveal)ids.splice(index%2?9:8,0,12);
-   return {table:['السبلة','الرؤية','الوفاق','البرزة','المشورة','العريش'][index],reveal,
+   return {table:['السبلة','الرؤية','الوفاق','البرزة','المشورة','السمت'][index],reveal,
      matrix:[ids.slice(0,2),ids.slice(2,5),ids.slice(5,7),ids.slice(7,10),ids.slice(10)]};
  }):final;
  refresh();
