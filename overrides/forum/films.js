@@ -78,11 +78,12 @@ window.ForumFilms = (() => {
     opener?.focus({preventScroll:true});
   });
   function openProgramme(key, button) {
-    if (key === 'support') {
+    if (key === 'support' || key === 'policy') {
       opener = button;
       const frame = document.createElement('iframe');
-      frame.title = 'عرض الدعم المؤسسي ودوائر المحافظات';
-      frame.src = programme.support.src;
+      frame.title = programme[key].title;
+      document.getElementById('support-title').textContent = frame.title;
+      frame.src = programme[key].src;
       frame.allowFullscreen = true;
       frameHost.replaceChildren(frame);
       support.showModal();

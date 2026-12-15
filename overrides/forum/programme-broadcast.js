@@ -47,8 +47,8 @@
       const player=find('#gov-film');
       focus.slide=String(Math.floor(player.currentTime/12)+1);
     }
-    if(key==='support' && find('#support-dialog[open] iframe')){
-      focus.media='support';
+    if((key==='support' || key==='policy') && find('#support-dialog[open] iframe')){
+      focus.media=key;
       try{focus.slide=find('#support-frame iframe').contentDocument.getElementById('count')?.textContent.split('/')[0].trim()}catch{}
     }
     if(find('#film-dialog[open]'))focus.media=find('#gov-film')?.getAttribute('src')?.split('/').pop().split('.')[0];

@@ -143,6 +143,7 @@ window.ForumProgramme = [
     },
     {
       "key": "policy",
+      "media": "policy",
       "title": "منبر السياسات",
       "detail": "لقاء مع المديرية العامة لسياسات الحماية الاجتماعية",
       "time": "09:30–09:50"
@@ -198,6 +199,7 @@ window.ForumProgramme = [
 window.ForumMaterials = {
   intro: {title:'فيديو الملتقى', src:'media/forum-intro.mp4'},
   planning: {title:'رسم الدرب · عرض دائرة التخطيط', src:'media/planning.mp4?v=meeting2', file:'presentations/planning.pptx?v=meeting2', slideSeconds:12},
+  policy: {title:'عرض المديرية العامة لسياسات الحماية الاجتماعية', src:'presentations/policy/index.html'},
   support: {title:'عرض الدعم المؤسسي', src:'presentations/institutional-support.html'},
   story: {title:'خلف كل خدمة حكاية', src:'media/service-story.mp4?v=20261215'}
 };

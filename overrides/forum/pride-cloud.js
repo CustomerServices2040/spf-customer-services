@@ -38,11 +38,8 @@
       const el=item.el=document.createElement('div');
       el.className='orbit-word';el.dir='auto';el.textContent=item.text;
       el.dataset.tone=i===0?0:1+item.seed%4;
-      const size=(i===0?42:23+item.seed%11)+Math.min(12,Math.log2(item.count)*5);
-      el.style.fontSize=Math.max(16,Math.round(scale*size*(item.text.length>75?.56:item.text.length>35?.72:1)))+'px';
-      if(item.count>1){
-        const count=document.createElement('bdi');count.textContent='×'+item.count;el.append(count);
-      }
+      const size=21+13*Math.log2(item.count);
+      el.style.fontSize=(scale*size).toFixed(2)+'px';
       wall.append(el);
     }
     const boxes=items.map(({el,seed,text})=>({el,seed,text,w:el.offsetWidth,h:el.offsetHeight}));
@@ -92,17 +89,54 @@
   }).observe(wall);
   document.fonts.ready.then(redraw);
   document.addEventListener('visibilitychange',schedule);
+  function normalize(word){
+    return word.normalize('NFKC').toLowerCase().replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06edـ]/gu,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي');
+  }
+  const ignored=new Set(normalize('في من إلى على عن مع لدى عند بين خلال نحو منذ حتى دون قبل بعد فوق تحت أمام خلف كل بعض أي هذا هذه ذلك تلك هؤلاء الذي التي الذين ما ماذا من هو هي هم هن نحن أنا أنتم أنت ان إن بأن لأن كأن كان كانت يكون تكون قد لقد لقد لا لم لن ليس ليست نعم أو أم ثم كما كيف حيث جدا أكثر أيضا فقط لي لنا له لها لهم لك لكم به بها بهم فيه فيها فيها منهم منا منه منها عليه عليها عليها عنها عنه بما فيما مما بما فيه أعتز نعتز أفتخر نفتخر أفخر فخور فخورة كوني موظف موظفة أعمل نعمل أشعر عندما كلما دائما شيء أشياء مثل أهم أجل انه أنها انني أنني بأنني بأني وأني كما the and for from with to of a an in at is are on our my as by it').split(/\s+/));
+  const expressions=['روح الفريق','خدمة الناس','خدمة المجتمع','خدمة المستفيدين','ثقة المستفيدين','الحماية الاجتماعية','تبسيط الإجراءات','كبار السن','العمل الجماعي','تجربة المتعامل','جودة الخدمة','سرعة الإنجاز','دوائر المحافظات','تكافؤ الفرص','تعاون الفريق'];
+  const phraseKey=word=>normalize(word).replace(/^ال/,'');
+  const phrases=new Map(expressions.map(label=>[label.split(' ').map(phraseKey).join(' '),label]));
+  const known=new Map();
+  for(const word of ('الابتكار الشراكة الشمولية النزاهة العطاء التفاني الإنجاز الثقة التميز الإخلاص الاستدامة المسؤولية التقدير الاحترام الإنصات التعاون التكاتف الفريق الخدمة الخدمات المستفيدين المستفيد المتعامل المتعاملين المجتمع الناس الإجراءات المحافظات الصندوق الزملاء الزميلات الأثر الأسرة الأسر '+expressions.join(' ')).split(' ')){
+    const key=normalize(word);known.set(key,word);
+    if(key.startsWith('ال'))known.set(key.slice(2),word);
+  }
+  function tokenize(value){
+    const tokens=value.normalize('NFKC').match(/[\p{L}\p{M}ـ]+/gu)||[];
+    return tokens.map(raw=>{
+      let key=normalize(raw);
+      const forms=[key,key.replace(/^[وف]/,''),key.replace(/^[وف]?[بكل](?=ال)/,''),key.replace(/^[وف]?لل/,'ال')];
+      if(forms.some(f=>ignored.has(f)) || key.length<2)return null;
+      const recognized=[...forms,key.replace(/^[وف]?[بكل]/,'')].find(f=>known.has(f));
+      const stripped=recognized || forms.find(f=>f.startsWith('ال')&&f.length>3) || key;
+      return {key:recognized?normalize(known.get(recognized)):stripped,label:recognized?known.get(recognized):raw.replace(/^[وفب](?=ال)/,'')};
+    });
+  }
+  function keywords(value){
+    const tokens=tokenize(value),found=new Map();
+    for(let i=0;i<tokens.length;i++){
+      const word=tokens[i];if(!word)continue;
+      const pair=tokens[i+1] && phraseKey(word.key)+' '+phraseKey(tokens[i+1].key);
+      if(pair&&phrases.has(pair)){found.set(pair,phrases.get(pair));i++}
+      else found.set(word.key,word.label);
+    }
+    return found;
+  }
   window.ForumCloud={update(values){
     const unique=new Map();
     for(const value of values){
-      const text=value.trim().replace(/\s+/g,' ');
-      if(!text)continue;
-      if(unique.has(text)){unique.get(text).count++;continue}
-      let seed=17;
-      for(const ch of text)seed=(Math.imul(seed,31)+ch.codePointAt(0))>>>0;
-      unique.set(text,{text,count:1,seed});
+      for(const [key,text] of keywords(value)){
+        if(unique.has(key)){unique.get(key).count++;continue}
+        let seed=17;
+        for(const ch of key)seed=(Math.imul(seed,31)+ch.codePointAt(0))>>>0;
+        unique.set(key,{text,count:1,seed});
+      }
     }
-    items=[...unique.values()].sort((a,b)=>b.count-a.count||a.text.length-b.text.length);
+    items=[...unique.values()].sort((a,b)=>b.count-a.count||a.seed-b.seed);
+    const heading=empty.querySelector('h3');
+    if(heading)heading.textContent=values.length?'بانتظار كلمات ذات معنى':'لكل منا ما يعتز به';
+    const hint=empty.querySelector('p');
+    if(hint)hint.textContent=values.length?'تظهر هنا الكلمات المفتاحية الواردة في المشاركات.':'تظهر هنا كلمات المشاركين عند إرسالها.';
     page=0;redraw();
   }};
 })();
