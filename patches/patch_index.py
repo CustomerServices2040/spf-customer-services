@@ -255,27 +255,27 @@ performance_section = '''        <section class="section-block performance-prior
             </article>
           </div>
 
-          <div class="performance-tier-heading"><div><span>المستوى الثاني</span><h3>المؤشرات التشغيلية ذات الأولوية</h3></div><small>يناير–أكتوبر 2026</small></div>
+          <div class="performance-tier-heading"><div><span>المستوى الثاني</span><h3>المؤشرات التشغيلية ذات الأولوية</h3></div><small>يناير–نوفمبر 2026</small></div>
           <div class="operational-priority-grid">
-            <article><div class="operational-rank"><svg class="card-icon"><use href="#pi-headset"/></svg></div><div><span>كفاءة استجابة مركز الخدمة الهاتفية</span><strong>100%</strong></div><div class="target-achievement target-ring" style="--target:90"><b>90%</b><small>المستهدف</small><em>+10</em></div></article>
-            <article><div class="operational-rank"><svg class="card-icon"><use href="#pi-inbox"/></svg></div><div><span>الاستجابة لطلبات منصة تجاوب</span><strong>100%</strong></div><div class="target-achievement target-ring" style="--target:85"><b>85%</b><small>المستهدف</small><em>+15</em></div></article>
+            <article><div class="operational-rank"><svg class="card-icon"><use href="#pi-headset"/></svg></div><div><span>كفاءة استجابة مركز الخدمة الهاتفية</span><strong>97.9%</strong></div><div class="target-achievement target-ring" style="--target:90"><b>90%</b><small>المستهدف</small><em>+7.9</em></div></article>
+            <article><div class="operational-rank"><svg class="card-icon"><use href="#pi-inbox"/></svg></div><div><span>إنجاز طلبات منصة تجاوب</span><strong>98.6%</strong></div><div class="target-achievement target-ring" style="--target:85"><b>85%</b><small>المستهدف</small><em>+13.6</em></div></article>
           </div>
 
-          <div class="performance-tier-heading workload-heading"><div><span>المستوى الثالث</span><h3>حجم الأعمال المنجزة حسب قناة تقديم الخدمة</h3></div><small>يناير–أكتوبر 2026</small></div>
+          <div class="performance-tier-heading workload-heading"><div><span>المستوى الثالث</span><h3>حجم الأعمال المنجزة حسب قناة تقديم الخدمة</h3></div><small>يناير–نوفمبر 2026</small></div>
           <div class="workload-overview">
-            <article class="workload-total"><svg class="summary-icon"><use href="#pi-layers"/></svg><span>إجمالي حجم الأعمال</span><strong>785,681</strong><small>متوسط تقديري 3,968 خدمة يوميا وفق 198 يوم عمل</small></article>
-            <article class="channel-share"><div class="performance-share-ring" style="--share:54.0"><svg class="ring-icon"><use href="#pi-digital"/></svg><b>54.0%</b></div><div><span>القنوات الرقمية</span><strong>424,534</strong><small>من إجمالي الأعمال</small></div></article>
-            <article class="channel-share physical-share"><div class="performance-share-ring" style="--share:46.0"><svg class="ring-icon"><use href="#pi-building"/></svg><b>46.0%</b></div><div><span>القنوات غير الرقمية</span><strong>361,147</strong><small>من إجمالي الأعمال</small></div></article>
+            <article class="workload-total"><svg class="summary-icon"><use href="#pi-layers"/></svg><span>إجمالي الأعمال المتاحة</span><strong>804,338</strong><small>3,656 يوميا تقديريا (220 يوم) · إجمالي جزئي لنقص بيانات واتساب</small></article>
+            <article class="channel-share"><div class="performance-share-ring" style="--share:56.4"><svg class="ring-icon"><use href="#pi-digital"/></svg><b>56.4%</b></div><div><span>القنوات الرقمية</span><strong>453,921</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
+            <article class="channel-share physical-share"><div class="performance-share-ring" style="--share:43.6"><svg class="ring-icon"><use href="#pi-building"/></svg><b>43.6%</b></div><div><span>القنوات غير الرقمية</span><strong>350,417</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
           </div>
 
           <div class="workload-groups">
             <article class="workload-group branches-workload">
               <div class="workload-group-head"><div class="icon-title"><svg class="card-icon"><use href="#pi-building"/></svg><div><span>دوائر ومنافذ المحافظات</span><h3>الوصول والخدمات المباشرة</h3></div></div><b>7 مؤشرات</b></div>
-              <div class="workload-metrics visual-metrics"><div style="--v:100"><span>الزيارات لدوائر ومنافذ المحافظات</span><strong>223,042</strong><i></i><small>1,126 يوميا</small></div><div style="--v:76"><span>عدد التقييم عبر QR الإجادة المؤسسية</span><strong>170,246</strong><i></i><small>تقييم وزارة العمل</small></div><div style="--v:17"><span>الخدمات الميدانية</span><strong>38,058</strong><i></i><small>192 يوميا</small></div><div style="--v:3"><span>الخدمات الاستباقية</span><strong>5,262</strong><i></i><small>27 يوميا</small></div><div style="--v:12"><span>الخدمات الذاتية</span><strong>27,695</strong><i></i><small>140 يوميا</small></div><div style="--v:1"><span>الأنشطة والفعاليات</span><strong>446</strong><i></i><small>45 شهريا</small></div><div class="branch-whatsapp-metric"><img src="assets/channels/whatsapp.png" alt="واتساب"><span>الخدمات المقدمة عبر واتساب دوائر المحافظات</span><strong>66,644</strong><small>خدمات منجزة عبر واتساب المحافظات</small></div></div>
+              <div class="workload-metrics visual-metrics"><div style="--v:100"><span>الزيارات لدوائر ومنافذ المحافظات</span><strong>245,917</strong><i></i><small>1,118 يوميا (تقديري)</small></div><div style="--v:20"><span>عدد التقييم عبر QR الإجادة المؤسسية</span><strong>48,165</strong><i></i><small>تقييم وزارة العمل</small></div><div style="--v:16"><span>الخدمات الميدانية</span><strong>40,136</strong><i></i><small>182 يوميا (تقديري)</small></div><div style="--v:2"><span>الخدمات الاستباقية</span><strong>5,549</strong><i></i><small>25 يوميا (تقديري)</small></div><div style="--v:12"><span>الخدمات الذاتية</span><strong>29,788</strong><i></i><small>135 يوميا (تقديري)</small></div><div style="--v:1"><span>الأنشطة والفعاليات</span><strong>483</strong><i></i><small>44 شهريا</small></div><div class="branch-whatsapp-metric"><img src="assets/channels/whatsapp.png" alt="واتساب"><span>الخدمات المقدمة عبر واتساب دوائر المحافظات</span><strong>28,544</strong><small>أبريل–نوفمبر · يناير–مارس غير متاح</small></div></div>
             </article>
             <article class="workload-group contact-workload">
               <div class="workload-group-head"><div class="icon-title"><svg class="card-icon"><use href="#pi-headset"/></svg><div><span>مركز الاتصال</span><h3>المكالمات وجودة الاستجابة والتفاعل</h3></div></div><b>7 مؤشرات</b></div>
-              <div class="contact-kpi-grid"><div class="contact-primary-metric"><svg class="contact-lead-icon"><use href="#pi-headset"/></svg><strong>303,220</strong><span>مكالمة مستلمة</span></div><div class="contact-satisfaction-metric"><svg class="contact-metric-icon"><use href="#pi-smile"/></svg><strong>86.76%</strong><span>الرضا عن الخدمة الهاتفية</span><small>المؤشر الأهم</small></div><div><svg class="contact-metric-icon"><use href="#pi-inbox"/></svg><strong>99%</strong><span>مستوى الخدمة</span><small>سبتمبر 2026</small></div><div><svg class="contact-metric-icon"><use href="#pi-clock"/></svg><strong>37.6</strong><span>ثانية متوسط الانتظار</span></div><div><svg class="contact-metric-icon"><use href="#pi-timer"/></svg><strong>3:29</strong><span>متوسط مدة المكالمة</span></div><div class="contact-wide"><svg class="contact-metric-icon"><use href="#pi-bot"/></svg><strong>112,238</strong><span>محادثة عبر المساعد الذكي · التفصيل حتى سبتمبر</span></div><div class="contact-x-metric"><img src="assets/channels/x.png" alt="منصة X"><strong>3,737</strong><span>خدمات مقدمة عبر منصة X</span><small>حساب عناية المتعاملين</small></div></div>
+              <div class="contact-kpi-grid"><div class="contact-primary-metric"><svg class="contact-lead-icon"><use href="#pi-headset"/></svg><strong>331,248</strong><span>مكالمة مستلمة</span></div><div class="contact-satisfaction-metric"><svg class="contact-metric-icon"><use href="#pi-smile"/></svg><strong>86.82%</strong><span>الرضا عن الخدمة الهاتفية</span><small>المؤشر الأهم</small></div><div><svg class="contact-metric-icon"><use href="#pi-inbox"/></svg><strong>96.1%</strong><span>مستوى الخدمة</span><small>نوفمبر 2026</small></div><div><svg class="contact-metric-icon"><use href="#pi-clock"/></svg><strong>35.7</strong><span>ثانية متوسط الانتظار</span></div><div><svg class="contact-metric-icon"><use href="#pi-timer"/></svg><strong>3:35</strong><span>متوسط مدة المكالمة</span></div><div class="contact-wide"><svg class="contact-metric-icon"><use href="#pi-bot"/></svg><strong>112,238</strong><span>محادثة عبر المساعد الذكي · أبريل–سبتمبر فقط</span></div><div class="contact-x-metric"><img src="assets/channels/x.png" alt="منصة X"><strong>3,940</strong><span>خدمات مقدمة عبر منصة X</span><small>حساب عناية المتعاملين</small></div></div>
             </article>
           </div>
         </section>'''
@@ -295,7 +295,7 @@ from tajawob_report import render_tajawob
 tajawob_section = '''        <section class="section-block tajawob-updated" id="tajawob">
           <div class="section-heading">
             <div><span class="section-kicker">09 · منصة تجاوب</span><h2>صوت المتعامل في مسار قابل للقياس</h2></div>
-            <span class="section-note">يناير–أكتوبر 2026</span>
+            <span class="section-note">يناير–نوفمبر 2026</span>
           </div>
 ''' + render_tajawob() + '''
           <div class="tajawob-flow" aria-label="مسار معالجة طلب المتعامل في منصة تجاوب">
@@ -344,19 +344,19 @@ text, tajawob_replacements = re.subn(
 if tajawob_replacements != 1:
     raise SystemExit("Expected the Tajawob section once")
 
-replace_required('الفترة المرجعية: يناير–يونيو 2026', 'الفترة المرجعية: يناير–أكتوبر 2026')
+replace_required('الفترة المرجعية: يناير–يونيو 2026', 'الفترة المرجعية: يناير–نوفمبر 2026')
 replace_required(
 '''            <article><img src="assets/channels/contact-center.png" alt=""><strong>184,197</strong><span>مكالمة مستلمة</span></article>
             <article><span class="board-line-icon">◷</span><strong>52</strong><span>ثانية انتظار</span></article>
             <article><span class="board-line-icon">♡</span><strong>86.7%</strong><span>رضا الخدمة الهاتفية</span></article>
             <article><img src="assets/channels/whatsapp.png" alt=""><strong>40,736</strong><span>خدمة ذكية وواتساب</span></article>
             <article><img src="assets/channels/x.png" alt=""><strong>2,067</strong><span>خدمة عبر X</span></article>''',
-'''            <article><img src="assets/channels/contact-center.png" alt=""><strong>303,220</strong><span>مكالمة مستلمة</span></article>
-            <article><span class="board-line-icon">✓</span><strong>100%</strong><span>كفاءة الاستجابة</span></article>
-            <article><span class="board-line-icon">◷</span><strong>37.6</strong><span>ثانية انتظار</span></article>
-            <article><span class="board-line-icon">♡</span><strong>86.76%</strong><span>رضا الخدمة الهاتفية</span></article>
-            <article><img src="assets/channels/whatsapp.png" alt=""><strong>66,644</strong><span>خدمات واتساب المحافظات</span></article>
-            <article><img src="assets/channels/x.png" alt=""><strong>3,737</strong><span>خدمات مقدمة عبر منصة X</span></article>''')
+'''            <article><img src="assets/channels/contact-center.png" alt=""><strong>331,248</strong><span>مكالمة مستلمة</span></article>
+            <article><span class="board-line-icon">✓</span><strong>97.9%</strong><span>كفاءة الاستجابة</span></article>
+            <article><span class="board-line-icon">◷</span><strong>35.7</strong><span>ثانية انتظار</span></article>
+            <article><span class="board-line-icon">♡</span><strong>86.82%</strong><span>رضا الخدمة الهاتفية</span></article>
+            <article><img src="assets/channels/whatsapp.png" alt=""><strong>28,544</strong><span>خدمات واتساب المحافظات</span></article>
+            <article><img src="assets/channels/x.png" alt=""><strong>3,940</strong><span>خدمات مقدمة عبر منصة X</span></article>''')
 
 replace_required(
 '''            <article class="method-application">
@@ -638,8 +638,8 @@ text = text.replace('</body>', ux_script + '\n</body>', 1)
 text = re.sub(r'<script>\(function\(\)\{function c\(\).*?</script>', '', text, flags=re.S)
 
 # September 2026 aggregate visuals and monthly source details.
-text = text.replace('--share:62', '--share:54.0').replace('--share:38', '--share:46.0')
-text = text.replace('width:62%', 'width:54.0%')
+text = text.replace('--share:62', '--share:56.4').replace('--share:38', '--share:43.6')
+text = text.replace('width:62%', 'width:56.4%')
 text = text.replace('style="--rate:98"', 'style="--rate:98.4"', 1)
 text = text.replace('style="--rate:96"', 'style="--rate:96.9"', 1)
 text = text.replace('style="--rate:65"', 'style="--rate:66.7"', 1)

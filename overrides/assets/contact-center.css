@@ -67,7 +67,7 @@ html,body,button,input,select,textarea{font-family:var(--spf-font)!important}
 .cc-bars i{width:min(54px,75%);height:var(--h);min-height:12px;border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,var(--cc-sun),#eaa900);box-shadow:0 -8px 24px #ffc20d24}
 .cc-bars b{font-size:11px;color:#fff;margin-top:7px}.cc-bars span{font-size:11px;color:#b9cee5;margin-top:5px}
 .cc-line-chart{margin-top:16px}.cc-line-chart svg{width:100%;height:180px;overflow:visible}.cc-line-chart polyline{fill:none;stroke:var(--cc-sun);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.cc-line-chart circle{fill:var(--cc-sun);stroke:var(--cc-navy);stroke-width:4}
-.cc-line-values{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;border-top:1px solid #ffffff24;padding-top:8px}.cc-line-values span{text-align:center;display:grid}.cc-line-values b{font-size:10px}.cc-line-values small{font-size:9px;color:#a9bfd8}
+.cc-line-values{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;border-top:1px solid #ffffff24;padding-top:8px}.cc-line-values span{text-align:center;display:grid}.cc-line-values b{font-size:10px}.cc-line-values small{font-size:9px;color:#a9bfd8}
 .cc-smart{background:linear-gradient(145deg,#fff,#eef5fc)}
 .cc-smart-layout{display:grid;grid-template-columns:1fr .72fr 1fr;grid-template-areas:"one core two" "three core four" "five five five";gap:16px;align-items:stretch}
 .cc-capability{display:flex;gap:15px;align-items:flex-start;padding:22px;border-radius:20px;background:#fff;border:1px solid #d8e4f0;box-shadow:0 8px 24px #0a22400b}
@@ -344,7 +344,7 @@ html,body,button,input,select,textarea{font-family:var(--spf-font)!important}
 .tj-analysis aside dl>div:last-child {border:0}
 .tj-analysis aside dd {font-weight:bold;font-size:1.23rem;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
 .tj-analysis aside small {font-size:.86rem;font-weight:normal}
-.tj-chart {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding-top:16px}
+.tj-chart {display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;padding-top:16px}
 .tj-column {display:flex;flex-direction:column;justify-content:end;align-items:center;height:165px;gap:4px}
 .tj-column i {flex-shrink:1;width:min(70%,34px);background:#527666;border-radius:5px 5px 0 0}
 .tj-column:last-child i {background:#966e29}
@@ -365,7 +365,7 @@ html,body,button,input,select,textarea{font-family:var(--spf-font)!important}
 #tajawob .tj-analysis figcaption h3 {color:#fff}
 #tajawob .tj-analysis figcaption small {color:#efcf88;font-size:15px}
 #tajawob .tj-chart {
-  grid-template-columns:repeat(10,minmax(42px,1fr)); gap:10px; min-width:510px;
+  grid-template-columns:repeat(11,minmax(42px,1fr)); gap:10px; min-width:560px;
   background:repeating-linear-gradient(to top,transparent 0,transparent 44px,#ffffff12 45px,transparent 46px);
   margin-top:22px;padding-top:0;
 }

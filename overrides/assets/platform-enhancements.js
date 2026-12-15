@@ -32,7 +32,7 @@
     let extra=$("#governorateProductivity",inspector);
     if(!extra && total){
       extra=document.createElement("div"); extra.id="governorateProductivity"; extra.className="governorate-productivity";
-      extra.innerHTML=`<article><span>متوسط الأعمال الشهري لكل موظف</span><b id="govWorkPerEmployee">—</b><small>متوسط يناير–أكتوبر · 10 أشهر</small></article><article><span>المعدل اليومي لكل موظف</span><b id="govDailyPerEmployee">—</b><small>تقدير وفق أساس قالب أكتوبر · 198 يوم عمل</small></article>`;
+      extra.innerHTML=`<article><span>متوسط الأعمال الشهري لكل موظف</span><b id="govWorkPerEmployee">—</b><small>متوسط يناير–نوفمبر · 11 شهرا</small></article><article><span>المعدل اليومي التقديري لكل موظف</span><b id="govDailyPerEmployee">—</b><small>تقدير وفق 220 يوم عمل قبل خصم عطلات نوفمبر</small></article>`;
       total.closest("div")?.parentElement?.appendChild(extra);
     }
     let population=$("#governoratePopulation",inspector);
@@ -107,6 +107,7 @@
       });
       const workCards=$$(".work-metrics article",inspector);
       setText(workCards[0]?.querySelector("span"),"زيارة إلى المقر");
+      setText(workCards[2]?.querySelector("span"),"واتساب (أبريل–نوفمبر)");
       setText(workCards[7]?.querySelector("span"),"تقييم عبر QR الإجادة المؤسسية - وزارة العمل");
       const name=String($("#governorateName")?.textContent||"").trim().replace(/^محافظة\s*/,"");
       const showDakhiliyahReport=name==="الداخلية";
@@ -122,8 +123,8 @@
       const track=shareCard?.querySelector('.staff-share-track');
       if(track){const percent=Math.min(100,s/236*100);track.style.setProperty('--staff-share',percent+'%');track.setAttribute('aria-valuenow',percent.toFixed(1));}
       const per=$("#govWorkPerEmployee"),daily=$("#govDailyPerEmployee");
-      setText(per,s?fmt(Math.round(w/s/10)):"—");
-      setText(daily,s?(w/s/198).toFixed(1):"—");
+      setText(per,s?fmt(Math.round(w/s/11)):"—");
+      setText(daily,s?(w/s/220).toFixed(1):"—");
     };
     update();
     new MutationObserver(update).observe(inspector,{subtree:true,childList:true,characterData:true});
