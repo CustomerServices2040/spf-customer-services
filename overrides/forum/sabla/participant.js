@@ -3,7 +3,7 @@
   const S=window.Sabla, $=id=>document.getElementById(id);
   const days=['الأول','الثاني','الثالث','الرابع','الخامس'];
   const fields=['owners','deferred','risks','adaptation'];
-  let table=null, day=0, revealed=false, phase='final', state=null, busy=false, polling=false;
+  let table=null, day=0, revealed=false, state=null, busy=false, polling=false;
   const empty=()=>days.map(()=>[0,0,0]);
   let grid=empty();
   let revision=0;
@@ -47,9 +47,9 @@
     }));
   }
   function sync(){
-    const open=state&&(phase==='final'?state.finalOpen:state.initialOpen);
+    const open=state?.reveal && state.finalOpen;
     $('submit').disabled=busy||!open||table===null;
-    $('submit').textContent=busy?'جار إرسال الخطة':open?(phase==='final'?'إرسال الخطة النهائية':'إرسال الخطة الأولية'):'استقبال الخطط مغلق';
+    $('submit').textContent=busy?'جار إرسال الخطة':open?'إرسال الخطة النهائية':state&&!revealed?'التسليم بعد التحديث العاجل':'استقبال الخطط مغلق';
     $('adaptation-label').hidden=!state?.reveal;$('adaptation').required=!!state?.reveal;
   }
   async function poll(){
@@ -57,10 +57,10 @@
     try{
       const d=await S.api('/api/forum-sabla');if(d.version!==3)throw Error();
       if((d.revision||0)!==revision){revision=d.revision||0;loadTable();draw()}
-      state=d;phase=d.initialOpen?'initial':'final';
+      state=d;
       if(revealed!==d.reveal){revealed=d.reveal;draw();drawCards()}
       $('change').hidden=!d.reveal;$('change').textContent=d.reveal?S.emergency:'';
-      $('live-status').textContent=d.finalOpen?'استقبال الخطط النهائية مفتوح':d.initialOpen?'استقبال الخطط الأولية مفتوح':'يمكنكم إعداد المسودة حتى يفتح الميسر الاستقبال';
+      $('live-status').textContent=!revealed?'احفظوا مسودة الخطة على هذا الجهاز حتى يعلن الميسر التحديث العاجل.':d.finalOpen?'استقبال الخطط النهائية مفتوح':'أضيفت المهمة الثانية عشرة. راجعوا الخطة حتى يفتح الميسر الاستقبال.';
     }catch{state=null;$('live-status').textContent='تعذر الاتصال. يمكنكم مواصلة إعداد المسودة على هذا الجهاز.'}
     finally{polling=false;sync()}
   }
@@ -73,9 +73,9 @@
   $('table').value=table===null?'':String(table);loadTable();draw();
   $('table').onchange=()=>{save();table=$('table').value===''?null:Number($('table').value);day=0;try{localStorage.setItem('spf-sabla-week-table',JSON.stringify(table))}catch{}loadTable();draw();sync()};
   function drawCards(){
-    $('tasks').replaceChildren(...S.tasks.slice(0,revealed?12:11).map(([title,description,activities])=>{
+    $('tasks').replaceChildren(...S.tasks.slice(0,revealed?12:11).map(([title,description,activities],cardIndex)=>{
       const card=document.createElement('li'),name=document.createElement('strong'),body=document.createElement('p'),list=document.createElement('ul');
-      name.textContent=title;body.textContent=description;for(const activity of activities){
+      name.textContent=title+(cardIndex===11?' · التحديث العاجل':'');body.textContent=description;for(const activity of activities){
         const item=document.createElement('li');
         item.textContent=activity;
         list.append(item);
@@ -86,16 +86,16 @@
   drawCards();
   $('plan').addEventListener('input',e=>{if(fields.includes(e.target.id)||e.target.id==='consensus')save()});
   $('plan').onsubmit=async e=>{
-    e.preventDefault();if(!state||busy)return;
+    e.preventDefault();if(!state?.reveal||!state.finalOpen||table===null||busy)return;
     const v=save(),count=matrix().flat().filter(Boolean).length;
-    if(count!==(revealed?12:11)){$('receipt').textContent='وزعوا جميع المهام المتاحة قبل إرسال الخطة.';return}
+    if(count!==12){$('receipt').textContent='وزعوا جميع المهام المتاحة قبل إرسال الخطة.';return}
     busy=true;sync();
     try{
-      const res=await S.api('/api/forum-sabla',{...v,matrix:matrix(),table,phase,revision,version:3,reveal:revealed});
+      const res=await S.api('/api/forum-sabla',{...v,matrix:matrix(),table,phase:'final',revision,version:3,reveal:revealed});
       if(!res.received)throw Error('تعذر تأكيد الاستلام');
-      $('receipt').textContent='تم استلام '+(phase==='initial'?'الخطة الأولية':'الخطة النهائية')+' لطاولة '+S.tables[table]+' لدى الميسر.';
+      $('receipt').textContent='تم استلام الخطة النهائية لطاولة '+S.tables[table]+' لدى الميسر.';
     }catch(err){$('receipt').textContent=err.message+' · بقيت المسودة على الجهاز.'}
     finally{busy=false;sync()}
   };
-  poll();setInterval(poll,3500);
+  document.addEventListener('visibilitychange',poll);addEventListener('online',poll);poll();setInterval(poll,2000);
 })();

@@ -12,7 +12,7 @@
   const labels = {
     axis:'عنوان المحور',desc:'التحدي',impact:'الأثر',solution:'الحل المقترح من المديرية',
     govWants:'المطلوب من التقسيم الإداري',divAlt:'الحل المقترح من التقسيم الإداري',divViews:'مرئيات التقسيم الإداري',divWants:'المطلوب من دوائر المحافظات',
-    owner:'المسؤول عن التنفيذ',priority:'الأولوية',kpi:'المؤشر القابل للقياس',duration:'مدة التنفيذ',resources:'الموارد المطلوبة',innov:'المقترح التطويري',
+    owner:'المسؤول عن التنفيذ',priority:'الأولوية',kpi:'المؤشر القابل للقياس',duration:'مدة التنفيذ',resources:'الموارد المطلوبة',innov:'الحل التطويري المتفق عليه',
     divAltOwner:'مسؤول الحل الآخر',divAltPriority:'أولوية الحل الآخر',divAltKpi:'مؤشر الحل الآخر',divAltDuration:'مدة الحل الآخر',divAltResources:'موارد الحل الآخر'
   };
   const tables = seed.chapters.filter(c=>c.key!=='all');
@@ -125,7 +125,7 @@
     for(const [field,label] of Object.entries(labels)){
       const l=el('label',label),input=el(field==='axis'?'input':'textarea');
       input.value=base[field]||'';input.maxLength=12000;input.required=field==='axis';l.append(input);
-      (['axis','desc','impact','govWants','solution','divAlt','divViews','divWants'].includes(field)?form:more).append(l);controls[field]=input;
+      (['axis','desc','impact','govWants','solution','divAlt','divViews','divWants','innov'].includes(field)?form:more).append(l);controls[field]=input;
     }
     form.append(more);const bar=el('div',null,'cws-actions'),submit=el('button','إرسال الصياغة للمراجعة','cws-primary');submit.type='submit';
     bar.append(submit,button('إلغاء',()=>{editing=false;draw();}));form.append(bar);
@@ -170,9 +170,9 @@
       main.append(window.ForumOutcomeRecord(m,{approved:true}));
     } else {
     const topicHead=el('header',null,'cc-topic-head');topicHead.append(el('small',ref(r)+(r.chapter==='all'?' · صياغة طاولة '+seat:'')),el('h2',m.axis));if(ui)topicHead.append(ui.divisionStrip(m.division));else topicHead.append(el('p',m.division,'cc-division-strip'));main.append(topicHead);
-    const cards=el('div',null,'cws-cards');for(const f of ['desc','impact','govWants'])cards.append(detail(labels[f],m[f]));main.append(cards);const solutions=el('section',null,'cws-solutions');solutions.append(el('h3','طاولة الحلول المشتركة'));const duo=el('div',null,'cc-room-duo');duo.append(ui?ui.solution('الحل المقترح من المديرية العامة لخدمات المتعاملين',m.solution,'services'):detail(labels.solution,m.solution),ui?ui.solution('الحل المقترح من '+(m.proposingDivision||'التقسيم الإداري المعني'),m.divAlt,'division'):detail(labels.divAlt,m.divAlt));solutions.append(duo);main.append(solutions);
+    const cards=el('div',null,'cws-cards');for(const f of ['desc','impact','govWants'])cards.append(detail(labels[f],m[f]));main.append(cards);const solutions=el('section',null,'cws-solutions');solutions.append(el('h3','طاولة الحلول المشتركة'));const duo=el('div',null,'cc-room-duo');duo.append(ui?ui.solution('الحل المقترح من المديرية العامة لخدمات المتعاملين',m.solution,'services'):detail(labels.solution,m.solution),ui?ui.solution('الحل المقترح من '+(m.proposingDivision||'التقسيم الإداري المعني'),m.divAlt,'division'):detail(labels.divAlt,m.divAlt));solutions.append(duo,detail(labels.innov,m.innov));main.append(solutions);
     const extra=el('details');extra.append(el('summary','تفاصيل المحور والتنفيذ'));
-    for(const f of Object.keys(labels).filter(f=>!['axis','desc','impact','govWants','solution','divAlt'].includes(f)&&m[f]))extra.append(detail(labels[f],m[f]));main.append(extra);
+    for(const f of Object.keys(labels).filter(f=>!['axis','desc','impact','govWants','solution','divAlt','innov'].includes(f)&&m[f]))extra.append(detail(labels[f],m[f]));main.append(extra);
     if(host&&item){
       const diff=el('details');diff.open=true;diff.append(el('summary','التعديلات المرسلة للمراجعة'));
       const pairs=Object.entries(item.changes);

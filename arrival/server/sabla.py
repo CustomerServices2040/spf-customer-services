@@ -41,6 +41,9 @@ def install(app,store,auth,throttle):
         if saved.get('version')!=3:
             saved.update(version=3,stage=0,reveal=False,revealedAt=0,running=False,end=0,remaining=TOTAL_SECONDS,finalOpen=False,initialOpen=False)
             db.execute('UPDATE sabla_state SET payload=? WHERE id=1',(json.dumps(saved),))
+        elif saved.get('initialOpen') or (saved.get('finalOpen') and not saved.get('reveal')):
+            saved.update(initialOpen=False, finalOpen=False, stage=2 if saved.get('reveal') else 0)
+            db.execute('UPDATE sabla_state SET payload=? WHERE id=1',(json.dumps(saved),))
     def state(db):
         return json.loads(db.execute('SELECT payload FROM sabla_state WHERE id=1').fetchone()[0])
     def status(db):
@@ -63,7 +66,9 @@ def install(app,store,auth,throttle):
         if type(table) is not int or not 0<=table<6 or phase not in ('initial','final'):raise HTTPException(400,'بيانات الطاولة غير صحيحة')
         with store.db(True) as db:
             s=state(db)
-            if not (s['initialOpen'] if phase=='initial' else s['finalOpen']):
+            if not s['reveal']:
+                raise HTTPException(409,'يمكن تسليم الخطة بعد إعلان التحديث العاجل وإدراج المهمة الجديدة.')
+            if phase != 'final' or not s['finalOpen']:
                 raise HTTPException(409,'استقبال هذه الخطة مغلق حاليا')
             if b.get('revision',0)!=participation_revision(db,'plans') or b.get('version')!=3 or b.get('reveal') is not s['reveal']:
                 raise HTTPException(409,'تغيرت حالة النشاط. حدثوا الاستمارة وراجعوا المهام المتاحة.')
@@ -97,18 +102,20 @@ def install(app,store,auth,throttle):
         with store.db(True) as db:
             s=state(db);now=time.time()
             if action in ('open-final','close-final'):
+                if action=='open-final' and not s['reveal']:
+                    raise HTTPException(409,'أعلن التحديث العاجل قبل فتح استقبال الخطط.')
                 s['finalOpen']=action=='open-final'
                 s['initialOpen']=False
                 s['stage']=3 if s['finalOpen'] else 4
             elif action in ('open-initial','close-initial'):
-                if s['reveal'] or s['finalOpen']:raise HTTPException(409,'بدأت مراجعة الخطة النهائية')
-                s.update(initialOpen=action=='open-initial',stage=1)
+                if action=='open-initial':
+                    raise HTTPException(409,'الخطة قبل التحديث العاجل مسودة محفوظة لدى الطاولة.')
+                s['initialOpen']=False
             elif action=='reveal':
                 if not s['reveal']:
                     s.update(reveal=True,revealedAt=now,initialOpen=False,stage=3 if s['finalOpen'] else 2)
             elif action=='cancel-reveal':
-                s.update(reveal=False,revealedAt=0)
-                if s['stage']==2:s['stage']=0
+                s.update(reveal=False,revealedAt=0,initialOpen=False,finalOpen=False,stage=0)
             elif action=='start':
                 if not s['running'] and s['remaining']>0:s.update(running=True,end=now+s['remaining'])
             elif action=='pause':

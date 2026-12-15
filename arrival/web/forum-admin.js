@@ -23,11 +23,11 @@
     $('arrival-state').textContent=arrival?'التسجيل مفتوح':'التسجيل مغلق';gate('arrival',arrival,'تسجيل الوصول');
     $('pride-state').textContent=room?(room.accepting?'الجدار يستقبل الإجابات':'استقبال الإجابات مغلق'):'تعذر التحقق من الجلسة';
     if(room)$('pride-state').textContent+=' · '+room.count+' من '+room.capacity;
-    $('initial-note').textContent=s.reveal?'ألغ التحديث العاجل للعودة إلى المرحلة الأولية':s.finalOpen?'أغلق استقبال الخطط النهائية أولا':'خطط أولية مستلمة · '+data.plans.filter(p=>p.phase==='initial').length+' من 6';
+    $('initial-note').textContent=s.reveal?'أضيفت المهمة الثانية عشرة إلى خطة الطاولة.':'تعد الطاولات مسوداتها حتى إعلان التحديث العاجل.';
     gate('pride',!!room?.accepting,'استقبال الإجابات');$('pride').disabled=!room;
     $('final-state').textContent=s.finalCount+' من ٦ خطط مستلمة · '+(s.finalOpen?'الاستقبال مفتوح':'الاستقبال مغلق');
-    gate('final',s.finalOpen,'استقبال الخطط النهائية');gate('initial',s.initialOpen,'استقبال الخطط الأولية');
-    $('initial').disabled=s.finalOpen||s.reveal;$('reveal').textContent=s.reveal?'إلغاء التحديث العاجل':'تفعيل التحديث العاجل';
+    gate('final',s.finalOpen,'استقبال الخطط النهائية');$('final').disabled=!s.reveal;
+    $('reveal').textContent=s.reveal?'إلغاء التحديث العاجل':'تفعيل التحديث العاجل';
     $('reveal').setAttribute('aria-pressed',String(s.reveal));
     $('clock').textContent=s.running?'إيقاف مؤقت':'تشغيل المؤقت';$('clock').disabled=!s.running&&s.remaining===0;
     $('eval1').textContent=(days.includes(1)?'إغلاق':'فتح')+' تقييم اليوم الأول';$('eval2').textContent=(days.includes(2)?'إغلاق':'فتح')+' تقييم اليوم الثاني';
@@ -90,7 +90,6 @@
   $('arrival').onclick=()=>perform(()=>api('/api/admin/open',{open:!arrival}));
   $('pride').onclick=()=>perform(async()=>{if(!room)return;const id=room.id;await api('/api/admin/forum-room/control',{id,command:room.accepting?'close':'open'})});
   $('final').onclick=()=>perform(()=>command(data.state.finalOpen?'close-final':'open-final'));
-  $('initial').onclick=()=>perform(()=>command(data.state.initialOpen?'close-initial':'open-initial'));
   $('clock').onclick=()=>perform(()=>command(data.state.running?'pause':'start'));
   $('restart').onclick=()=>{if(confirm('إعادة المؤقت إلى ٣٠ دقيقة؟'))perform(()=>command('restart'))};
   $('reveal').onclick=()=>{const action=data.state.reveal?'cancel-reveal':'reveal';perform(()=>command(action))};

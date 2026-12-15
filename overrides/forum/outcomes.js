@@ -11,16 +11,20 @@
   function field(label,body,cls){
     const box=node('section','',cls);box.append(node('h3',label),node('p',body));return box;
   }
-  function record(r,{approved=false,agreed='',edit=false}={}){
+  function record(r,{approved=false}={}){
     const card=node('article','','outcome-record');
     card.dataset.editScope='outcome.'+r.id;
-    const header=node('header');header.append(node('span',approved?'مخرج معتمد':agreed?'حل متفق عليه':'مدخل من المشورة','outcome-status'),node('h2',r.axis),node('p',r.division||'جميع التقسيمات المعنية','outcome-division'));
+    const header=node('header');header.append(node('span',approved?'مخرج معتمد':'مدخل من المشورة','outcome-status'),node('h2',r.axis),node('p',r.division||'جميع التقسيمات المعنية','outcome-division'));
     card.append(header);
     const two=node('div','','outcome-pair');two.append(field('التحدي',r.desc||'لم يرد في المدخل'),field('الأثر',r.impact||'لم يرد في المدخل'));
-    const agreedText=agreed || (approved ? [r.solution,r.divAlt].filter(Boolean).join('\n\n') : '');
-    const agreement=field('ما تم الاتفاق عليه',agreedText || 'بانتظار توثيق الاتفاق','outcome-agreed');
-    if(edit)agreement.querySelector('p').dataset.forumEdit='outcomes.'+r.id+'.agreement';
-    agreement.classList.toggle('is-pending',!agreedText);const mark=node('span',agreedText?'✓':'—','outcome-agreement-mark');mark.setAttribute('aria-hidden','true');if(agreedText)mark.replaceChildren(symbol('agreement'));agreement.prepend(mark);card.append(agreement);
+    const agreedText=approved ? (r.innov || '').trim() : '';
+    const agreement=field('ما تم الاتفاق عليه',agreedText || (approved?'لم تسجل الطاولة حلا تطويريا لهذا المحور':'بانتظار اعتماد الحل التطويري'),'outcome-agreed');
+    agreement.dataset.noEdit='';
+    agreement.classList.toggle('is-pending',!agreedText);
+    const mark=node('span',agreedText?'✓':'…','outcome-agreement-mark');
+    mark.setAttribute('aria-hidden','true');
+    agreement.querySelector('h3').prepend(mark,document.createTextNode(' '));
+    card.append(agreement);
     const more=node('details','','lab-more');more.append(node('summary','التحدي والأثر وتفاصيل التنفيذ'),two);
     card.append(more);
     if(!approved){
@@ -87,10 +91,7 @@
     const active=root.querySelector('[aria-pressed="true"]')?.dataset.table;
     const rows=key=>data.records.filter(r=>r.chapter===key||r.chapter==='all').map(src=>
       ({...Object.fromEntries(Object.entries(src).map(([k,v])=>[k,typeof v==='string'?value(src,k):v])),...announced?.tables?.[key]?.entries?.[src.id]?.changes}));
-    const view=deck(root,chapters,rows,r=>{
-      const agreed=window.ForumEditor?.value('outcomes.'+r.id+'.agreement','');
-      return {approved:!!announced,edit:true,agreed:agreed==='بانتظار توثيق الاتفاق'?'':agreed};
-    });
+    const view=deck(root,chapters,rows,(r,key)=>({approved:!!announced?.tables?.[key]?.entries?.[r.id] && announced.tables[key].approved}));
     view.select(chapters.find(c=>c.key===active)||chapters[0]);
     window.ForumEditor?.prepare();
   }
