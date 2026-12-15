@@ -20,6 +20,19 @@ if __name__ == '__main__':
                     db.execute('INSERT INTO participants(id,source_key,name,nickname,division,governorate,phone,day1,day2,version) VALUES(?,?,?,?,?,?,?,?,?,?)',r)
                 db.execute('INSERT INTO users VALUES(?,?,?)',(data['username'],data['password_hash'],'organizer'))
                 db.execute("INSERT INTO settings VALUES('bootstrap_done','true')")
+    batch = os.environ.pop('FORUM_INVITEES_DEC15', '')
+    if batch:
+        from .core import normalize_phone
+        store = Store(os.environ['ARRIVAL_DB'])
+        for index, (name, nickname, number) in enumerate(json.loads(batch)):
+            phone = normalize_phone(number)
+            existing = store.matching(phone)
+            if not existing:
+                store.add(dict(name=name, nickname=nickname, phone=phone),
+                          actor='roster-import', source_key=f'forum-dec15-addition:{index}')
+            saved = store.matching(phone)
+            verified = len(saved) == 1 and (saved[0]['name'], saved[0]['nickname']) == (name, nickname)
+            print(f'Forum roster Dec15 row {index + 1}: verified={verified}', flush=True)
     os.environ['PUBLIC_ORIGIN']=origin
     os.environ['WHATSAPP_ENABLED']='false'
     uvicorn.run('arrival.server.run:app',host='0.0.0.0',port=int(os.getenv('PORT','10000')),proxy_headers=False)
