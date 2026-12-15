@@ -21,7 +21,7 @@ function link(title,href) {
   const a=create('a',title);a.className='link';a.href=href;body.append(a);return a;
 }
 function openDetail(title,sync=false) {
-  waiting=false;following=sync;browsing=!sync;focusView=null;
+  dialog.classList.remove('on-air');waiting=false;following=sync;browsing=!sync;focusView=null;
   $('detail-title').textContent=title;body.replaceChildren();
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;updateBanner();
@@ -229,7 +229,7 @@ function show(row,sync=false) {
       $('detail-title').textContent=focus.page==='screen-1'?'لقاء المديرين':'مدير دائرة الحماية الاجتماعية بمسقط';
       const img=create('img');img.src='../slides/0'+focus.page.slice(-1)+'.webp';img.alt=$('detail-title').textContent;body.replaceChildren(img);
     }
-    link('عرض الصفحة',section.href);return;
+    if(!sync)link('عرض الصفحة',section.href);return;
   }
   if(focus.media==='forum-intro'){video('../'+material.intro.src)}
   if(focus.media&&Object.hasOwn(window.FORUM_DATA.governorates,focus.media)&&focus.media!=='all'){
@@ -261,11 +261,11 @@ function show(row,sync=false) {
     default:if(row.slide){const img=create('img');img.src='../slides/'+String(row.slide).padStart(2,'0')+'.webp';img.alt=row.title;body.append(img)}
   }
   if(sync)focusView?.(live.focus||{});
-  link('عرض الصفحة',section.href);
+  if(!sync)link('عرض الصفحة',section.href);
 }
 function updateBanner() {
   const row=live && slotRows(live.day).find(r=>r.key===live.key);
-  const message=row?names[live.day-1]+' · '+row.title:offline?'جار إعادة الاتصال بالبث':waiting?'ستفتح الفقرة تلقائيا عند بدء العرض':gates?'بانتظار بدء البث':'جار التحقق من البث…';
+  const message=offline?'جار إعادة الاتصال بالبث':row?names[live.day-1]+' · '+row.title:offline?'جار إعادة الاتصال بالبث':waiting?'ستفتح الفقرة تلقائيا عند بدء العرض':gates?'بانتظار بدء البث':'جار التحقق من البث…';
   if($('now').textContent!==message)$('now').textContent=message;
   $('wait-live').hidden=!!row;
   $('wait-live').textContent=waiting?'إلغاء الانتظار':'المتابعة عند البدء';
@@ -338,18 +338,12 @@ function updateGates(data){
   status('council',data?.council==='open','استقبال الردود',data?.council==='published'?'نتائج معتمدة':'عرض المحاور');
   for(const d of [1,2])status('eval'+d,data?.days?.includes(d));
 }
-let timer,pending=false;
-async function poll() {
-  if(pending||document.hidden)return;
-  clearTimeout(timer);pending=true;
-  try{
-    const r=await fetch(api+'/api/forum-programme',{cache:'no-store',signal:AbortSignal.timeout(gates?9000:22000)});
-    if(!r.ok)throw Error();const v=await r.json();
+function accept(v){
     const next=v.live && [1,2].includes(v.day) && slotRows(v.day).some(row=>row.key===v.key)?v:null;
     const changed=next?.day!==live?.day||next?.key!==live?.key;
     const focusChanged=JSON.stringify(next?.focus)!==JSON.stringify(live?.focus);
     const surfaceChanged=next?.focus?.page!==live?.focus?.page||next?.focus?.media!==live?.focus?.media;
-    const resultsChanged=gates?.council!==v.gates?.council;
+    const roomChanged=gates?.room!==v.gates?.room;
     offline=false;
     if(JSON.stringify(gates)!==JSON.stringify(v.gates))updateGates(v.gates);
     live=next;
@@ -357,22 +351,125 @@ async function poll() {
     if(changed)render();
     if(waiting&&live&&!dialog.open)follow();
     else if(following&&dialog.open&&live){
-      if(changed||surfaceChanged||(resultsChanged&&['consultation','outcomes','lab'].includes(live.key)))follow();
+      if(changed||surfaceChanged||(roomChanged&&live.key==='pride'))follow();
       else if(focusChanged)focusView?.(live.focus||{});
     }
-  }catch{offline=true;updateGates(null);if(live){live=null;render()}}
-  finally{pending=false;updateBanner();timer=setTimeout(poll,2800+Math.random()*400)}
+
+  updateBanner();
 }
+const endpoint=api+'/api/forum-programme';
+let source,watchdog,reconnect,timer,request,receiving=false;
+function stop(){
+  clearTimeout(watchdog);clearTimeout(reconnect);clearTimeout(timer);
+  source?.close();source=null;receiving=false;
+  request?.abort();request=null;
+}
+async function poll(){
+  if(document.hidden||receiving||request)return;
+  const current=request=new AbortController();
+  const deadline=setTimeout(()=>current.abort(),4500);
+  try{
+    const response=await fetch(endpoint,{cache:'no-store',signal:current.signal});
+    if(!response.ok)throw Error();
+    const v=await response.json();
+    if(request===current)accept(v);
+  }catch{if(request===current){offline=true;updateBanner()}}
+  finally{
+    clearTimeout(deadline);
+    if(request===current){
+      request=null;
+      timer=setTimeout(poll,(following||waiting?850:2700)+Math.random()*200);
+    }
+  }
+}
+function connect(){
+  if(document.hidden||source)return;
+  if(!window.EventSource){poll();return}
+  function fallback(){
+    clearTimeout(watchdog);source?.close();source=null;receiving=false;
+    clearTimeout(timer);poll();
+    reconnect=setTimeout(connect,9000+Math.random()*2000);
+  }
+  try{source=new EventSource(endpoint+'?stream=1')}catch{fallback();return}
+  const active=source;
+  watchdog=setTimeout(fallback,3000);
+  source.onerror=()=>{if(active===source)fallback()};
+  source.onmessage=e=>{
+    if(active!==source)return;
+    clearTimeout(watchdog);
+    watchdog=setTimeout(fallback,11000);
+    let data;
+    try{data=JSON.parse(e.data)}catch{fallback();return}
+    receiving=true;clearTimeout(timer);request?.abort();request=null;accept(data);
+  };
+}
+function resume(){stop();if(!document.hidden){connect();timer=setTimeout(poll,450)}}
 function follow(){
   if(!live)return;
-  day=live.day;render();show(slotRows(day).find(r=>r.key===live.key),true);
+  day=live.day;render();
+  const row=slotRows(day).find(r=>r.key===live.key);
+  const f=live.focus||{};
+  if(f.media||!f.page){
+    show(row,true);
+    body.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'});
+    return;
+  }
+  const hash=f.page==='programme-slide'?'slide-'+row.key:f.page==='evaluation'?'day-evaluation':f.page;
+  const url=new URL('../index.html',location.href);
+  url.search=new URLSearchParams({day,view:'participant',follow:'1'});url.hash=hash;
+  let frame=$('live-page');
+  if(!frame||frame.dataset.day!==String(day)){
+    openDetail(row.title,true);
+    frame=create('iframe');frame.id='live-page';frame.dataset.day=day;
+    frame.src=url.href;body.append(frame);
+    frame.onload=()=>{
+      if(!frame.isConnected)return;
+      frame.contentWindow.addEventListener('hashchange',()=>{if(frame.isConnected)focusView?.(live?.focus||{})});
+      focusView?.(live?.focus||{});
+    };
+  }else{
+    body.querySelector('.live-actions')?.remove();
+    if(frame.dataset.hash!==hash){
+      frame.contentDocument?.querySelectorAll('dialog[open]').forEach(d=>d.close());
+      if(frame.contentWindow.location.pathname===url.pathname)frame.contentWindow.location.replace(url.href);
+      else frame.src=url.href;
+    }
+  }
+  frame.dataset.hash=hash;frame.title=row.title;
+  dialog.classList.add('on-air');dialog.scrollTop=0;
+  $('detail-title').textContent=f.page==='practices'?'الممارسات':row.title;
+  const actions=create('div');actions.className='live-actions';
+  updateBanner();
+  if(!$('action').hidden){
+    const a=create('a',$('action').textContent);a.href=$('action').href;a.target='_blank';a.rel='noopener';actions.append(a);
+  }
+  if(row.key==='consultation'){
+    const join=create('a','الدخول باسم الطاولة');join.href='?council=1';join.target='_blank';join.rel='noopener';actions.append(join);
+  }
+  if(actions.childElementCount)body.prepend(actions);
+  focusView=state=>{
+    const doc=frame.contentDocument;
+    if(!doc||doc.location.hash!==url.hash)return;
+    function choose(group,attr,value){
+      if(!value)return;
+      const el=doc.querySelector(group+' [data-'+attr+'="'+CSS.escape(value)+'"]');
+      if(el&&!el.matches('[aria-pressed=true],[aria-current=true],.active'))el.click();
+    }
+    if(state.page==='map'){choose('#gov-nav','gov',state.gov);choose('#gov-detail','tab',state.tab)}
+    if(state.page==='future')choose('#future','axis',state.axis);
+    if(state.page==='cooperation'){
+      choose('#cc-table-nav','cc-chapter',state.seat);choose('#cc-chapter-items','cc-open',state.topic);
+    }
+    if(state.page==='cooperation-results')choose('.lab-tables','table',state.seat);
+  };
+  focusView(f);
 }
 $('intro').onclick=()=>{openDetail('فيديو الملتقى');video('../'+material.intro.src)};
 $('register').href=window.ARRIVAL_PARTICIPANT_URL;$('council').onclick=openCouncil;
 $('follow').onclick=follow;
 $('wait-live').onclick=()=>{waiting=!waiting;updateBanner()};
 document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=+b.dataset.day;waiting=false;browsing=true;render();updateBanner()});
-dialog.addEventListener('close',()=>{following=false;focusView=null;body.replaceChildren();updateBanner()});
-document.addEventListener('visibilitychange',poll);addEventListener('online',poll);addEventListener('pageshow',poll);
-render();shared.ready.then(()=>{render();updateBanner()});poll();
+dialog.addEventListener('close',()=>{dialog.classList.remove('on-air');following=false;focusView=null;body.replaceChildren();updateBanner()});
+document.addEventListener('visibilitychange',resume);addEventListener('online',resume);addEventListener('pagehide',stop);addEventListener('pageshow',e=>{if(e.persisted)resume()});
+render();shared.ready.then(()=>{render();updateBanner()});resume();
 if(new URLSearchParams(location.search).get('council')==='1')openCouncil();
