@@ -4,7 +4,7 @@ const days = window.ForumProgramme;
 const names = ['اليوم الأول','اليوم الثاني'];
 const muscatDate = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Muscat'});
 let day = muscatDate === '2026-12-17' ? 2 : 1;
-let live = null, browsing = false, following = false, focusView = null;
+let live = null, browsing = false, following = false, waiting = false, focusView = null;
 let gates=null,room='4afd88e2-80f1-4f19-825b-b3cd5bd46a3e',offline=false;
 const api=window.ARRIVAL_SERVICE_ORIGIN;
 const wallUrl=()=>'../join.html?room='+encodeURIComponent(room)+'&wall=1';
@@ -21,7 +21,7 @@ function link(title,href) {
   const a=create('a',title);a.className='link';a.href=href;body.append(a);return a;
 }
 function openDetail(title,sync=false) {
-  following=sync;browsing=!sync;focusView=null;
+  waiting=false;following=sync;browsing=!sync;focusView=null;
   $('detail-title').textContent=title;body.replaceChildren();
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;updateBanner();
@@ -227,7 +227,11 @@ function show(row,sync=false) {
 }
 function updateBanner() {
   const row=live && slotRows(live.day).find(r=>r.key===live.key);
-  $('now').textContent=row?names[live.day-1]+' · '+row.title:offline?'تعذر الاتصال بالبث':'بانتظار بدء البث';
+  const message=row?names[live.day-1]+' · '+row.title:offline?'جار إعادة الاتصال بالبث':waiting?'ستفتح الفقرة تلقائيا عند بدء العرض':gates?'بانتظار بدء البث':'جار التحقق من البث…';
+  if($('now').textContent!==message)$('now').textContent=message;
+  $('wait-live').hidden=!!row;
+  $('wait-live').textContent=waiting?'إلغاء الانتظار':'المتابعة عند البدء';
+  $('wait-live').setAttribute('aria-pressed',String(waiting));
   document.querySelector('.broadcast').dataset.state = row ? 'live' : 'idle';
   const action = $('action');
   const target = row && ({
@@ -301,18 +305,20 @@ async function poll() {
   if(pending||document.hidden)return;
   clearTimeout(timer);pending=true;
   try{
-    const r=await fetch(api+'/api/forum-programme',{cache:'no-store',signal:AbortSignal.timeout(9000)});
+    const r=await fetch(api+'/api/forum-programme',{cache:'no-store',signal:AbortSignal.timeout(gates?9000:22000)});
     if(!r.ok)throw Error();const v=await r.json();
     const next=v.live && [1,2].includes(v.day) && slotRows(v.day).some(row=>row.key===v.key)?v:null;
     const changed=next?.day!==live?.day||next?.key!==live?.key;
     const focusChanged=JSON.stringify(next?.focus)!==JSON.stringify(live?.focus);
     const surfaceChanged=next?.focus?.page!==live?.focus?.page||next?.focus?.media!==live?.focus?.media;
     const resultsChanged=gates?.council!==v.gates?.council;
+    offline=false;
     if(JSON.stringify(gates)!==JSON.stringify(v.gates))updateGates(v.gates);
-    offline=false;live=next;
+    live=next;
     if(next&&(following||!browsing))day=next.day;
     if(changed)render();
-    if(following&&dialog.open&&live){
+    if(waiting&&live&&!dialog.open)follow();
+    else if(following&&dialog.open&&live){
       if(changed||surfaceChanged||(resultsChanged&&['consultation','outcomes','lab'].includes(live.key)))follow();
       else if(focusChanged)focusView?.(live.focus||{});
     }
@@ -326,7 +332,8 @@ function follow(){
 $('intro').onclick=()=>{openDetail('فيديو الملتقى');video('../'+material.intro.src)};
 $('register').href=window.ARRIVAL_PARTICIPANT_URL;$('council').onclick=openCouncil;
 $('follow').onclick=follow;
-document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=+b.dataset.day;browsing=true;render();updateBanner()});
+$('wait-live').onclick=()=>{waiting=!waiting;updateBanner()};
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=+b.dataset.day;waiting=false;browsing=true;render();updateBanner()});
 dialog.addEventListener('close',()=>{following=false;focusView=null;body.replaceChildren();updateBanner()});
 document.addEventListener('visibilitychange',poll);addEventListener('online',poll);addEventListener('pageshow',poll);
 render();shared.ready.then(()=>{render();updateBanner()});poll();

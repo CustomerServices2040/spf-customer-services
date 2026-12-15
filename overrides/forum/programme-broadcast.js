@@ -10,7 +10,7 @@
   }
   const token=sessionStorage.getItem(storageKey);
   if(!token)return;
-  let slot,sending=false,retry=0,stopped=false;
+  let slot,sending=false,retry=0,stopped=false,connected=false;
   const find=s=>document.querySelector(s);
   function badge(text,good){
     const owner=find('.now-slot');
@@ -47,14 +47,14 @@
     const current=slot;
     try{
       const res=await fetch(window.ARRIVAL_SERVICE_ORIGIN+'/api/forum-programme',{
-        method:'POST',headers:{'Content-Type':'text/plain'},credentials:'omit',body:JSON.stringify({...current,token}),signal:AbortSignal.timeout(7000)
+        method:'POST',headers:{'Content-Type':'text/plain'},credentials:'omit',body:JSON.stringify({...current,token}),signal:AbortSignal.timeout(connected?7000:22000)
       });
       if(res.status===403){
         stopped=true;sessionStorage.removeItem(storageKey);
         badge('انتهى البث · افتحه من الإدارة',false);return
       }
       if(!res.ok)throw Error();
-      badge('● بث مباشر',true);
+      connected=true;badge('● بث مباشر',true);
     }catch{badge('جار إعادة الاتصال بالبث',false);retry=setTimeout(publish,2500)}
     finally{sending=false;if(current!==slot)publish()}
   }
