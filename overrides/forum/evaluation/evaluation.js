@@ -10,8 +10,12 @@
   async function checkRevision(){
     const response=await fetch(new URL('/api/forum-evaluations',window.ARRIVAL_SERVICE_ORIGIN),{cache:'no-store',signal:AbortSignal.timeout(7000)});
     if(!response.ok)throw Error();
-    const current=(await response.json()).revision||0;
-    if(current===revision)return true;
+    const data=await response.json();
+    const open=data.days.includes(day);
+    $('availability').hidden=open||received;
+    $('availability').textContent=open?'':'تقييم هذا اليوم مغلق حاليا. يمكنك الاحتفاظ بالإجابات هنا حتى يفتح الميسر الاستقبال.';
+    const current=data.revision||0;
+    if(current===revision)return open;
     revision=current;
     try{sessionStorage.setItem(baseKey+'-revision',current)}catch{}
     id=crypto.randomUUID();received=false;
@@ -72,7 +76,8 @@
     label.append(el('small',' (اختياري)'),input);$('prompts').append(label);
   });
   function fields(){return Object.fromEntries(new FormData($('survey')));}
-  function done(){received=true;$('survey').hidden=true;$('received').hidden=false;$('received').focus();}
+  setInterval(()=>{if(!document.hidden&&!received)checkRevision().catch(()=>{})},12000);
+  function done(){$('availability').hidden=true;received=true;$('survey').hidden=true;$('received').hidden=false;$('received').focus();}
   if(draft.received)done();
   else save({id,fields:fields()});
   $('survey').oninput=()=>save({id,fields:fields()});
@@ -82,10 +87,11 @@
     const payload={id,day,revision,attendance:f.attendance||null,scores:data.ratings.map((_,i)=>f['q'+i]==='na'?null:Number(f['q'+i])),comments:data.prompts.map((_,i)=>f['comment'+i].trim())};
     $('submit').disabled=true;$('status').textContent='جارٍ إرسال التقييم…';
     try{
-      if(!await checkRevision())return;
+      if(!await checkRevision()){if(!$('availability').hidden)$('status').textContent='التقييم مغلق حاليا. بقيت إجاباتك محفوظة على هذه الصفحة.';return}
       const url=new URL('/api/forum-evaluations',window.ARRIVAL_SERVICE_ORIGIN);
       const res=await fetch(url,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});
       const result=await res.json();
+      if(res.status===409){$('status').textContent=result.detail||'تغيرت حالة الاستمارة. أعد المحاولة.';return}
       if(!res.ok || result.received!==true || result.id!==id)throw Error();
       save({id,received:true});done();
     }catch{$('status').textContent='تعذر تأكيد استلام التقييم. بقيت إجاباتك في هذه الصفحة، ويمكنك إعادة الإرسال.';}

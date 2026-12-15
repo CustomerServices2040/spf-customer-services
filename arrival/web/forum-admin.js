@@ -22,6 +22,8 @@
     $('roster').hidden=$('feedback-export').hidden=role!=='organizer';
     $('arrival-state').textContent=arrival?'التسجيل مفتوح':'التسجيل مغلق';gate('arrival',arrival,'تسجيل الوصول');
     $('pride-state').textContent=room?(room.accepting?'الجدار يستقبل الإجابات':'استقبال الإجابات مغلق'):'تعذر التحقق من الجلسة';
+    if(room)$('pride-state').textContent+=' · '+room.count+' من '+room.capacity;
+    $('initial-note').textContent=s.reveal?'ألغ التحديث العاجل للعودة إلى المرحلة الأولية':s.finalOpen?'أغلق استقبال الخطط النهائية أولا':'خطط أولية مستلمة · '+data.plans.filter(p=>p.phase==='initial').length+' من 6';
     gate('pride',!!room?.accepting,'استقبال الإجابات');$('pride').disabled=!room;
     $('final-state').textContent=s.finalCount+' من ٦ خطط مستلمة · '+(s.finalOpen?'الاستقبال مفتوح':'الاستقبال مغلق');
     gate('final',s.finalOpen,'استقبال الخطط النهائية');gate('initial',s.initialOpen,'استقبال الخطط الأولية');
@@ -64,9 +66,14 @@
     catch(e){$('notice').textContent=e.message;if(e.status===401)signedOut()}
     finally{busy=false;$('controls').inert=false}
   }
+  $('openPanel').addEventListener('click',()=>refresh().catch(e=>{$('notice').textContent=e.message}));
+  $('council-start').onclick=()=>perform(async()=>{
+    const {id,key}=await api('/api/admin/council',{});
+    location.assign('https://customerservices2040.github.io/spf-customer-services/legacy/forum/?council='+id+'&seat=host#cooperation~'+key);
+  });
   $('start-programme').onclick = () => perform(async () => {
     const {token} = await api('/api/admin/programme-start', {});
-    location.assign('https://customerservices2040.github.io/spf-customer-services/legacy/forum/#broadcast=' + encodeURIComponent(token));
+    location.assign('https://customerservices2040.github.io/spf-customer-services/legacy/forum/?day='+(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Muscat'})==='2026-12-17'?2:1)+'#broadcast=' + encodeURIComponent(token));
   });
   const resetScope=$('reset-scope');
   resetScope.onchange=()=>{$('clear-submissions').disabled=!resetScope.value};
@@ -88,7 +95,7 @@
   $('restart').onclick=()=>{if(confirm('إعادة المؤقت إلى ٣٠ دقيقة؟'))perform(()=>command('restart'))};
   $('reveal').onclick=()=>{const action=data.state.reveal?'cancel-reveal':'reveal';perform(()=>command(action))};
   for(const day of [1,2])$('eval'+day).onclick=()=>perform(()=>api('/api/admin/feedback-gate',{day,open:!days.includes(day)}));
-  async function enter(session){if(session.role==='reception'){location.replace('/admin');return}role=session.role;csrf=session.csrf;await refresh()}
+  async function enter(session){if(session.role==='reception'){location.replace('/admin');return}role=session.role;csrf=session.csrf;await refresh();if(location.search==='?council=1')$('council-start').click()}
   $('login').onsubmit=async e=>{e.preventDefault();try{const s=await api('/api/login',Object.fromEntries(new FormData(e.target)));e.target.reset();await enter(s);$('notice').textContent=''}catch(err){$('notice').textContent=err.message}};
   $('logout').onclick=async()=>{try{await api('/api/logout',{});signedOut();$('notice').textContent='تم تسجيل الخروج'}catch(e){$('notice').textContent=e.message}};
   api('/api/admin/session').then(enter).catch(()=>signedOut());

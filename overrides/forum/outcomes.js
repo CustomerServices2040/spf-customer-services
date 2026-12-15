@@ -70,13 +70,26 @@
   window.ForumOutcomeDeck=deck;
   const root=document.getElementById('solution-book');if(!root||!data)return;
   const chapters=data.chapters.filter(c=>c.key!=='all');
+  let announced=null;
+  async function syncResults(){
+    if(document.hidden || new URLSearchParams(location.search).get('seat')==='screen')return;
+    try{
+      const r=await fetch(window.ARRIVAL_SERVICE_ORIGIN+'/api/forum-council',{cache:'no-store',signal:AbortSignal.timeout(8500)});
+      if(!r.ok)return;
+      const value=await r.json(),next=value.published?value:null;
+      if(announced?.id!==next?.id){announced=next;draw()}
+    }catch{}
+  }
+  document.addEventListener('visibilitychange',syncResults);
+  setInterval(()=>{if(document.querySelector('#cooperation-results.active'))syncResults()},9000);
+  syncResults();
   function draw(){
     const active=root.querySelector('[aria-pressed="true"]')?.dataset.table;
     const rows=key=>data.records.filter(r=>r.chapter===key||r.chapter==='all').map(src=>
-      Object.fromEntries(Object.entries(src).map(([k,v])=>[k,typeof v==='string'?value(src,k):v])));
+      ({...Object.fromEntries(Object.entries(src).map(([k,v])=>[k,typeof v==='string'?value(src,k):v])),...announced?.tables?.[key]?.entries?.[src.id]?.changes}));
     const view=deck(root,chapters,rows,r=>{
       const agreed=window.ForumEditor?.value('outcomes.'+r.id+'.agreement','');
-      return {edit:true,agreed:agreed==='بانتظار توثيق الاتفاق'?'':agreed};
+      return {approved:!!announced,edit:true,agreed:agreed==='بانتظار توثيق الاتفاق'?'':agreed};
     });
     view.select(chapters.find(c=>c.key===active)||chapters[0]);
     window.ForumEditor?.prepare();

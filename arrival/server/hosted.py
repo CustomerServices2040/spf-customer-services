@@ -20,6 +20,19 @@ if __name__ == '__main__':
                     db.execute('INSERT INTO participants(id,source_key,name,nickname,division,governorate,phone,day1,day2,version) VALUES(?,?,?,?,?,?,?,?,?,?)',r)
                 db.execute('INSERT INTO users VALUES(?,?,?)',(data['username'],data['password_hash'],'organizer'))
                 db.execute("INSERT INTO settings VALUES('bootstrap_done','true')")
+    from .core import local_date
+    store=Store(os.environ['ARRIVAL_DB'])
+    with store.db(True) as db:
+        if local_date()<'2026-12-16' and db.execute("INSERT OR IGNORE INTO settings VALUES('forum_prep_dec16','1')").rowcount:
+            for key in ('pride_wall_accepting','evaluation_open_1','evaluation_open_2'):
+                db.execute("INSERT OR REPLACE INTO settings VALUES(?, 'false')",(key,))
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sabla_state'").fetchone():
+                row=db.execute('SELECT payload FROM sabla_state WHERE id=1').fetchone()
+                if row:
+                    state=json.loads(row[0])
+                    state.update(initialOpen=False,finalOpen=False,stage=0,reveal=False,revealedAt=0,running=False,end=0,remaining=1800)
+                    db.execute('UPDATE sabla_state SET payload=? WHERE id=1',(json.dumps(state),))
+            store.audit(db,'system','prepare_dec16_gates')
     os.environ['PUBLIC_ORIGIN']=origin
     os.environ['WHATSAPP_ENABLED']='false'
     uvicorn.run('arrival.server.run:app',host='0.0.0.0',port=int(os.getenv('PORT','10000')),proxy_headers=False)

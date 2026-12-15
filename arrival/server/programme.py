@@ -2,6 +2,7 @@
 import hashlib
 import json
 import secrets
+from .council import status
 import time
 from fastapi import HTTPException, Request
 
@@ -29,9 +30,10 @@ def install(app, store, auth):
     def current():
         with store.db() as db:
             state = load(db)
+            gates = status(db)
         if time.time() - state.get('updated', 0) > 120 or time.time() >= state.get('expires', 0):
-            return {'live': False}
-        return {'live': True, 'day': state['day'], 'key': state['key']}
+            return {'live': False, 'gates':gates}
+        return {'live': True, 'day': state['day'], 'key': state['key'], 'focus':state.get('focus',{}), 'gates':gates}
 
     @app.post('/api/forum-programme')
     async def publish(req: Request):
@@ -47,6 +49,10 @@ def install(app, store, auth):
             state = load(db)
             if state.get('expires', 0) <= time.time() or not secrets.compare_digest(digest, state.get('digest', '')):
                 raise HTTPException(403, 'انتهت جلسة البث')
-            state.update(day=body['day'], key=body['key'], updated=time.time())
+            focus=body.get('focus',{})
+            if not isinstance(focus,dict):focus={}
+            allowed={'page','gov','axis','topic','seat','slide','tab','media'}
+            focus={k:v for k,v in focus.items() if k in allowed and isinstance(v,str) and re.fullmatch('[a-zA-Z0-9_-]{1,40}',v)}
+            state.update(focus=focus,day=body['day'], key=body['key'], updated=time.time())
             save(db, state)
         return {'ok': True}

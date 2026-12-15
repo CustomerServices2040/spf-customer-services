@@ -9,6 +9,10 @@ PATH = '/api/forum-evaluations'
 FORUM_ORIGIN = 'https://customerservices2040.github.io'
 
 
+def evaluation_open(db,day):
+    row=db.execute('SELECT value FROM settings WHERE key=?',('evaluation_open_'+str(day),)).fetchone()
+    return not row or row[0]=='true'
+
 def install(app, store, auth, throttle):
     @app.options(PATH)
     def preflight(req: Request):
@@ -20,10 +24,6 @@ def install(app, store, auth, throttle):
             'Access-Control-Allow-Methods': 'POST',
             'Access-Control-Allow-Headers': 'Content-Type',
         })
-
-    def accepting(db,day):
-        row=db.execute('SELECT value FROM settings WHERE key=?',('evaluation_open_'+str(day),)).fetchone()
-        return not row or row[0]=='true'
 
     @app.post('/api/admin/feedback-gate')
     def set_gate(req:Request, body:dict):
@@ -37,7 +37,7 @@ def install(app, store, auth, throttle):
     @app.get(PATH)
     def status():
         with store.db() as db:
-            days=[day for day in (1,2) if accepting(db,day)]
+            days=[day for day in (1,2) if evaluation_open(db,day)]
             return {'days':days,'accepting':bool(days),'revision':participation_revision(db,'evaluations')}
 
     @app.post(PATH)
@@ -68,7 +68,7 @@ def install(app, store, auth, throttle):
             row = (json.dumps(scores), json.dumps(comments, ensure_ascii=False), attendance)
             if old and tuple(old) != row:
                 raise HTTPException(409, 'سبق استلام هذا التقييم')
-            if not old and not accepting(db,day):raise HTTPException(409,'استقبال تقييم هذا اليوم مغلق')
+            if not old and not evaluation_open(db,day):raise HTTPException(409,'استقبال تقييم هذا اليوم مغلق')
             if not old:
                 db.execute('INSERT INTO forum_evaluations(day,id,scores,comments,attendance) VALUES(?,?,?,?,?)',
                            (day,response_id,*row))

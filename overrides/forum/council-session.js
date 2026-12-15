@@ -25,30 +25,30 @@
   const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
   const localKey=(id,seat)=>prefix+id+':'+seat;
   const target=(id,seat,key='')=>{const u=new URL(location.href);u.search='';u.searchParams.set('council',id);u.searchParams.set('seat',seat);u.hash=(seat==='screen'?'cooperation-results':'cooperation')+(key?'~'+key:'');return u.href;};
-  const endpoint=id=>(window.FORUM_API_BASE||'')+'/api/council?id='+encodeURIComponent(id);
+  const endpoint=id=>window.ARRIVAL_SERVICE_ORIGIN+'/api/forum-council?id='+encodeURIComponent(id);
   async function request(id,key,body){
     const headers={Authorization:'Bearer '+key};
     if(body)headers['Content-Type']='application/json';
-    const res=await fetch(endpoint(id),{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+    const res=await fetch(endpoint(id),{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(16000)});
     const data=await res.json().catch(()=>({}));
-    if(!res.ok||!data.role)throw Error(data.error||'تعذر الاتصال بالجلسة. حاول مجددا.');
+    if(!res.ok||!data.role)throw Error(data.detail||data.error||'تعذر الاتصال بالجلسة. حاول مجددا.');
     return data;
   }
   if(!room){
     const controls=section.querySelector('.cc-room-tools');
     if(!controls)return;
-    const previous=localStorage.getItem(prefix+'latest');
-    const placeholder=document.querySelector('.cc-results-placeholder');if(previous&&localStorage.getItem(localKey(previous,'host'))&&placeholder){placeholder.append(button('فتح مخرجات الجلسة الحالية',async()=>location.assign(target(previous,'screen',await hash(localStorage.getItem(localKey(previous,'host'))+':screen'))),'cws-primary'));}
-
+    if(document.documentElement.classList.contains('participant-reader'))return;
     const start=button('بدء جلسة الطاولات',async()=>{
       start.disabled=true;
-      if(previous&&localStorage.getItem(localKey(previous,'host'))){location.assign(target(previous,'host'));return;}
-      const id=crypto.randomUUID(), key=await hash(crypto.randomUUID()+crypto.randomUUID());
+      const admin=window.ARRIVAL_SERVICE_ORIGIN+'/forum-admin?council=1';
       try{
-        const created=await request(id,key,{action:'create',layoutVersion,chapters:seed.chapters.map(({key,name,members})=>({key,name,members})),topics:seed.records.map(({id,chapter})=>({id,chapter}))});
-        if(!compatible(created))throw Error('خدمة الجلسات ما زالت تستخدم توزيع الطاولات القديم. يلزم تحديث الخدمة المركزية قبل إرسال الردود.');
-        localStorage.setItem(localKey(id,'host'),key);localStorage.setItem(prefix+'latest',id);
-        location.assign(target(id,'host'));
+        const token=sessionStorage.getItem('forum-programme-publisher');
+        if(!token){location.assign(admin);return}
+        const res=await fetch(window.ARRIVAL_SERVICE_ORIGIN+'/api/forum-council',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'launch',token}),signal:AbortSignal.timeout(12000)});
+        if(res.status===403){location.assign(admin);return}
+        const data=await res.json();
+        if(!res.ok||!data.key)throw Error(data.detail||'تعذر فتح الجلسة');
+        location.assign(target(data.id,'host',data.key));
       }catch(e){start.disabled=false;feedback.textContent=e.message;}
     });
     const feedback=el('span');feedback.setAttribute('role','alert');start.className='cc-primary';if(ui)start.prepend(ui.icon('people'));controls.append(start,feedback);return;
@@ -69,18 +69,22 @@
   const links=new Map();
   const launch=el('dialog',null,'cws-dialog');shell.append(launch);
   async function share(){
-    launch.replaceChildren(el('h2','روابط الطاولات والشاشة'));
+    launch.replaceChildren(el('h2','روابط الطاولات والشاشة'),el('p','أعط ممثل كل طاولة رمزها فقط. يختار مجلس المشورة من الدليل ويدخل الرمز لإرسال الردود.'));
     for(const c of [...tables,{key:'screen',name:'الشاشة الرئيسية'}]){
       if(!links.has(c.key))links.set(c.key,target(room,c.key,await hash(key+':'+c.key)));
       const url=links.get(c.key),row=el('div',null,'cws-share'),a=el('a',c.key==='screen'?c.name:'طاولة '+c.key+' · '+c.name);
       a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-      row.append(a,button('نسخ الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='تم النسخ';}catch{const t=el('input');t.readOnly=true;t.value=url;row.append(t);t.select();}}));launch.append(row);
+      row.append(a);
+      if(c.key!=='screen'&&state?.codes){const code=el('bdi',state.codes[c.key],'seat-code');code.dir='ltr';row.append(code)}
+      row.append(button('نسخ الرابط',async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent='تم النسخ';}catch{const t=el('input');t.readOnly=true;t.value=url;row.append(t);t.select();}}));launch.append(row);
     }
     launch.append(button('إغلاق',()=>launch.close()));launch.showModal();
   }
   if(role==='host'){actions.append(button('روابط الطاولات والشاشة',share));actions.append(button('تصدير ردود الطاولات',()=>{if(!state)return;const report=tables.map(c=>({table:c.name,approved:state.tables[c.key].approved,topics:topics(c.key).map(r=>({id:r.id,original:r,decision:entry(c.key,r.id)?(Object.keys(entry(c.key,r.id).changes).length?'modified':'agreed'):'pending',submitted:entry(c.key,r.id)?merged(c.key,r):null}))}));const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='council-responses.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));}
   if(role==='screen')actions.append(button('ملء الشاشة',()=>document.fullscreenElement?document.exitFullscreen():shell.requestFullscreen()));
-  const home=el('a','العودة إلى المجلس');home.href=location.pathname+'#cooperation';actions.append(home);
+  const guest=tables.some(c=>c.key===role);
+  if(guest)document.documentElement.classList.add('council-guest');
+  const home=el('a',guest?'العودة إلى دليل المشارك':'العودة إلى المجلس');home.href=guest?'attend/':location.pathname+'?day=1#cooperation';actions.append(home);
   async function refresh(){
     if(!key){announce('افتح رابط الطاولة أو الشاشة كاملا من الميسر.');return;}
     if(loading||busy)return;
@@ -88,8 +92,8 @@
     try{
       const next=await request(room,key);
       if(next.role!==role)throw Error('افتح الرابط المخصص لدورك.');
-      if(!compatible(next))throw Error('هذه الجلسة لا تدعم توزيع الطاولات الست. يلزم تحديث خدمة الجلسات المركزية.');
-      if(!state||next.revision>state.revision){state=next;if(!editing)draw();}
+      if(next.layoutVersion!==layoutVersion||(role==='host'&&!compatible(next))||(tables.some(c=>c.key===role)&&!next.tables[role]))throw Error('هذه الجلسة لا تدعم توزيع الطاولات الست. يلزم تحديث خدمة الجلسات المركزية.');
+      if(!state||next.revision>state.revision){const redraw=!state||!guest||next.published!==state.published||state.tables[role].version!==next.tables[role].version;state=next;if(!editing&&redraw)draw()}
       if(notice.dataset.failed){delete notice.dataset.failed;announce('عاد الاتصال بالجلسة.');}
     }catch(e){announce(e.message);notice.dataset.failed='true';}
     finally{loading=false;}
@@ -106,7 +110,7 @@
     const nav=el('nav',null,'cws-seats');nav.setAttribute('aria-label','طاولات المجلس');
     for(const c of tables){
       const t=state.tables[c.key],b=button('',()=>{activeSeat=c.key;activeId=null;draw();});
-      b.setAttribute('aria-current',String(activeSeat===c.key));b.append(el('bdi',c.key.padStart(2,'0'),'cc-table-no'),el('strong',c.name),el('span',c.members||'','cc-table-members'),el('small',t.approved?'معتمدة':count(c.key)+' مرسل'));nav.append(b);
+      b.dataset.seat=c.key;b.setAttribute('aria-current',String(activeSeat===c.key));b.append(el('bdi',c.key.padStart(2,'0'),'cc-table-no'),el('strong',c.name),el('span',c.members||'','cc-table-members'),el('small',t.approved?'معتمدة':count(c.key)+' مرسل'));nav.append(b);
     }
     body.append(nav);
   }
@@ -152,13 +156,13 @@
       const commonText=c=>Object.keys(labels).map(f=>String(merged(c.key,common)[f]||'').trim());
       const divergent=tables.every(c=>state.tables[c.key].approved) && new Set(tables.map(c=>JSON.stringify(commonText(c)))).size>1;
       if(divergent)body.append(el('p','تختلف الصياغات المعتمدة للمحور المشترك. أعد فتح الطاولات المعنية لتوحيد الصياغة قبل العرض.','cws-notice'));
-      const publish=button(state.published?'تم العرض على الشاشة':'عرض المحاور المعتمدة على الشاشة',()=>change({action:'publish',version:state.revision},'أرسلت المحاور المعتمدة إلى الشاشة.'),'cws-primary');publish.dataset.publish='';publish.disabled=state.published||divergent||!tables.every(c=>state.tables[c.key].approved);actions.prepend(publish);if(state.published){const restart=button('بدء جلسة جديدة',()=>{if(confirm('بدء جلسة جديدة؟ احتفظ بروابط الجلسة السابقة أو صدّر ردودها قبل المتابعة.')){localStorage.removeItem(prefix+'latest');location.assign(location.pathname+'#cooperation');}});restart.dataset.publish='';actions.prepend(restart);const view=button('فتح فقرة مختبر الحلول',async()=>location.assign(target(room,'screen',await hash(key+':screen'))),'cws-primary');view.dataset.publish='';actions.prepend(view);}
+      const publish=button(state.published?'تم العرض على الشاشة':'عرض المحاور المعتمدة على الشاشة',()=>change({action:'publish',version:state.revision},'أرسلت المحاور المعتمدة إلى الشاشة.'),'cws-primary');publish.dataset.publish='';publish.disabled=state.published||divergent||!tables.every(c=>state.tables[c.key].approved);actions.prepend(publish);if(state.published){const restart=button('بدء جلسة جديدة',async()=>{if(confirm('بدء جلسة جديدة؟ احتفظ بروابط الجلسة السابقة أو صدّر ردودها قبل المتابعة.')){try{const result=await request(room,key,{action:'restart',version:state.revision});location.assign(target(result.id,'host',result.key))}catch(e){announce(e.message)}}});restart.dataset.publish='';actions.prepend(restart);const view=button('فتح فقرة مختبر الحلول',async()=>location.assign(target(room,'screen',await hash(key+':screen'))),'cws-primary');view.dataset.publish='';actions.prepend(view);}
     }
     const assigned=topics(seat),r=assigned.find(r=>r.id===activeId)||assigned.find(r=>!entry(seat,r.id))||assigned[0];activeId=r.id;
     const layout=el('div',null,'cws-layout'),side=el('nav',null,'cws-list'),main=el('section',null,'cws-topic');
     side.setAttribute('aria-label','محاور الطاولة');side.append(el('h2',tableName(seat)),el('small',t.approved?'اعتمد الميسر محاور الطاولة':count(seat)+' محور مرسل'));
     for(const record of assigned){
-      const item=entry(seat,record.id),b=button('',()=>{activeId=record.id;draw();});b.setAttribute('aria-current',String(r.id===record.id));
+      const item=entry(seat,record.id),b=button('',()=>{activeId=record.id;draw();});b.dataset.topic=record.id;b.setAttribute('aria-current',String(r.id===record.id));
       b.append(el('small',ref(record)+' · '+(item?(t.approved?'معتمد':Object.keys(item.changes).length?'تعديل مرسل':'موافقة مرسلة'):'بانتظار القرار')),el('span',merged(seat,record).axis));side.append(b);
     }
     const m=merged(seat,r), item=entry(seat,r.id);

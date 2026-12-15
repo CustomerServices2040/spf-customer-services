@@ -8,13 +8,24 @@
     return (await response.json()).revision;
   }
   const version=await revision().catch(()=>String(Date.now()));
-  for(const placeholder of document.querySelectorAll('script[data-src]')){
+  const scripts=[...document.querySelectorAll('script[data-src]')];
+  for(const placeholder of scripts){
+    const src=new URL(placeholder.dataset.src,document.baseURI);
+    src.searchParams.set('v',version);
+    const preload=document.createElement('link');preload.rel='preload';preload.as='script';preload.href=src.href;document.head.append(preload);
+  }
+  for(const placeholder of scripts){
     const src=new URL(placeholder.dataset.src,document.baseURI);
     src.searchParams.set('v',version);
     const script=document.createElement('script');
     script.src=src.href;
     await new Promise((resolve,reject)=>{
-      script.onload=resolve;script.onerror=reject;document.body.append(script);
+      script.onload=resolve;
+      script.onerror=()=>{
+        const again=document.createElement('script');src.searchParams.set('retry','1');
+        again.onload=resolve;again.onerror=reject;again.src=src.href;document.body.append(again);
+      };
+      document.body.append(script);
     });
   }
   async function refresh(){

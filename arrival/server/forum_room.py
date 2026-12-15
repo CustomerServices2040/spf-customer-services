@@ -38,7 +38,7 @@ def install(app, store, auth, throttle):
     @app.get('/api/admin/forum-room/status')
     def current(req:Request):
         if req.url.path.startswith('/api/admin/'):auth(req,'organizer')
-        with store.db() as db:return {'id':wall_id(db),'accepting':accepting(db),'native':True}
+        with store.db() as db:return {'id':wall_id(db),'accepting':accepting(db),'native':True,'capacity':100,'count':db.execute('SELECT COUNT(*) FROM pride_answers WHERE room=?',(wall_id(db),)).fetchone()[0]}
 
     @app.post('/api/admin/forum-room/start')
     def start(req:Request,body:dict):
@@ -90,7 +90,7 @@ def install(app, store, auth, throttle):
             if body.get('revision',0)!=participation_revision(db,'pride'):
                 raise HTTPException(409,'تمت تهيئة الجدار. حدث الصفحة وأعد المشاركة.')
             old=db.execute('SELECT 1 FROM pride_answers WHERE room=? AND participant=?',(room,participant)).fetchone()
-            if not old and db.execute('SELECT COUNT(*) FROM pride_answers WHERE room=?',(room,)).fetchone()[0]>=50:
+            if not old and db.execute('SELECT COUNT(*) FROM pride_answers WHERE room=?',(room,)).fetchone()[0]>=100:
                 raise HTTPException(409,'اكتمل عدد المشاركات المتاحة')
             db.execute('INSERT INTO pride_answers(room,participant,answer) VALUES(?,?,?) ON CONFLICT(room,participant) DO UPDATE SET answer=excluded.answer',(room,participant,answer.strip()))
         return {'received':True}
@@ -132,8 +132,15 @@ def install(app, store, auth, throttle):
         from openpyxl.utils import get_column_letter
         w=Workbook();sheet=w.active
         if kind=='arrival':
-            title='الحضور المسجل';headers=['الاسم','التقسيم الإداري','المحافظة','وقت الوصول بتوقيت عمان']
-            rows=[[r['name'],r['division'],r['governorate'],r['arrived_at']] for r in store.roster() if r['arrived_at']]
+            from .core import local_date
+            title='حضور '+local_date();headers=['الاسم','التقسيم الإداري','المحافظة','وقت الوصول بتوقيت عمان']
+            def attendance(day):
+                return [[r['name'],r['division'],r['governorate'],r['arrived_at']] for r in store.roster(day) if r['arrived_at']]
+            rows=attendance(local_date())
+            for day in store.attendance_days():
+                if day==local_date():continue
+                other=w.create_sheet('حضور '+day);other.append(headers)
+                for record in attendance(day):other.append(record)
         elif kind=='pride':
             title='إجابات الجدار';headers=['الإجابة','وقت المشاركة بتوقيت عمان']
             with store.db() as db:rows=[list(r) for r in db.execute('SELECT answer,created FROM pride_answers WHERE room=? ORDER BY rowid',(wall_id(db),))]

@@ -37,6 +37,9 @@ def normalize_phone(value, allow_empty=False):
 def now():return datetime.now(timezone.utc).isoformat()
 def oman(value):return datetime.fromisoformat(value).astimezone(ZoneInfo('Asia/Muscat')).isoformat() if value else None
 
+def local_date():
+    return oman(now())[:10]
+
 def password_hash(value,salt=None):
     salt=salt or secrets.token_hex(16)
     return salt+':'+hashlib.scrypt(value.encode(),salt=salt.encode(),n=16384,r=8,p=1).hex()
@@ -54,6 +57,17 @@ class Store:
         with self.db() as db:
             db.executescript(SCHEMA)
             if 'callback_token' not in [r[1] for r in db.execute('PRAGMA table_info(outbox)')]:db.execute('ALTER TABLE outbox ADD COLUMN callback_token TEXT')
+        # Keep the original records intact. Import each historic check-in once.
+        with self.db(True) as db:
+            db.execute('''CREATE TABLE IF NOT EXISTS daily_arrivals(
+                participant_id TEXT NOT NULL REFERENCES participants(id),local_day TEXT NOT NULL,
+                arrived_at TEXT NOT NULL, source TEXT NOT NULL, actor TEXT NOT NULL,
+                consent INTEGER NOT NULL, PRIMARY KEY(participant_id,local_day))''')
+            if not db.execute("SELECT 1 FROM settings WHERE key='arrival_days_v1'").fetchone():
+                for row in db.execute('SELECT * FROM arrivals'):
+                    db.execute('INSERT INTO daily_arrivals VALUES(?,?,?,?,?,?)',
+                        (row['participant_id'],oman(row['arrived_at'])[:10],row['arrived_at'],row['source'],row['actor'],row['consent']))
+                db.execute("INSERT INTO settings VALUES ('arrival_days_v1','1')")
         os.chmod(self.path,0o600)
     @contextmanager
     def db(self,write=False):
@@ -85,7 +99,7 @@ class Store:
                 # An arrival phone is locked: pending message recipient must never drift.
                 old=db.execute('SELECT * FROM participants WHERE id=?',(pid,)).fetchone()
                 if not old:raise ValueError('المشارك غير موجود')
-                if db.execute('SELECT 1 FROM arrivals WHERE participant_id=?',(pid,)).fetchone() and old['phone']!=values[4]:raise ValueError('لا يمكن تغيير رقم الهاتف بعد تسجيل الوصول')
+                if db.execute('SELECT 1 FROM daily_arrivals WHERE participant_id=?',(pid,)).fetchone() and old['phone']!=values[4]:raise ValueError('لا يمكن تغيير رقم الهاتف بعد تسجيل الوصول')
                 cur=db.execute('UPDATE participants SET '+','.join(k+'=?' for k in fields)+',version=version+1 WHERE id=? AND version=?',values+[pid,version])
                 if cur.rowcount!=1:raise ValueError('تغير السجل لدى مستخدم آخر. أعد تحميله قبل الحفظ')
             else:
@@ -100,15 +114,19 @@ class Store:
             if db.execute("SELECT value FROM settings WHERE key='open'").fetchone()[0]!='true' or float(db.execute("SELECT value FROM settings WHERE key='close_at'").fetchone()[0])<=time.time():raise ValueError('تسجيل الوصول مغلق حاليا. يرجى مراجعة فريق الاستقبال')
             p=db.execute('SELECT * FROM participants WHERE id=?',(pid,)).fetchone()
             if not p:raise ValueError('المشارك غير موجود')
-            existing=db.execute('SELECT * FROM arrivals WHERE participant_id=?',(pid,)).fetchone()
+            t=now(); day=oman(t)[:10]
+            existing=db.execute('SELECT * FROM daily_arrivals WHERE participant_id=? AND local_day=?',(pid,day)).fetchone()
             if existing:return {'duplicate':True,'arrived_at':oman(existing['arrived_at']),'name':p['nickname'] or p['name']}
-            t=now();db.execute('INSERT INTO arrivals VALUES(?,?,?,?,?)',(pid,t,source,actor,int(consent)))
-            if consent and p['phone']:db.execute('INSERT INTO outbox(id,participant_id,status,updated_at) VALUES(?,?,?,?)',(secrets.token_urlsafe(16),pid,'pending',time.time()))
+            db.execute('INSERT INTO daily_arrivals VALUES(?,?,?,?,?,?)',(pid,day,t,source,actor,int(consent)))
+            if consent and p['phone']:db.execute('INSERT OR IGNORE INTO outbox(id,participant_id,status,updated_at) VALUES(?,?,?,?)',(secrets.token_urlsafe(16),pid,'pending',time.time()))
             self.audit(db,actor,'arrived',pid)
             return {'duplicate':False,'arrived_at':oman(t),'name':p['nickname'] or p['name']}
-    def roster(self):
+    def attendance_days(self):
         with self.db() as db:
-            rows=[dict(r) for r in db.execute('SELECT p.*,a.arrived_at,a.source,a.consent,o.status AS message_status,o.id AS message_id,o.error AS message_error FROM participants p LEFT JOIN arrivals a ON a.participant_id=p.id LEFT JOIN outbox o ON o.participant_id=p.id ORDER BY a.arrived_at DESC,p.rowid')]
+            return sorted({local_date(),'2026-12-16','2026-12-17'} | {r[0] for r in db.execute('SELECT DISTINCT local_day FROM daily_arrivals')})
+    def roster(self,day=None):
+        with self.db() as db:
+            rows=[dict(r) for r in db.execute('SELECT p.*,a.arrived_at,a.source,a.consent,o.status AS message_status,o.id AS message_id,o.error AS message_error FROM participants p LEFT JOIN daily_arrivals a ON a.participant_id=p.id AND a.local_day=? LEFT JOIN outbox o ON o.participant_id=p.id ORDER BY a.arrived_at DESC,p.rowid',(day or local_date(),))]
         for r in rows:r['arrived_at']=oman(r['arrived_at'])
         return rows
     def claim_message(self):

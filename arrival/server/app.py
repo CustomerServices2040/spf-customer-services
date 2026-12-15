@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from .core import Store, normalize_phone, password_hash, verify_password, oman
+from .core import Store, normalize_phone, password_hash, verify_password, oman, local_date
 from . import evaluations
 from .meta import Meta, DeliveryError
 
@@ -32,12 +32,12 @@ def create_app(db_path=None,demo=False,provider=None):
         if request.method in ('POST','PUT','PATCH','DELETE'):
             origin=request.headers.get('origin')
             expected=os.getenv('PUBLIC_ORIGIN',str(request.base_url).rstrip('/'))
-            survey_origin=(request.url.path in (evaluations.PATH, '/api/forum-programme', '/api/forum-sabla') or request.url.path.startswith('/api/forum-pride/')) and origin==evaluations.FORUM_ORIGIN
+            survey_origin=(request.url.path in (evaluations.PATH, '/api/forum-council', '/api/forum-programme', '/api/forum-sabla') or request.url.path.startswith('/api/forum-pride/')) and origin==evaluations.FORUM_ORIGIN
             if origin and origin!=expected and not survey_origin:return JSONResponse({'detail':'مصدر الطلب غير معتمد'},403)
             length=int(request.headers.get('content-length','0'))
-            if length>20000:return JSONResponse({'detail':'الطلب أكبر من الحد المسموح'},413)
+            if length>(100000 if request.url.path=='/api/forum-council' else 24576):return JSONResponse({'detail':'الطلب أكبر من الحد المسموح'},413)
         response=await call_next(request)
-        if (request.url.path in (evaluations.PATH, '/api/forum-programme', '/api/forum-sabla', '/api/forum-room') or request.url.path.startswith('/api/forum-pride/')) and request.headers.get('origin')==evaluations.FORUM_ORIGIN:
+        if (request.url.path in (evaluations.PATH, '/api/forum-council', '/api/forum-programme', '/api/forum-sabla', '/api/forum-room') or request.url.path.startswith('/api/forum-pride/')) and request.headers.get('origin')==evaluations.FORUM_ORIGIN:
             response.headers['Access-Control-Allow-Origin']=evaluations.FORUM_ORIGIN
             response.headers['Vary']='Origin'
         response.headers.update({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
@@ -50,7 +50,7 @@ def create_app(db_path=None,demo=False,provider=None):
     gate_hash=os.getenv('FORUM_CONTROL_HASH','')
     gate_user='forum2040'
     gate_principal='gate:'+digest(gate_hash)
-    gate_paths={'/api/admin/programme-start','/api/admin/session','/api/logout','/api/admin/open','/api/admin/sabla',
+    gate_paths={'/api/admin/council','/api/admin/programme-start','/api/admin/session','/api/logout','/api/admin/open','/api/admin/sabla',
                 '/api/admin/forum-room/start','/api/admin/forum-room/control','/api/admin/forum-room/status',
                 '/api/admin/feedback-gate','/api/admin/sabla/export','/api/admin/participation-reset',
                 *(f'/api/admin/participation-export/{k}' for k in ('arrival','pride','final'))}
@@ -70,7 +70,7 @@ def create_app(db_path=None,demo=False,provider=None):
         if not store.is_open():raise HTTPException(409,'تسجيل الوصول مغلق حاليا. يرجى مراجعة فريق الاستقبال')
         if not demo and not gate_valid(gate):raise HTTPException(403,'يرجى مسح رمز الاستقبال الحالي لإتمام تسجيل الوصول')
     @app.get('/api/config')
-    def config():return {'demo':demo,'open':store.is_open(),'whatsapp_enabled':False,'platform_only':True,'timezone':'Asia/Muscat'}
+    def config():return {'demo':demo,'open':store.is_open(),'whatsapp_enabled':False,'platform_only':True,'timezone':'Asia/Muscat','date':local_date()}
     @app.post('/api/challenge')
     async def challenge(req:Request):
         throttle(req,'challenge',120);b=await req.json();check_open(b.get('gate',''))
@@ -114,8 +114,10 @@ def create_app(db_path=None,demo=False,provider=None):
         with store.db(True) as db:db.execute('DELETE FROM sessions WHERE id=?',(a['id'],))
         r=JSONResponse({'ok':True});r.delete_cookie('arrival_session',path='/');return r
     @app.get('/api/admin/roster')
-    def roster(req:Request):
-        a=auth(req);rows=store.roster();return {'rows':rows,'open':store.is_open(),'role':a['role'],'updated_at':time.time(),'whatsapp_enabled':False,'platform_only':True}
+    def roster(req:Request,day:str=''):
+        a=auth(req);today=local_date();days=store.attendance_days()
+        if day and day not in days:raise HTTPException(400,'تاريخ غير متاح')
+        rows=store.roster(day or today);return {'rows':rows,'date':day or today,'today':today,'dates':days,'open':store.is_open(),'role':a['role'],'updated_at':time.time(),'whatsapp_enabled':False,'platform_only':True}
     @app.post('/api/admin/open')
     async def open_registration(req:Request):
         a=auth(req,'organizer',True);b=await req.json();store.set_open(b.get('open') is True,a['username']);return {'open':store.is_open()}
@@ -133,7 +135,7 @@ def create_app(db_path=None,demo=False,provider=None):
         if b.get('reason')!='test_cleanup':raise HTTPException(400,'حدد سبب إلغاء تسجيل الوصول')
         with store.db(True) as db:
             db.execute('DELETE FROM outbox WHERE participant_id=?',(b.get('id'),))
-            db.execute('DELETE FROM arrivals WHERE participant_id=?',(b.get('id'),))
+            db.execute('DELETE FROM daily_arrivals WHERE participant_id=? AND local_day=?',(b.get('id'),local_date()))
             store.audit(db,a['username'],'test_arrival_reset',b.get('id'))
         return {'ok':True}
     @app.post('/api/admin/password')
@@ -160,11 +162,14 @@ def create_app(db_path=None,demo=False,provider=None):
         stream=io.BytesIO();image.save(stream)
         return Response(stream.getvalue(),media_type='image/svg+xml')
     @app.get('/api/admin/export')
-    def export(req:Request):
-        auth(req);from openpyxl import Workbook
-        w=Workbook();s=w.active;s.title='سجل الوصول';s.sheet_view.rightToLeft=True
+    def export(req:Request,day:str=''):
+        auth(req)
+        if day and day not in store.attendance_days():raise HTTPException(400,'تاريخ غير متاح')
+        day=day or local_date()
+        from openpyxl import Workbook
+        w=Workbook();s=w.active;s.title='الحضور '+day;s.sheet_view.rightToLeft=True
         s.append(['الاسم','اللقب','التقسيم الإداري','المحافظة','الهاتف','حالة الوصول','وقت الوصول بتوقيت عمان','حالة الرسالة'])
-        for r in store.roster():
+        for r in store.roster(day):
             values=[r['name'],r['nickname'],r['division'],r['governorate'],r['phone'],'وصل' if r['arrived_at'] else 'لم يصل',r['arrived_at'] or '',r['message_status'] or '']
             s.append(values)
             for cell in s[s.max_row]:cell.data_type='s' # Never interpret user data as an Excel formula.
@@ -175,7 +180,7 @@ def create_app(db_path=None,demo=False,provider=None):
         for cell in s[1]:cell.fill=PatternFill('solid',fgColor='213E34');cell.font=Font(name='Arial',size=12,bold=True,color='FFFFFF')
         for col in 'ABCDEFGH':s.column_dimensions[col].width=28
         stream=io.BytesIO();w.save(stream)
-        return Response(stream.getvalue(),media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':'attachment; filename="arrival.xlsx"'})
+        return Response(stream.getvalue(),media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':f'attachment; filename="arrival-{day}.xlsx"'})
     @app.get('/api/meta/webhook')
     def webhook_verify(req:Request):
         token=os.getenv('META_VERIFY_TOKEN','')
@@ -201,6 +206,8 @@ def create_app(db_path=None,demo=False,provider=None):
     evaluations.install(app, store, auth, throttle)
     from . import sabla, forum_room
     from . import programme
+    from . import council
+    council.install(app, store, auth, throttle, digest)
     programme.install(app, store, auth)
     forum_room.install(app, store, auth, throttle)
     sabla.install(app, store, auth, throttle)
