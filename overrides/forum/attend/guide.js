@@ -44,7 +44,11 @@ function seatForm(){
   code.id='seat-code';code.autocomplete='off';code.placeholder='ــــــ';
   const label=create('label','رمز الطاولة من الميسر');label.htmlFor=code.id;
   const send=create('button','الدخول باسم الطاولة'),error=create('p');error.setAttribute('role','alert');
-  form.append(create('h3','لممثل الطاولة'),seat,label,code,send,error);body.append(form);
+  const direct=create('a','فتح صفحة الطاولة المباشرة');
+  direct.className='link';
+  const setDirect=()=>{direct.href=api+'/council?seat='+seat.value};
+  seat.addEventListener('change',setDirect);setDirect();
+  form.append(create('h3','لممثل الطاولة'),seat,label,code,send,error,direct);body.append(form);
   form.onsubmit=async e=>{
     e.preventDefault();
     const pin=code.value.trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);
@@ -89,7 +93,7 @@ function seatForm(){
     }catch(e){
       error.textContent=!navigator.onLine?'انقطع الإنترنت. تحقق من الشبكة وأعد المحاولة.':
         e.name==='AbortError'?'انتهت مهلة الاتصال. أعد المحاولة أو اطلب رابط الطاولة من الميسر.':
-        'تعذر الاتصال بخدمة المشورة. افتح الدليل في سفاري أو كروم، أو اطلب رابط الطاولة من الميسر.';
+        'تعذر الاتصال من الدليل. افتح صفحة الطاولة المباشرة أدناه وأدخل الرمز نفسه.';
     }finally{send.disabled=seat.disabled=code.disabled=false}
   };
 }
