@@ -49,14 +49,48 @@ function seatForm(){
     e.preventDefault();
     const pin=code.value.trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);
     if(!/^[0-9]{6}$/.test(pin)){error.textContent='أدخل الرمز المكون من ستة أرقام';return}
-    error.textContent='';send.disabled=true;
+    const selected=seat.value;
+    send.disabled=seat.disabled=code.disabled=true;
+    error.textContent='جار التحقق من الرمز…';
+    const endpoint=api+'/api/forum-council';
+    async function submit(simple){
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),simple?16000:10000);
+      try{
+        const res=await fetch(endpoint+(simple?'/join':''),{
+          method:'POST',credentials:'omit',signal:controller.signal,
+          headers:{'Content-Type':simple?'text/plain':'application/json'},
+          body:simple?selected+':'+pin:JSON.stringify({action:'join',seat:selected,code:pin})
+        });
+        if(res.status>=500)throw Error('service');
+        const data=await res.json();
+        if(!res.ok){
+          error.textContent=typeof data.detail==='string'?data.detail:'تعذر التحقق من الرمز. أعد فتح مجلس المشورة.';
+          return null;
+        }
+        if(!/^[a-f0-9]{32}$/.test(data.id)||data.seat!==selected||!/^[a-f0-9]{64}$/.test(data.key))throw Error('response');
+        return data;
+      }finally{clearTimeout(timer)}
+    }
     try{
-      const res=await fetch(api+'/api/forum-council',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'join',seat:seat.value,code:pin}),signal:AbortSignal.timeout(12000)});
-      const data=await res.json();
-      if(!res.ok){error.textContent=data.detail||'تحقق من الرمز ثم حاول مجددا';return}
-      location.assign('../?day=1&council='+data.id+'&seat='+data.seat+'#cooperation~'+data.key);
-    }catch{error.textContent='تعذر الاتصال. أعد المحاولة.'}finally{send.disabled=false}
+      let data;
+      try{data=await submit(false)}
+      catch{
+        if(!form.isConnected)return;
+        error.textContent='تأخر الاتصال. جار إعادة المحاولة…';
+        data=await submit(true);
+      }
+      if(!data||!form.isConnected)return;
+      error.textContent='تم التحقق. جار فتح الطاولة…';
+      const url=new URL('../',location.href);
+      url.search=new URLSearchParams({day:'1',council:data.id,seat:selected});
+      url.hash='cooperation~'+data.key;
+      try{location.assign(url.href)}catch{error.textContent='تم التحقق من الرمز. افتح دليل المشارك في سفاري أو كروم للدخول إلى الطاولة.'}
+    }catch(e){
+      error.textContent=!navigator.onLine?'انقطع الإنترنت. تحقق من الشبكة وأعد المحاولة.':
+        e.name==='AbortError'?'انتهت مهلة الاتصال. أعد المحاولة أو اطلب رابط الطاولة من الميسر.':
+        'تعذر الاتصال بخدمة المشورة. افتح الدليل في سفاري أو كروم، أو اطلب رابط الطاولة من الميسر.';
+    }finally{send.disabled=seat.disabled=code.disabled=false}
   };
 }
 function council(withJoin=false) {

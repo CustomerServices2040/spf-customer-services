@@ -5,9 +5,10 @@ import hmac
 import json
 import secrets
 import time
+from starlette.concurrency import run_in_threadpool
 from fastapi import HTTPException, Request, Response
 from .forum_room import accepting, wall_id
-from .evaluations import evaluation_open as eval_open
+from .evaluations import evaluation_open as eval_open, FORUM_ORIGIN
 from .core import local_date
 
 PATH='/api/forum-council'
@@ -66,6 +67,26 @@ def install(app,store,auth,throttle,digest):
             store.audit(db,user['username'],'open_council')
             return begin(db)
 
+    def join(s,b):
+        k=str(b.get('seat',''))
+        pin=str(b.get('code',''))
+        if k not in groups or not pin.isascii() or not hmac.compare_digest(pin,code(s,k)):
+            raise HTTPException(400,'تحقق من اختيار الطاولة والرمز الذي زودك به الميسر')
+        return {'id':s['id'],'key':seatkey(s,k),'seat':k}
+
+    # A simple cross-origin POST for clients where the JSON preflight fails.
+    # Only the read-only seat exchange is supported here.
+    @app.post(PATH+'/join')
+    async def join_plain(req:Request):
+        if req.headers.get('origin')!=FORUM_ORIGIN:
+            raise HTTPException(403,'مصدر الطلب غير معتمد')
+        if req.headers.get('content-type','').split(';')[0].strip()!='text/plain':
+            raise HTTPException(415,'صيغة الطلب غير صحيحة')
+        payload=await req.body()
+        if len(payload)!=8 or payload[1:2]!=b':' or not payload[:1].isdigit() or not payload[2:].isdigit():
+            raise HTTPException(400,'تحقق من رقم الطاولة والرمز')
+        return await run_in_threadpool(request,req,body=dict(action='join',seat=payload[:1].decode(),code=payload[2:].decode()))
+
     @app.options(PATH)
     def cors():
         return Response(status_code=204,headers={'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
@@ -91,12 +112,7 @@ def install(app,store,auth,throttle,digest):
             if not post and not id:
                 return view(s,'screen') if s else {'published':False,'tables':{},'revision':0}
             if not s:raise HTTPException(409,'لم يفتح الميسر جلسة المشورة بعد')
-            if action=='join':
-                k=str(b.get('seat',''))
-                pin=str(b.get('code',''))
-                if k not in groups or not pin.isascii() or not hmac.compare_digest(pin,code(s,k)):
-                    raise HTTPException(400,'تحقق من اختيار الطاولة والرمز الذي زودك به الميسر')
-                return {'id':s['id'],'key':seatkey(s,k),'seat':k}
+            if action=='join':return join(s,b)
             if s['id']!=id:
                 row=db.execute('SELECT value FROM settings WHERE key=?',(KEY+'_archive_'+id,)).fetchone()
                 if not row or post:raise HTTPException(404,'استعمل رابط الجلسة الحالية من دليل المشارك')
