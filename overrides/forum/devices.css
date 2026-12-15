@@ -1,0 +1,96 @@
+/* Same directions and contrast in the guide, its embedded reader and the hall. */
+#future #future-experience .ft-axis-nav[aria-pressed=true],
+#future #future-experience .ft-axis-nav[aria-pressed=true] :is(small,strong) {
+  color:#fff !important;
+  background-color:#29483c;
+}
+#future #future-experience .ft-axis-nav[aria-pressed=true] .ft-symbol {color:#f3d292}
+#future #future-experience .ft-axis-nav {text-align:start; min-width:0; white-space:normal}
+#future #future-experience .ft-axis-nav > span:last-child {min-width:0}
+#future #future-experience .ft-axis-nav .ft-symbol {flex:none}
+#future #future-experience .ft-axis-sidebar {margin:0}
+#future #future-experience .ft-direction summary {grid-template-columns:auto minmax(0,1fr) auto}
+#future #future-experience .ft-direction-chevron {display:inline-block}
+@media (max-width: 800px) {
+  #future #future-experience .ft-axis-sidebar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #future #future-experience .ft-axis-nav {flex:initial;align-items:flex-start;flex-direction:column;padding:12px}
+  #future #future-experience .ft-axis-nav strong {font-size:15px}
+  #future #future-experience .ft-axis-nav small {font-size:13px}
+  #future #future-experience .ft-direction summary {gap:8px;padding:12px 10px}
+  #future #future-experience .ft-direction summary strong {font-size:17px}
+  #future #future-experience .ft-axis-heading {flex-wrap:wrap;gap:5px}
+  #future #future-experience .ft-direction-body {padding:14px}
+}
+@media (max-width: 580px) {
+  html #map .map-page-intro {grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}
+  html #map .map-page-intro > div:first-child {width:100%}
+  html #map #map-title {font-size:clamp(22px,6vw,32px) !important;line-height:1.5 !important;word-break:normal}
+  html #map .map-head-route {display:none}
+  html #map .map-badge {justify-self:start}
+  html #map .map-badge b {font-size:28px}
+  html #map .map-card {padding:12px}
+  html #map .oman-map {aspect-ratio:auto;min-height:0;max-height:none;width:100%}
+  html #map .oman-map > img {position:static;display:block;width:100%;height:clamp(154px,44vw,240px);margin:8px auto}
+  html #map #map-pins {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:static}
+  html #map .film-pin {position:static;transform:none;white-space:normal;min-width:0}
+  html #map .film-pin .map-pin {flex:1;min-width:0;min-height:44px;padding:4px;font-size:14px;line-height:1.5;white-space:normal;opacity:1;transform:none}
+  html #map .film-pin .map-pin::before {display:none}
+  html #map .film-button.compact {flex:0 0 35px;min-height:44px}
+  html #map .map-caption {flex-wrap:wrap}
+}
+@media (max-width: 760px) {
+  html[data-forum-appearance] body:not(.presenting) > .forum-masthead,
+  html[data-forum-appearance] body:not(.presenting) > nav.programme-nav {position:static}
+  html #presentation-programme {grid-template-columns:minmax(0,1fr) auto;padding:6px;gap:6px}
+  html #presentation-programme .day-switch {width:100%;min-width:0}
+  html #presentation-programme .day-switch button {padding-inline:5px;flex:1}
+  html #presentation-programme #programme-film {flex:0 0 34px;min-width:34px}
+  html #presentation-programme :is(.day-switch,#show-agenda) button,html #presentation-programme #show-agenda {font-size:14px}
+  html #presentation-programme #show-agenda {gap:3px;padding-inline:7px}
+  html #presentation-programme .programme-step {justify-self:end}
+  html #cooperation .cc-book #cc-table-nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html #cooperation .cc-book #cc-table-nav button:not(:first-child) {display:flex;flex-direction:column;align-items:start;padding:9px;gap:4px}
+  html #cooperation .cc-book #cc-table-nav .cc-table-members {font-size:13px}
+  html #cooperation .cc-book .cc-step {position:static}
+  html #cooperation .cc-book, html #cooperation .cc-book .cc-reading {padding:4px}
+  html #cooperation .cc-book .cc-reading {grid-template-columns:minmax(0,1fr)}
+  html #cooperation .cc-book .cc-room-head {gap:8px;padding:10px}
+  html #cooperation .cc-book .cc-room-nav-toggle {flex-wrap:wrap}
+  html #cooperation .cc-book .cc-topic-head {padding:12px}
+}
+
+/* Allow space for wrapped captions without cropping the original photo slides. */
+@media (max-width: 580px) {
+  html[data-forum-appearance] body:not(.presenting) #programme-slide .slide-stage:not(.original-slide) {
+    aspect-ratio: auto;
+    min-height: clamp(290px,78vw,380px);
+    max-height: none;
+    background-size: 100% auto;
+    background-position: center bottom;
+  }
+  html #programme-slide .slide-stage:not(.original-slide) .slide-issuers {
+    top:12%; height:16%; width:38%;
+  }
+  html #programme-slide .slide-stage:not(.original-slide) .slide-edition {
+    font-size:10px; top:2%; inset-inline-start:50%; transform:translateX(50%); white-space:nowrap;
+  }
+  html[data-forum-appearance] #programme-slide .slide-stage:not(.original-slide) .slide-copy {
+    inset:30% 4% 22%;gap:5px;
+  }
+  html #programme-slide .slide-copy > span {font-size:14px}
+  @layer busola {
+    html #programme-slide .slide-stage:not(.original-slide) .slide-copy p {
+      background:#fff !important; font-size:14px !important; line-height:1.5 !important;
+      padding:2px 6px; max-width:100%; border-radius:8px;
+    }
+  }
+}
+@media (min-width:761px) {
+  html[data-forum-appearance] body:not(.presenting) main > .page[id] {
+    scroll-margin-block-start:calc(var(--forum-header-height,90px) + 92px);
+  }
+}
+@media (max-width: 760px) {
+  .sabla-work header > .sabla-kicker {display:block}
+  .sabla-work :is(textarea,select,input:not([type=checkbox])) {font-size:16px}
+}
