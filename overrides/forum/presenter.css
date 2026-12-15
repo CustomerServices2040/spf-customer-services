@@ -1,0 +1,166 @@
+/* Projector layout. Only the facilitator's Forum page uses these controls. */
+#projection-tools { display: none }
+@media screen {
+  html[data-forum-appearance]:not(.participant-reader,.council-guest) body.presenting {
+    --edge: clamp(8px, 1.1vmin, 22px);
+    --forum-header-height: 0px;
+    margin: 0;
+    padding: 0;
+    & > header.forum-masthead { display: none !important }
+    & > main {
+      box-sizing: border-box;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: var(--edge) !important;
+    }
+    & > main > .page.active {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      min-height: calc(100dvh - 2 * var(--edge));
+    }
+    & > main:has(> :is(#programme-slide,#welcome,#arrival-reception,#evaluation).active) {
+      padding: 0 !important;
+    }
+    & #programme-slide.active {animation: none !important}
+    & #programme-slide.active .slide-stage {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      aspect-ratio: auto;
+      border-radius: 0;
+      box-shadow: none;
+      container-type: size;
+    }
+    & #programme-slide .slide-stage .slide-copy {
+      inset: 22% 4% 26%;
+      --projection-title: min(8.7cqw,14cqh);
+    }
+    & #programme-slide .slide-stage.caption-slide .slide-copy {
+      inset: 21% 4% 29%;
+      --projection-title: min(7.6cqw,11.7cqh);
+    }
+    @layer busola {
+      & #programme-slide .slide-stage .slide-copy p {
+        font-size: min(2.3cqw,4cqh) !important;
+        line-height: 1.45 !important;
+        background: white;
+        border-radius: .45em;
+        padding-inline: .6em;
+      }
+    }
+    & #programme-slide .slide-stage .slide-copy .lab-art {width: min(12cqw,19cqh)}
+    & :is(#arrival-reception,#evaluation).active .arrival-stage {
+      min-height: 100dvh;
+      border-radius: 0;
+      box-sizing: border-box;
+      padding-block: clamp(16px, 3vh, 60px);
+    }
+    & #arrival-reception .arrival-code img {width: min(100%, 32vw, 50dvh)}
+    & #welcome.active {--forum-welcome-height: 100dvh; --forum-welcome-radius: 0px}
+    & :is(#future-experience .ft-axis-sidebar,.lab-tables,.cc-sidebar) {top: var(--edge)}
+    & #cooperation .cc-book, & :is(#cooperation,#cooperation-results) .cws {
+      width: 100%;
+      max-width: none;
+      padding: 0;
+      margin: 0;
+    }
+    & #cooperation .cc-book .cc-reading {
+      padding: 0;
+      gap: var(--edge);
+      border: none;
+      grid-template-columns: minmax(0,1fr);
+    }
+    & #cooperation .cc-book .cc-reading.cc-stage {padding: var(--edge)}
+    & #cooperation .cc-book .cc-reading > * {max-width: none}
+    & #cooperation .cc-book .cc-room-head {padding: .45em 1em}
+    @media (min-width: 960px) and (max-height: 840px) {
+      & #cooperation .cc-room-intro {display: flex; flex-wrap: wrap; align-items: center; gap: 4px 1em}
+      & #cooperation .cc-room-intro h1 {order: -1}
+      & #cooperation .cc-room-label {max-width: 30ch; line-height: 1.35}
+    }
+    & #cooperation .cc-book .cc-room-nav-toggle button,
+    & #cooperation .cc-book .cc-step button {padding-block: 4px; min-height: 36px}
+    & #cooperation .cc-book .cc-step {padding: 5px 10px}
+    & #cooperation .cc-book .cc-track {margin: 0}
+    & #cooperation .cc-book .cc-topic-head {padding: var(--edge) 1em}
+    & #cooperation .cc-book .cc-main-card {padding: clamp(12px, 1.15vw, 30px)}
+    & #cooperation .cc-book .cc-leaf {min-width: 0}
+    & #cooperation .cc-book #cc-topic {margin: 3px 0; font-size: clamp(23px,2.2vw,50px)}
+    & #cooperation .cc-book .cc-division-strip {margin-top: 5px}
+    & #cooperation .cc-book .cc-room-nav button:not(:first-child) {
+      padding: .45em .55em;
+      font-size: clamp(15px,1.18vw,26px);
+      gap: .35em;
+    }
+    & #cooperation .cc-book .cc-table-caption b {font-size: 1.2em}
+    & #cooperation .cc-book .cc-table-members {font-size: .88em; line-height: 1.38}
+    & #cooperation .cc-book .cc-table-caption small {font-size: .83em}
+    & #cooperation .cc-book #cc-table-nav {grid-template-columns: repeat(6,minmax(0,1fr))}
+    @media (max-width: 1150px) {
+      & #cooperation .cc-book #cc-table-nav {grid-template-columns: repeat(3,minmax(0,1fr))}
+    }
+    @media (max-width: 760px) {
+      & #cooperation .cc-book #cc-table-nav {grid-template-columns: repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width: 450px) {
+      & #cooperation .cc-book #cc-table-nav {grid-template-columns: 1fr}
+    }
+    @media (min-width: 960px) {
+      & #cooperation .cc-book .cc-topic-head {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) fit-content(38%);
+        align-items: center;
+        column-gap: 1em;
+      }
+      & #cooperation .cc-topic-head .cc-division-strip {grid-column: 2; grid-row: 1/3; margin: 0}
+    }
+    /* Keep the programme available without reserving a row above every slide. */
+    &:not(.cc-stage-open) > #projection-tools {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1002;
+      background: #243e35;
+      border: 1px solid #c6ac79;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      color: white;
+      width: 60px;
+      height: 23px;
+      padding: 0;
+      opacity: .55;
+      cursor: pointer;
+    }
+    & > #projection-tools:is(:hover,:focus-visible,[aria-expanded=true]) {opacity: 1}
+    & > #projection-tools[aria-expanded=true] svg {transform: rotate(180deg)}
+    & > #projection-tools[aria-expanded=true] + nav.programme-nav {
+      display: flex !important;
+      position: fixed;
+      top: 22px;
+      inset-inline: 0;
+      width: fit-content;
+      max-width: 98%;
+      z-index: 1001;
+      margin: 0 auto;
+      flex-wrap: wrap;
+      justify-content: center;
+      box-shadow: 0 12px 35px #142b2338;
+      max-height: calc(100dvh - 28px);
+      overflow: auto;
+    }
+    & > nav.programme-nav #exit-presentation {
+      position: static;
+      background: #541831;
+      color: #fff;
+      font-size: 15px;
+      opacity: 1;
+    }
+  }
+}

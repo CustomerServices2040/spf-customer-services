@@ -71,7 +71,7 @@ window.createForumProgramme = function (showPage) {
       if(row.key==='lab')copy.append(element('div','','lab-art'));
       const meta=element('span',names[day-1]);
       const heading=element('h1',row.title);
-      heading.style.setProperty('font-size','8.7cqw','important');
+      heading.style.setProperty('font-size','var(--projection-title,8.7cqw)','important');
       heading.style.setProperty('line-height','1.22','important');
       if (row.media) {
         const trigger = element('button', '', 'programme-title-button');
