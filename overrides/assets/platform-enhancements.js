@@ -107,7 +107,7 @@
       });
       const workCards=$$(".work-metrics article",inspector);
       setText(workCards[0]?.querySelector("span"),"زيارة إلى المقر");
-      setText(workCards[2]?.querySelector("span"),"واتساب (أبريل–نوفمبر)");
+      setText(workCards[2]?.querySelector("span"),"واتساب (يناير–نوفمبر)");
       setText(workCards[7]?.querySelector("span"),"تقييم عبر QR الإجادة المؤسسية - وزارة العمل");
       const name=String($("#governorateName")?.textContent||"").trim().replace(/^محافظة\s*/,"");
       const showDakhiliyahReport=name==="الداخلية";

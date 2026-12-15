@@ -263,15 +263,15 @@ performance_section = '''        <section class="section-block performance-prior
 
           <div class="performance-tier-heading workload-heading"><div><span>المستوى الثالث</span><h3>حجم الأعمال المنجزة حسب قناة تقديم الخدمة</h3></div><small>يناير–نوفمبر 2026</small></div>
           <div class="workload-overview">
-            <article class="workload-total"><svg class="summary-icon"><use href="#pi-layers"/></svg><span>إجمالي الأعمال المتاحة</span><strong>804,338</strong><small>3,656 يوميا تقديريا (220 يوم) · إجمالي جزئي لنقص بيانات واتساب</small></article>
-            <article class="channel-share"><div class="performance-share-ring" style="--share:56.4"><svg class="ring-icon"><use href="#pi-digital"/></svg><b>56.4%</b></div><div><span>القنوات الرقمية</span><strong>453,921</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
-            <article class="channel-share physical-share"><div class="performance-share-ring" style="--share:43.6"><svg class="ring-icon"><use href="#pi-building"/></svg><b>43.6%</b></div><div><span>القنوات غير الرقمية</span><strong>350,417</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
+            <article class="workload-total"><svg class="summary-icon"><use href="#pi-layers"/></svg><span>إجمالي الأعمال المتاحة</span><strong>812,369</strong><small>3,693 يوميا تقديريا (220 يوم) · إجمالي جزئي لنقص بيانات المساعد الذكي</small></article>
+            <article class="channel-share"><div class="performance-share-ring" style="--share:55.9"><svg class="ring-icon"><use href="#pi-digital"/></svg><b>55.9%</b></div><div><span>القنوات الرقمية</span><strong>453,921</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
+            <article class="channel-share physical-share"><div class="performance-share-ring" style="--share:44.1"><svg class="ring-icon"><use href="#pi-building"/></svg><b>44.1%</b></div><div><span>القنوات غير الرقمية</span><strong>358,448</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
           </div>
 
           <div class="workload-groups">
             <article class="workload-group branches-workload">
               <div class="workload-group-head"><div class="icon-title"><svg class="card-icon"><use href="#pi-building"/></svg><div><span>دوائر ومنافذ المحافظات</span><h3>الوصول والخدمات المباشرة</h3></div></div><b>7 مؤشرات</b></div>
-              <div class="workload-metrics visual-metrics"><div style="--v:100"><span>الزيارات لدوائر ومنافذ المحافظات</span><strong>245,917</strong><i></i><small>1,118 يوميا (تقديري)</small></div><div style="--v:20"><span>عدد التقييم عبر QR الإجادة المؤسسية</span><strong>48,165</strong><i></i><small>تقييم وزارة العمل</small></div><div style="--v:16"><span>الخدمات الميدانية</span><strong>40,136</strong><i></i><small>182 يوميا (تقديري)</small></div><div style="--v:2"><span>الخدمات الاستباقية</span><strong>5,549</strong><i></i><small>25 يوميا (تقديري)</small></div><div style="--v:12"><span>الخدمات الذاتية</span><strong>29,788</strong><i></i><small>135 يوميا (تقديري)</small></div><div style="--v:1"><span>الأنشطة والفعاليات</span><strong>483</strong><i></i><small>44 شهريا</small></div><div class="branch-whatsapp-metric"><img src="assets/channels/whatsapp.png" alt="واتساب"><span>الخدمات المقدمة عبر واتساب دوائر المحافظات</span><strong>28,544</strong><small>أبريل–نوفمبر · يناير–مارس غير متاح</small></div></div>
+              <div class="workload-metrics visual-metrics"><div style="--v:100"><span>الزيارات لدوائر ومنافذ المحافظات</span><strong>245,917</strong><i></i><small>1,118 يوميا (تقديري)</small></div><div style="--v:20"><span>عدد التقييم عبر QR الإجادة المؤسسية</span><strong>48,165</strong><i></i><small>تقييم وزارة العمل</small></div><div style="--v:16"><span>الخدمات الميدانية</span><strong>40,136</strong><i></i><small>182 يوميا (تقديري)</small></div><div style="--v:2"><span>الخدمات الاستباقية</span><strong>5,549</strong><i></i><small>25 يوميا (تقديري)</small></div><div style="--v:12"><span>الخدمات الذاتية</span><strong>29,788</strong><i></i><small>135 يوميا (تقديري)</small></div><div style="--v:1"><span>الأنشطة والفعاليات</span><strong>483</strong><i></i><small>44 شهريا</small></div><div class="branch-whatsapp-metric"><img src="assets/channels/whatsapp.png" alt="واتساب"><span>الخدمات المقدمة عبر واتساب دوائر المحافظات</span><strong>36,575</strong><small>يناير–نوفمبر 2026 · الطلبات المسجلة</small></div></div>
             </article>
             <article class="workload-group contact-workload">
               <div class="workload-group-head"><div class="icon-title"><svg class="card-icon"><use href="#pi-headset"/></svg><div><span>مركز الاتصال</span><h3>المكالمات وجودة الاستجابة والتفاعل</h3></div></div><b>7 مؤشرات</b></div>
@@ -355,7 +355,7 @@ replace_required(
             <article><span class="board-line-icon">✓</span><strong>97.9%</strong><span>كفاءة الاستجابة</span></article>
             <article><span class="board-line-icon">◷</span><strong>35.7</strong><span>ثانية انتظار</span></article>
             <article><span class="board-line-icon">♡</span><strong>86.82%</strong><span>رضا الخدمة الهاتفية</span></article>
-            <article><img src="assets/channels/whatsapp.png" alt=""><strong>28,544</strong><span>خدمات واتساب المحافظات</span></article>
+            <article><img src="assets/channels/whatsapp.png" alt=""><strong>36,575</strong><span>خدمات واتساب المحافظات</span></article>
             <article><img src="assets/channels/x.png" alt=""><strong>3,940</strong><span>خدمات مقدمة عبر منصة X</span></article>''')
 
 replace_required(
@@ -638,8 +638,8 @@ text = text.replace('</body>', ux_script + '\n</body>', 1)
 text = re.sub(r'<script>\(function\(\)\{function c\(\).*?</script>', '', text, flags=re.S)
 
 # September 2026 aggregate visuals and monthly source details.
-text = text.replace('--share:62', '--share:56.4').replace('--share:38', '--share:43.6')
-text = text.replace('width:62%', 'width:56.4%')
+text = text.replace('--share:62', '--share:55.9').replace('--share:38', '--share:44.1')
+text = text.replace('width:62%', 'width:55.9%')
 text = text.replace('style="--rate:98"', 'style="--rate:98.4"', 1)
 text = text.replace('style="--rate:96"', 'style="--rate:96.9"', 1)
 text = text.replace('style="--rate:65"', 'style="--rate:66.7"', 1)
