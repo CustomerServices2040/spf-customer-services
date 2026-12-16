@@ -61,58 +61,15 @@
  const list=get('.wordset'), words=all('.word'), values=all('.values button'),results=all('.results button');
  const next=get('.next'),prev=get('.prev'),auto=get('.auto'),clear=get('.clear');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const notes=['أبرز العبارات المرتبطة بالقيم بحسب تكرارها في المشاركات','ربط تفسيري بين عبارات الجدار وقيم الصندوق','اختر البطاقة لفتح المختبر أو القيمة لعرض اتفاقاتها'];
+ const notes=['أبرز العبارات المرتبطة بالقيم بحسب تكرارها في المشاركات','ربط تفسيري بين عبارات الجدار وقيم الصندوق','اختر القيمة لعرض اتفاقاتها أو البطاقة لفتح المختبر'];
  let phase=0,selected=-1,timer=null,compact=root.clientWidth<=550;
-  // Reviewed against the exact agreed proposal, not the axis or draft solution.
-  // A change in wording invalidates the editorial heading until the new text is reviewed.
-  const reviewed={
-    "2M03": ["5f1sxn", 0, "تصحيح البيانات بالتعاون مع الشركاء", 0],
-    "2M02": ["1eoomc8", 1, "محاكاة المعاش والمكافأة بالحاسبة الذكية", 1],
-    "1M16": ["mrxsx3", 2, "تقدير احتياج كل محافظة من الكوادر", 2],
-    "2M28": ["1dis53o", 3, "إظهار مراحل المعاملة وأسباب الإرجاع أو الرفض", 3],
-    "1M17": ["k3rko3", 2, "رفع مبادرات تحفيز موظفي الصفوف الأمامية للدراسة", 4],
-    "1M23": ["1ee8bgg", 0, "تنظيم قبول الهبات وفتح حساب للرعاة بعد الاعتماد", 5],
-    "1M24": ["av0psc", 3, "مقترح لضبط صرف نفقات الفعاليات من النثرية", 6],
-    "1M25": ["1pjqx0s", 1, "دراسة اختصار إجراءات الإيفاد", 7],
-    "1M39": ["1lmdtqr", 2, "دراسة دعم تنقل مديري الدوائر بحسب الحاجة", 8],
-    "2M01": ["1x7qc68", 1, "معالجة الطلبات المتكررة من أول تواصل", 9],
-    "2M04": ["dumroi", -1, "الاكتفاء بالحل المطبق للأمان الوظيفي", 10],
-    "2M05": ["gohcn8", 2, "إتاحة المعالجة اليدوية لحالات الإجازات الاستثنائية", 11],
-    "2M07": ["1pt2nhi", -1, "رفع موضوع المنافع إلى الرئيس ونائبه", 12],
-    "2M08": ["ghnldn", 0, "مشاركة تحديثات الخدمات عبر منصة الجاهزية", 13],
-    "2M15": ["4o2m3w", -1, "الاستفادة من نظام استشعار انقطاعات الربط", 14],
-    "2M29": ["9q0udh", 2, "تزويد الفروع بخدمات لاسلكية خلال 2027", 15],
-    "2M31": ["1y6piie", -1, "دراسة الأثر الرجعي للمستحقات والمنافع", 16],
-    "2M33": ["1ekuxn0", -1, "عدم إصدار بيان الاستحقاقات الدوري", 17],
-    "3M01": ["1mijjz3", 0, "تعيين ضباط اتصال للمنافع في الدوائر والتقسيمات المعنية", 18],
-    "3M09": ["rehmbr", 0, "ربط مواعيد تقييم العجز بالمؤسسات الصحية", 19],
-    "3M10": ["mfpssx", 2, "توسيع صلاحيات الاطلاع على بلاغات إصابات العمل", 20],
-    "3M11": ["10cfs3w", 0, "نقل المعرفة إلى جهات العمل وتنفيذ زيارات ميدانية", 21],
-    "4M06": ["152suht", 1, "متابعة طلبات المحاكم إلكترونيا", 22],
-    "4M19": ["1987p7c", 1, "إعداد تقارير حكومية تفاعلية حسب الطلب", 23],
-    "4M20": ["12cvo2y", 3, "ربط أداء الخدمات بخطط تصحيحية محددة المسؤوليات", 24],
-    "4M21": ["1n42tpq", 3, "توحيد مرجع الإجراءات والصلاحيات", 25],
-    "4M22": ["5hdpg2", 3, "اعتماد معايير موحدة لجاهزية الخدمات قبل الإطلاق", 26],
-    "4M26": ["xt028i", 3, "تحديث المرجع التشريعي وتوثيق تواريخ النفاذ", 27],
-    "4M34": ["mb8r2d", 3, "توثيق الاستشارة القانونية للحالات المعقدة", 28],
-    "5M01": ["1x7qc68", 1, "معالجة الطلبات المتكررة من أول تواصل", 29],
-    "5M12": ["npcj6c", 3, "مطابقة بيانات العقود والاشتراكات وكشف الفروقات", 30],
-    "5M13": ["1jztp7", 0, "توحيد الخصم المباشر بالتعاون مع البنوك", 31],
-    "5M14": ["1qum7uj", 1, "محاكاة تكلفة شراء المدد الاعتبارية", 32],
-    "5M18": ["1y3hsn8", 2, "رصد أسئلة المجتمع وتوجيه التوعية بحسب المحافظة", 33],
-    "5M40": ["umh3uv", 3, "تقييم جاهزية الفعاليات للتغطية الإعلامية بمعايير محددة", 34],
-    "5M45": ["1ejcb9k", 2, "إتاحة بوابة دعم معرفي موحدة للمحافظات", 35],
-    "6M36": ["snf1e9", 0, "تحديد مسؤولي اتصال للطوارئ في كل فرع", 36],
-    "6M30": ["1m2b87e", 2, "استمرارية الخدمة في جميع المحافظات وقت الطوارئ", 37],
-    "6M37": ["ms58kd", 3, "التدقيق الذاتي الإلكتروني قبل إرسال المعاملة", 38],
-    "6M38": ["15x93ar", 1, "تجربة الخدمات الرقمية في فروع محددة قبل التعميم", 39]
-  };
-  function fingerprint(str){
-    let h=2166136261;
-    for(const c of str.trim().replace(/\s+/gu,' ')) h=Math.imul(h^c.codePointAt(0),16777619);
-    return (h>>>0).toString(36);
-  }
   const groups=['الشراكة','الابتكار','الشمولية','النزاهة'];
+  const themes=[
+    'تكامل الأدوار بين الدوائر والشركاء',
+    'تبسيط الإجراءات وتطوير خدمات ذكية',
+    'تلبية احتياجات المحافظات والمستفيدين',
+    'دقة البيانات وشفافية الإجراءات'
+  ];
   const meaning=['العمل المشترك وتكامل الأدوار','تطوير أساليب العمل وتجربة حلول جديدة','مراعاة اختلاف الاحتياجات وإتاحة الخدمة للجميع','الوضوح والمساءلة وحماية الحقوق'];
   // Whole expressions from visible submissions. Count a term once per submission;
   // retain the original wording and never assign a generic word to a value.
@@ -154,18 +111,16 @@
         const body=window.ForumAgreedProposal(chapter.key,record,changes).trim();
         if(!body)continue;
         const id=chapter.key+record.id;
-        const entry=reviewed[id];
-        const verified=entry && entry[0]===fingerprint(body);
-        const group=verified?entry[1]:-1;
-        const title=verified?entry[2]:'محور '+record.axis;
+        const copy=window.ForumAgreementReview(chapter.key,record.id,body);
+        const {group=-1,title='محور '+record.axis,order=1000,summary=body}=copy||{};
         const same=next.find(a=>a.group===group && a.body===body && a.title===title);
         const source={seat:chapter.key,topic:record.id,name:chapter.name};
         if(same)same.sources.push(source);
-        else next.push({id,sources:[source],group,title,body,axis:record.axis,verified});
+        else next.push({id,sources:[source],group,title,body,axis:record.axis,verified:!!copy,order,summary});
       }
     }
     agreements=next;
-    agreements.sort((a,b)=>(reviewed[a.id]?.[3]??1000)-(reviewed[b.id]?.[3]??1000));
+    agreements.sort((a,b)=>a.order-b.order);
     for(const [i,b] of results.entries()){
       const items=agreements.filter(a=>a.group===i);
       b.replaceChildren();
@@ -173,11 +128,11 @@
       const badge=node('span','');badge.className='total';
       const unit=count===1?'اتفاق':count===2?'اتفاقان':count>=3&&count<=10?'اتفاقات':'اتفاقا';
       badge.append(node('bdi',String(count)),node('small',unit));
-      b.append(badge,node('span',main?.title||'لا يوجد اتفاق مرتبط'));
+      b.append(badge,node('span',count?themes[i]:'لا يوجد اتفاق مرتبط'));
       b.disabled=!main;
       b.dataset.record=main?.id||'';
       const label=groups[i]+'، '+count+' '+unit;
-      b.setAttribute('aria-label',main?label+'، فتح '+main.title+' في مختبر الحلول، طاولة '+main.sources[0].name:label);
+      b.setAttribute('aria-label',count?label+'، '+themes[i]+'، فتح أول اتفاق في مختبر الحلول':label);
       values[i].setAttribute('aria-label',label);
     }
     get('.browse').disabled=!agreements.length;
@@ -193,14 +148,14 @@
     filter=id;
     const content=get('.accords'),opened=[...content.querySelectorAll('details[open]')].map(x=>x.dataset.record);
     content.replaceChildren();
-    get('.detail-title').textContent=id<0?'اتفاقات مختبر الحلول':groups[id]+' · '+meaning[id];
+    get('.detail-title').textContent=id<0?'اتفاقات مختبر الحلول':groups[id]+' · '+themes[id];
     const entries=agreements.filter(a=>id<0||a.group===id);
     if(!entries.length)content.append(node('p','لا توجد اتفاقات معتمدة لعرضها حاليا.'));
     for(const item of entries){
       const d=document.createElement('details');d.dataset.record=item.id;d.name='pride-agreement';
       const s=node('summary',item.title);
       s.append(node('small',item.sources.map(t=>'طاولة '+t.name).join('، ')+' · '+(groups[item.group]||'دون تصنيف')));
-      d.append(s);if(item.verified)d.append(node('strong',item.axis));d.append(node('p',item.body));
+      d.append(s);if(item.verified)d.append(node('strong',item.axis));d.append(node('p',item.summary));
       for(const source of item.sources){
         const go=node('button','فتح في مختبر الحلول · طاولة '+source.name);
         go.type='button';go.className='lab-link';go.onclick=()=>openLab(source);

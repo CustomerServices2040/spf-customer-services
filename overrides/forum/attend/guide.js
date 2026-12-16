@@ -119,9 +119,15 @@ function council(withJoin=false) {
       const d=create('details');d.dataset.topic=r.id;
       d.append(create('summary',r.axis),create('strong',r.division));
       const agreed=entry ? (window.ForumAgreedProposal(owner,r,entry.changes) || 'لم تسجل الطاولة حلا تطويريا لهذا المحور') : 'بانتظار اعتماد الحل التطويري';
+      const copy=!withJoin && entry && published[owner].approved && window.ForumAgreementReview(owner,r.id,agreed);
       for(const [title,text] of [['التحدي',r.desc],['الأثر',r.impact],['مقترح المديرية',r.solution],
-      ['مقترح التقسيم المعني',r.divAlt],[entry?'✓ ما تم الاتفاق عليه':'ما تم الاتفاق عليه',agreed],['المسؤول عن التنفيذ',r.owner],['مدة التنفيذ',r.duration],['مؤشر المتابعة',r.kpi]]){
+      ['مقترح التقسيم المعني',r.divAlt],[entry?'✓ ما تم الاتفاق عليه':'ما تم الاتفاق عليه',copy?.summary||agreed],['المسؤول عن التنفيذ',r.owner],['مدة التنفيذ',r.duration],['مؤشر المتابعة',r.kpi]]){
         if(text)d.append(create('h3',title),create('p',text));
+      }
+      if(copy){
+        const original=create('details');
+        original.append(create('summary','نص الاتفاق كما ورد من الطاولة'),create('p',agreed));
+        d.append(original);
       }
       if(focus.topic===r.id){d.open=true;list.prepend(d)}else list.append(d);
     }
