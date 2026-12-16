@@ -8,19 +8,19 @@ img{width:100%;height:100%;object-fit:contain;min-height:0}nav{display:flex;alig
 button,a{border:1px solid #80958c;color:white;background:#304a46;padding:8px 12px;font:inherit;border-radius:8px;text-decoration:none;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}#count{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
 </style></head><body>
-<img id="slide" src="1.webp" alt="المديرية العامة لسياسات الحماية الاجتماعية">
-<nav aria-label="التنقل بين الشرائح"><button id="prev" type="button" disabled>السابق</button><bdi id="count" dir="ltr" aria-live="polite">1 / 9</bdi><button id="next" type="button">التالي</button><a href="social-protection-policies.pdf" target="_blank" rel="noopener">ملف PDF</a></nav>
+<img id="slide" src="1.webp?v=c81fc8d5" alt="المديرية العامة لسياسات الحماية الاجتماعية">
+<nav aria-label="التنقل بين الشرائح"><button id="prev" type="button" disabled>السابق</button><bdi id="count" dir="ltr" aria-live="polite">1 / 8</bdi><button id="next" type="button">التالي</button><a href="social-protection-policies.pdf?v=c81fc8d5" target="_blank" rel="noopener">ملف PDF</a></nav>
 <script>
-const titles=['المديرية العامة لسياسات الحماية الاجتماعية','المحتويات','قانون الحماية الاجتماعية','التعريف بالمديرية العامة لسياسات الحماية الاجتماعية','الهيكل التنظيمي','توجهات الصندوق وأهداف المديرية','التوثيق','الخاتمة','شكرا'];
+const titles=['المديرية العامة لسياسات الحماية الاجتماعية','المحتويات','إطار سياسات الحماية الاجتماعية','التعريف بالمديرية العامة لسياسات الحماية الاجتماعية','الهيكل التنظيمي للمديرية','توجهات الصندوق وأهداف المديرية','المشاريع الاستراتيجية','شكرا'];
 let current=1;
 function move(step){
   current=Math.min(titles.length,Math.max(1,current+step));
   const slide=document.getElementById('slide');
-  slide.src=current+'.webp';slide.alt=titles[current-1];
+  slide.src=current+'.webp?v=c81fc8d5';slide.alt=titles[current-1];
   document.getElementById('count').textContent=current+' / '+titles.length;
   document.getElementById('prev').disabled=current===1;
   document.getElementById('next').disabled=current===titles.length;
-  if(current<titles.length)new Image().src=(current+1)+'.webp';
+  if(current<titles.length)new Image().src=(current+1)+'.webp?v=c81fc8d5';
 }
 document.getElementById('prev').onclick=()=>move(-1);
 document.getElementById('next').onclick=()=>move(1);

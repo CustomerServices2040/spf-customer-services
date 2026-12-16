@@ -213,7 +213,7 @@ window.ForumProgramme = [
 window.ForumMaterials = {
   intro: {title:'فيديو الملتقى', src:'media/forum-intro.mp4'},
   planning: {title:'رسم الدرب · عرض دائرة التخطيط', src:'presentations/planning/index.html'},
-  policy: {title:'عرض المديرية العامة لسياسات الحماية الاجتماعية', src:'presentations/policy/index.html'},
+  policy: {title:'عرض المديرية العامة لسياسات الحماية الاجتماعية', src:'presentations/policy/index.html?v=c81fc8d5'},
   support: {title:'عرض الدعم المؤسسي', src:'presentations/institutional-support.html'},
   story: {title:'خلف كل خدمة حكاية', src:'media/service-story.mp4?v=20261215'}
 };
