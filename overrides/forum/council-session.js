@@ -148,7 +148,7 @@
     const host=role==='host',screen=role==='screen',seat=host||screen?activeSeat:role,t=state.tables[seat];
     if(screen && window.ForumOutcomeDeck){
       const chosen=shell.dataset.selectedTable || activeSeat;
-      const view=window.ForumOutcomeDeck(body,tables,key=>topics(key).map(r=>merged(key,r)),(r,key)=>({approved:!!state.tables[key]?.approved}));
+      const view=window.ForumOutcomeDeck(body,tables,key=>topics(key).map(r=>merged(key,r)),(r,key)=>({seat:key,changes:entry(key,r.id)?.changes,approved:!!state.tables[key]?.approved}));
       body.onclick=e=>{const tab=e.target.closest('.lab-tables [data-table]');if(tab)shell.dataset.selectedTable=tab.dataset.table};
       view.select(tables.find(c=>c.key===chosen)||tables[0]);return;
     }
@@ -174,7 +174,7 @@
     }
     const m=merged(seat,r), item=entry(seat,r.id);
     if(screen && state.published && window.ForumOutcomeRecord){
-      main.append(window.ForumOutcomeRecord(m,{approved:true}));
+      main.append(window.ForumOutcomeRecord(m,{approved:true,seat,changes:item?.changes}));
     } else {
     const topicHead=el('header',null,'cc-topic-head');topicHead.append(el('small',ref(r)+(r.chapter==='all'?' · صياغة طاولة '+seat:'')),el('h2',m.axis));if(ui)topicHead.append(ui.divisionStrip(m.division));else topicHead.append(el('p',m.division,'cc-division-strip'));main.append(topicHead);
     const cards=el('div',null,'cws-cards');for(const f of ['desc','impact','govWants'])cards.append(detail(labels[f],m[f]));main.append(cards);const solutions=el('section',null,'cws-solutions');solutions.append(el('h3','طاولة الحلول المشتركة'));const duo=el('div',null,'cc-room-duo');duo.append(ui?ui.solution('الحل المقترح من المديرية العامة لخدمات المتعاملين',m.solution,'services'):detail(labels.solution,m.solution),ui?ui.solution('الحل المقترح من '+(m.proposingDivision||'التقسيم الإداري المعني'),m.divAlt,'division'):detail(labels.divAlt,m.divAlt));solutions.append(duo,detail(labels.innov,m.innov));main.append(solutions);

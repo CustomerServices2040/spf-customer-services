@@ -11,14 +11,20 @@
   function field(label,body,cls){
     const box=node('section','',cls);box.append(node('h3',label),node('p',body));return box;
   }
-  function record(r,{approved=false}={}){
+  function agreedProposal(seat, record, changes={}) {
+    if(seat !== '1' || Object.hasOwn(changes,'innov')) return record.innov || '';
+    const edited=['solution','divAlt'].filter(field=>changes[field]?.trim());
+    return edited.length===1 ? changes[edited[0]] : record.innov || '';
+  }
+  window.ForumAgreedProposal=agreedProposal;
+  function record(r,{approved=false,seat,changes}={}){
     const card=node('article','','outcome-record');
     if(approved)card.dataset.noEdit='';
     card.dataset.editScope='outcome.'+r.id;
     const header=node('header');header.append(node('span',approved?'مخرج معتمد':'مدخل من المشورة','outcome-status'),node('h2',r.axis),node('p',r.division||'جميع التقسيمات المعنية','outcome-division'));
     card.append(header);
     const two=node('div','','outcome-pair');two.append(field('التحدي',r.desc||'لم يرد في المدخل'),field('الأثر',r.impact||'لم يرد في المدخل'));
-    const agreedText=approved ? (r.innov || '').trim() : '';
+    const agreedText=approved ? agreedProposal(seat,r,changes).trim() : '';
     const agreement=field('ما تم الاتفاق عليه',agreedText || (approved?'لم تسجل الطاولة حلا تطويريا لهذا المحور':'بانتظار اعتماد الحل التطويري'),'outcome-agreed');
     agreement.dataset.noEdit='';
     agreement.classList.toggle('is-pending',!agreedText);
@@ -94,7 +100,7 @@
     const active=root.querySelector('[aria-pressed="true"]')?.dataset.table;
     const rows=key=>data.records.filter(r=>r.chapter===key||r.sharedDivisions?.[key]).map(src=>
       ({...Object.fromEntries(Object.entries(src).map(([k,v])=>[k,k==='division'&&src.sharedDivisions?src.sharedDivisions[key]:typeof v==='string'?value(src,k):v])),...announced?.tables?.[key]?.entries?.[src.id]?.changes}));
-    const view=deck(root,chapters,rows,(r,key)=>({approved:!!announced?.tables?.[key]?.entries?.[r.id] && announced.tables[key].approved}));
+    const view=deck(root,chapters,rows,(r,key)=>({seat:key,changes:announced?.tables?.[key]?.entries?.[r.id]?.changes,approved:!!announced?.tables?.[key]?.entries?.[r.id] && announced.tables[key].approved}));
     view.select(chapters.find(c=>c.key===active)||chapters[0]);
     window.ForumEditor?.prepare();
   }

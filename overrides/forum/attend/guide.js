@@ -117,7 +117,7 @@ function council(withJoin=false) {
       if(entry)Object.assign(r,entry.changes);
       const d=create('details');d.dataset.topic=r.id;
       d.append(create('summary',r.axis),create('strong',r.division));
-      const agreed=entry ? (r.innov || 'لم تسجل الطاولة حلا تطويريا لهذا المحور') : 'بانتظار اعتماد الحل التطويري';
+      const agreed=entry ? (window.ForumAgreedProposal(owner,r,entry.changes) || 'لم تسجل الطاولة حلا تطويريا لهذا المحور') : 'بانتظار اعتماد الحل التطويري';
       for(const [title,text] of [['التحدي',r.desc],['الأثر',r.impact],['مقترح المديرية',r.solution],
       ['مقترح التقسيم المعني',r.divAlt],[entry?'✓ ما تم الاتفاق عليه':'ما تم الاتفاق عليه',agreed],['المسؤول عن التنفيذ',r.owner],['مدة التنفيذ',r.duration],['مؤشر المتابعة',r.kpi]]){
         if(text)d.append(create('h3',title),create('p',text));
