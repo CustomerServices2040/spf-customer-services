@@ -7,16 +7,9 @@ window.ForumFilms = (() => {
   const media=new Map();
   const support = document.getElementById('support-dialog');
   const frameHost = document.getElementById('support-frame');
-  const planning = document.getElementById('planning-controls');
-  const previous = document.getElementById('planning-prev');
-  const next = document.getElementById('planning-next');
-  const count = document.getElementById('planning-count');
   const programme = window.ForumMaterials;
-  const slideSeconds = programme.planning.slideSeconds;
-  planning.querySelector('a').href = programme.planning.file;
   let opener, enteredFullscreen = false;
   function endFilm(){
-    planning.hidden = true;
     video.pause();video.removeAttribute('src');video.load();enteredFullscreen=false;
     if(document.fullscreenElement===player) document.exitFullscreen().catch(()=>{});
     opener?.focus({preventScroll:true});
@@ -29,21 +22,16 @@ window.ForumFilms = (() => {
   });
   video.addEventListener('webkitendfullscreen',()=>{if(dialog.open)dialog.close();});
   video.addEventListener('error',()=>{if(dialog.open && video.hasAttribute('src'))notice.textContent='تعذر تحميل الفيديو. تحقق من الاتصال ثم أعد فتحه.';});
-  function playFilm(src, title, button, showPlanning = false) {
+  function playFilm(src, title, button) {
     opener = button;
     notice.textContent = '';
     document.getElementById('film-title').textContent = title;
-    planning.hidden = !showPlanning;
-    if (showPlanning) {
-      previous.disabled = next.disabled = true;
-      count.textContent = '';
-    }
     video.loop = src === programme.intro.src;
     video.src = src;
     dialog.showModal();
     if (!document.fullscreenElement && player.requestFullscreen) {
       player.requestFullscreen().catch(() => {});
-    } else if (!document.fullscreenElement && !showPlanning && video.webkitEnterFullscreen) {
+    } else if (!document.fullscreenElement && video.webkitEnterFullscreen) {
       video.addEventListener('loadedmetadata', () => {
         if (dialog.open && video.getAttribute('src') === src) {
           try { video.webkitEnterFullscreen(); } catch {}
@@ -54,32 +42,13 @@ window.ForumFilms = (() => {
       if (dialog.open && !video.error) notice.textContent = 'اضغط تشغيل لبدء الفيديو.';
     });
   }
-  function updateSlides() {
-    if (planning.hidden || !Number.isFinite(video.duration)) return;
-    const total = Math.ceil(video.duration / slideSeconds);
-    const current = Math.min(total - 1, Math.floor(video.currentTime / slideSeconds));
-    previous.disabled = current === 0;
-    next.disabled = current === total - 1;
-    const label = 'الشريحة ' + (current + 1) + ' من ' + total;
-    if (count.textContent !== label) count.textContent = label;
-  }
-  function changeSlide(offset) {
-    if (!Number.isFinite(video.duration)) return;
-    const current = Math.min(Math.ceil(video.duration / slideSeconds) - 1, Math.floor(video.currentTime / slideSeconds));
-    video.currentTime = (current + offset) * slideSeconds;
-    updateSlides();
-  }
-  previous.onclick = () => changeSlide(-1);
-  next.onclick = () => changeSlide(1);
-  video.addEventListener('loadedmetadata', updateSlides);
-  video.addEventListener('timeupdate', updateSlides);
   video.addEventListener('playing', () => { notice.textContent = ''; });
   support.addEventListener('close', () => {
     frameHost.replaceChildren();
     opener?.focus({preventScroll:true});
   });
   function openProgramme(key, button) {
-    if (key === 'support' || key === 'policy') {
+    if (['support','policy','planning'].includes(key)) {
       opener = button;
       const frame = document.createElement('iframe');
       frame.title = programme[key].title;
@@ -88,10 +57,11 @@ window.ForumFilms = (() => {
       frame.allowFullscreen = true;
       frameHost.replaceChildren(frame);
       support.showModal();
+      if (key === 'planning') frame.focus();
       return;
     }
     const film = programme[key];
-    if (film) playFilm(film.src, film.title, button, key === 'planning');
+    if (film) playFilm(film.src, film.title, button);
   }
   const programmeFilm = document.getElementById('programme-film');
   programmeFilm.onclick = () => openProgramme('intro', programmeFilm);

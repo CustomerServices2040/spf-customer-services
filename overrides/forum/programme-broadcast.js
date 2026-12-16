@@ -43,11 +43,7 @@
       focus.topic=find('.cws-list [aria-current=true]')?.dataset.topic||find('#cc-chapter-items [aria-current=true]')?.dataset.ccOpen;
     }
     if(page==='cooperation-results')focus.seat=find('#cooperation-results .lab-tables [aria-pressed=true]')?.dataset.table;
-    if(key==='planning' && find('#film-dialog[open]')){
-      const player=find('#gov-film');
-      focus.slide=String(Math.floor(player.currentTime/12)+1);
-    }
-    if((key==='support' || key==='policy') && find('#support-dialog[open] iframe')){
+    if(['support','policy','planning'].includes(key) && find('#support-dialog[open] iframe')){
       focus.media=key;
       try{focus.slide=find('#support-frame iframe').contentDocument.getElementById('count')?.textContent.split('/')[0].trim()}catch{}
     }

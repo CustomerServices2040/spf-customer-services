@@ -165,7 +165,7 @@ function embed(src,title,mode){
     if(mode==='future'&&focus.axis){
       const axis=doc?.querySelector('[data-axis="'+CSS.escape(focus.axis)+'"]');
       if(axis&&axis.getAttribute('aria-pressed')!=='true')axis.click();
-    }else if((mode==='support'||mode==='policy')&&focus.slide){
+    }else if(['support','policy','planning'].includes(mode)&&focus.slide){
       const current=parseInt(doc?.getElementById('count')?.textContent,10);
       const move=Number(focus.slide)-current;
       for(let i=0;i<Math.min(80,Math.abs(move));i++)doc.getElementById(move>0?'next':'prev')?.click();
@@ -244,14 +244,7 @@ function show(row,sync=false) {
     case 'pride':link('شارك بكلمة اعتزاز',wallUrl());break;
     case 'simulation':activity();break;
     case 'end':link('فتح التقييم','../evaluation/?day='+day);break;
-    case 'planning':{
-      const v=video('../'+material.planning.src);const picker=create('select');picker.setAttribute('aria-label','اختيار شريحة التخطيط');
-      let slide=1;
-      function syncSlide(){if(v.readyState&&Number.isFinite(v.duration))v.currentTime=Math.min(v.duration-0.1,(slide-1)*material.planning.slideSeconds)}
-      focusView=f=>{slide=Number(f.slide)||1;syncSlide()};
-      v.onloadedmetadata=()=>{if(sync)syncSlide();const count=Math.ceil(v.duration/material.planning.slideSeconds);picker.replaceChildren();for(let i=0;i<count;i++){const o=create('option','الشريحة '+(i+1));o.value=i;picker.append(o)}}
-      picker.onchange=()=>{v.currentTime=material.planning.slideSeconds*Number(picker.value)};v.ontimeupdate=()=>picker.value=Math.min(picker.length-1,Math.floor(v.currentTime/material.planning.slideSeconds));body.append(picker);link('تنزيل عرض التخطيط','../'+material.planning.file);break;
-    }
+    case 'planning':
     case 'policy':case 'support':{
       embed('../'+material[row.key].src,row.title,row.key);break;
     }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رسم الدرب · عرض دائرة التخطيط ومتابعة الرؤية</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#172b29;color:white;font:16px Tahoma,Arial,sans-serif}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto}
+img{width:100%;height:100%;object-fit:contain;min-height:0}nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:6px;background:#243b39}
+button,a{border:1px solid #80958c;color:white;background:#304a46;padding:8px 12px;font:inherit;border-radius:8px;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}#count{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
+</style></head><body>
+<img id="slide" src="1.webp" alt="رسم الدرب · عرض دائرة التخطيط ومتابعة الرؤية">
+<nav aria-label="التنقل بين الشرائح"><button id="prev" type="button" disabled>السابق</button><bdi id="count" dir="ltr" aria-live="polite">1 / 16</bdi><button id="next" type="button">التالي</button><button id="full" type="button">ملء الشاشة</button><a href="../planning.pptx" download>تنزيل PowerPoint</a></nav>
+<script>
+const titles=["رسم الدرب · عرض دائرة التخطيط ومتابعة الرؤية","المحتوى","رؤية الصندوق ورسالته","البيت الاستراتيجي","مؤشرات أداء الخطة السنوية حتى نهاية أكتوبر 2026","الموقف التنفيذي لمشاريع الخطة السنوية","مبادرات الخطة السنوية لعام 2027","مبادرات الخطة السنوية لعام 2027 · تابع","مؤشرات الأداء المؤسسي","رضا المتعاملين","سلاسة إجراءات الخدمة","عملية تدقيق الجودة 2027","مقترحات منصة تجاوب","المسار المقترح للتعامل مع المقترحات","أين أجد البيانات الإحصائية؟","شكرا لكم على حسن استماعكم"];
+let current=1;
+function move(step){
+  current=Math.min(titles.length,Math.max(1,current+step));
+  const slide=document.getElementById('slide');
+  slide.src=current+'.webp';slide.alt=titles[current-1];
+  document.getElementById('count').textContent=current+' / '+titles.length;
+  document.getElementById('prev').disabled=current===1;
+  document.getElementById('next').disabled=current===titles.length;
+  if(current<titles.length)new Image().src=(current+1)+'.webp';
+}
+document.getElementById('prev').onclick=()=>move(-1);
+document.getElementById('next').onclick=()=>move(1);
+document.addEventListener('keydown',event=>{
+  if(['ArrowLeft','ArrowRight','PageDown','PageUp','Home','End',' '].includes(event.key) && !(event.key===' ' && event.target.closest('button,a'))){
+    event.preventDefault();
+    if(event.key==='Home')move(1-current);
+    else if(event.key==='End')move(titles.length-current);
+    else move(['ArrowLeft','PageDown',' '].includes(event.key)?1:-1);
+  }
+});
+const full=document.getElementById('full');
+full.hidden=!document.fullscreenEnabled;
+full.onclick=async()=>{
+  try {
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { full.hidden=true; }
+};
+document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'إنهاء ملء الشاشة':'ملء الشاشة'});
+</script></body></html>
