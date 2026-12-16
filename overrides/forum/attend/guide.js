@@ -111,7 +111,7 @@ function council(withJoin=false) {
     for(const src of window.ForumCouncilData.records){
       if(select.value&&select.value!==src.chapter&&!src.sharedDivisions?.[select.value])continue;
       const r=Object.fromEntries(Object.entries(src).map(([key,v])=>[key,shared.value('council.'+src.id+'.'+key,v)]));
-      const owner=select.value || (src.sharedDivisions ? Object.keys(src.sharedDivisions)[0] : src.chapter);
+      const owner=select.value || (src.sharedDivisions ? Object.keys(src.sharedDivisions).find(key=>published?.[key]?.approved) || Object.keys(src.sharedDivisions)[0] : src.chapter);
       if(select.value && src.sharedDivisions)r.division=src.sharedDivisions[select.value];
       const entry=published?.[owner]?.entries[src.id];
       if(entry)Object.assign(r,entry.changes);
@@ -128,8 +128,8 @@ function council(withJoin=false) {
   select.onchange=()=>{focus={};draw()};
   focusView=f=>{focus=f;select.value=/^[1-6]$/.test(f.seat)?f.seat:'';draw()};
   if(!following)draw();
-  if(gates?.council==='published'||!gates)fetch(api+'/api/forum-council',{cache:'no-store'}).then(r=>r.json()).then(data=>{
-    if(!data.published||!list.isConnected)return;
+  fetch(api+'/api/forum-council',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+    if(!Object.keys(data.tables||{}).length||!list.isConnected)return;
     published=data.tables;notice.textContent='النتائج المعتمدة';draw()
   }).catch(()=>{notice.textContent='تعذر جلب النتائج المعتمدة. المعروض هو محاور النقاش.'});
 }

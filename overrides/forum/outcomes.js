@@ -13,6 +13,7 @@
   }
   function record(r,{approved=false}={}){
     const card=node('article','','outcome-record');
+    if(approved)card.dataset.noEdit='';
     card.dataset.editScope='outcome.'+r.id;
     const header=node('header');header.append(node('span',approved?'مخرج معتمد':'مدخل من المشورة','outcome-status'),node('h2',r.axis),node('p',r.division||'جميع التقسيمات المعنية','outcome-division'));
     card.append(header);
@@ -58,6 +59,7 @@
       const rows=records(chapter.key);
       for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.table===chapter.key));
       const heading=node('header','','lab-axis-head');
+      heading.dataset.noEdit='';
       heading.append(node('h2','طاولة '+chapter.name),node('p',chapter.members||''),node('small',number(rows.length)+' محاور'));
       heading.querySelector('h2').prepend(symbol('axis'));pane.replaceChildren(heading);
       rows.forEach((r,i)=>{
@@ -74,15 +76,16 @@
   window.ForumOutcomeDeck=deck;
   const root=document.getElementById('solution-book');if(!root||!data)return;
   const chapters=data.chapters.filter(c=>c.key!=='all');
-  let announced=null;
+  let announced=null,loading=false;
   async function syncResults(){
-    if(document.hidden || new URLSearchParams(location.search).get('seat')==='screen')return;
+    if(loading||document.hidden || new URLSearchParams(location.search).get('seat')==='screen')return;
+    loading=true;
     try{
       const r=await fetch(window.ARRIVAL_SERVICE_ORIGIN+'/api/forum-council',{cache:'no-store',signal:AbortSignal.timeout(8500)});
       if(!r.ok)return;
-      const value=await r.json(),next=value.published?value:null;
-      if(announced?.id!==next?.id){announced=next;draw()}
-    }catch{}
+      const next=await r.json();
+      if(announced?.id!==next.id||announced?.revision!==next.revision){announced=next;draw()}
+    }catch{}finally{loading=false}
   }
   document.addEventListener('visibilitychange',syncResults);
   setInterval(()=>{if(document.querySelector('#cooperation-results.active'))syncResults()},9000);

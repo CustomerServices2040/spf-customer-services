@@ -53,8 +53,12 @@ def install(app,store,auth,throttle,digest):
     def seatkey(s,k):return hashlib.sha256((hostkey(s)+':'+k).encode()).hexdigest()
     def code(s,k):return str(int(digest('join:'+s['id']+':'+k)[:16],16)%1000000).zfill(6)
     def view(s,role):
-        tables=s['tables'] if role=='host' or role=='screen' and s['published'] else (
-            {role:s['tables'][role]} if role in groups else {})
+        if role == 'host':
+            tables = s['tables']
+        elif role == 'screen':
+            tables = {seat: table for seat, table in s['tables'].items() if table['approved']}
+        else:
+            tables = {role: s['tables'][role]} if role in groups else {}
         tables = {seat: {**table, 'entries': {topic: item for topic, item in table['entries'].items()
                                             if topic in groups[seat]}}
                   for seat, table in tables.items()}

@@ -144,11 +144,13 @@
   function advance(seat,id){const assigned=topics(seat);const next=assigned.find(r=>!entry(seat,r.id));if(next){activeId=next.id;draw();}else{announce('اكتملت ردود الطاولة وأُرسلت للمنظمين للمراجعة والاعتماد.');}}
   function draw(){
     actions.querySelectorAll('[data-publish]').forEach(n=>n.remove());body.replaceChildren();
-    if(role==='screen'&&!state.published){body.append(el('h2','بانتظار اعتماد المحاور'),el('p','ستظهر الصياغات هنا بعد أن يعتمد الميسر جميع الطاولات ويبدأ العرض.'));return;}
+    if(role==='screen'&&!Object.keys(state.tables).length){body.append(el('h2','بانتظار اعتماد المحاور'),el('p','ستظهر الحلول هنا عند اعتماد أول طاولة.'));return;}
     const host=role==='host',screen=role==='screen',seat=host||screen?activeSeat:role,t=state.tables[seat];
     if(screen && window.ForumOutcomeDeck){
-      const view=window.ForumOutcomeDeck(body,tables,key=>topics(key).map(r=>merged(key,r)),()=>({approved:true}));
-      view.select(tables.find(c=>c.key===activeSeat)||tables[0]);return;
+      const chosen=shell.dataset.selectedTable || activeSeat;
+      const view=window.ForumOutcomeDeck(body,tables,key=>topics(key).map(r=>merged(key,r)),(r,key)=>({approved:!!state.tables[key]?.approved}));
+      body.onclick=e=>{const tab=e.target.closest('.lab-tables [data-table]');if(tab)shell.dataset.selectedTable=tab.dataset.table};
+      view.select(tables.find(c=>c.key===chosen)||tables[0]);return;
     }
     if(host||screen)selectSeat();
     if(host){
