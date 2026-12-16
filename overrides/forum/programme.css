@@ -312,3 +312,9 @@ html[data-forum-appearance] #programme-slide .caption-slide .slide-copy p {
   .lab-layout .lab-tables button[data-table] .lab-number { color:white !important }
   .lab-layout .lab-tables button[aria-pressed="true"] .lab-number { color:var(--table-ink) !important }
 }
+/* Return to the links view from the exact agreement selected there. */
+#cooperation-results .lab-target{outline:3px solid var(--table-ink,#7a284d);outline-offset:2px}
+#cooperation-results .lab-target>.lab-return-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;color:var(--table-ink,#55243b)}
+#cooperation-results button.lab-return{background:#ffe1a6!important;color:#46162c!important;border:1px solid #ba8e4d;font:700 clamp(14px,1.18vw,21px)/1.6 ForumPlex,Tahoma,sans-serif;min-height:44px;border-radius:12px;padding:6px 16px;cursor:pointer}
+#cooperation-results .lab-head:has(.lab-return){flex-wrap:wrap}
+#cooperation-results .lab-head .lab-return{margin-inline-start:auto}

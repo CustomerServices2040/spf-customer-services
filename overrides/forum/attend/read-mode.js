@@ -26,7 +26,7 @@ if(new URLSearchParams(location.search).get('view')==='participant'){
     if(location.hash==='#welcome')document.querySelector('#forum-inline-welcome')?.addEventListener('click',e=>{if(e.composedPath().some(n=>n.tagName==='BUTTON'))location.assign('arrival/checkin.html')},true);
   });
   for(const type of ['click','submit','keydown'])document.addEventListener(type,e=>{
-    if(e.target.closest?.('#pride-links,.orbit-controls button,.reader-back,summary,.ft-axis-nav,.lab-tables button,[data-gov],#evaluation-invite a,#sabla-link,#join-link,.programme-title-button,.film-button,#film-dialog button,#film-dialog a,#support-dialog button,[data-tab],[data-pager],#prev-gov,#next-gov,[data-cc-chapter],[data-cc-open],[data-cc-action=next],[data-cc-action=prev],[data-cc-action=expand],[data-cc-action=nav],.guide-action')||type==='keydown'&&['Tab','ArrowUp','ArrowDown','PageDown','PageUp','Home','End'].includes(e.key))return;
+    if(e.target.closest?.('#pride-links,.orbit-controls button,.reader-back,summary,.ft-axis-nav,.lab-tables button,.lab-return,[data-gov],#evaluation-invite a,#sabla-link,#join-link,.programme-title-button,.film-button,#film-dialog button,#film-dialog a,#support-dialog button,[data-tab],[data-pager],#prev-gov,#next-gov,[data-cc-chapter],[data-cc-open],[data-cc-action=next],[data-cc-action=prev],[data-cc-action=expand],[data-cc-action=nav],.guide-action')||type==='keydown'&&['Tab','ArrowUp','ArrowDown','PageDown','PageUp','Home','End'].includes(e.key))return;
     if(type==='click'&&!e.target.closest('button,a,input,select,textarea,summary,[role=button]'))return;
     e.preventDefault();e.stopImmediatePropagation();
   },true);

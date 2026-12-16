@@ -4,7 +4,7 @@
  const host=document.getElementById('pride-links');
  if(!host)return;
  const shadow=host.attachShadow({mode:'open'});
- shadow.innerHTML=`<link rel="stylesheet" href="pride-links.css?v=pride-links-1">
+ shadow.innerHTML=`<link rel="stylesheet" href="pride-links.css?v=lab-count-2">
 <div id="majlis-pride-flow" lang="ar" dir="rtl" data-phase="0" aria-label="من الاعتزاز إلى الاتفاق">
   <header>
     <div class="brand">ملتقى دوائر المحافظات <b></b> مجلس المشورة</div>
@@ -16,7 +16,7 @@
     <span></span>
     <button type="button" data-jump="1">قيم الصندوق</button>
     <span></span>
-    <button type="button" data-jump="2">ما اتفقنا عليه</button>
+    <button type="button" data-jump="2" aria-label="ما اتفقنا عليه، افتح مختبر الحلول" title="فتح مختبر الحلول">ما اتفقنا عليه</button>
   </nav>
   <div class="stage">
     <div class="empty" role="status"></div><div class="ornament" aria-hidden="true"><div></div></div>
@@ -61,7 +61,7 @@
  const list=get('.wordset'), words=all('.word'), values=all('.values button'),results=all('.results button');
  const next=get('.next'),prev=get('.prev'),auto=get('.auto'),clear=get('.clear');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const notes=['أبرز العبارات المرتبطة بالقيم بحسب تكرارها في المشاركات','ربط تفسيري بين عبارات الجدار وقيم الصندوق','اختر عنوانا لعرض نص الاتفاق وطاولته'];
+ const notes=['أبرز العبارات المرتبطة بالقيم بحسب تكرارها في المشاركات','ربط تفسيري بين عبارات الجدار وقيم الصندوق','اختر البطاقة لفتح المختبر أو القيمة لعرض اتفاقاتها'];
  let phase=0,selected=-1,timer=null,compact=root.clientWidth<=550;
   // Reviewed against the exact agreed proposal, not the axis or draft solution.
   // A change in wording invalidates the editorial heading until the new text is reviewed.
@@ -159,8 +159,9 @@
         const group=verified?entry[1]:-1;
         const title=verified?entry[2]:'محور '+record.axis;
         const same=next.find(a=>a.group===group && a.body===body && a.title===title);
-        if(same)same.tables.push(chapter.name);
-        else next.push({id,tables:[chapter.name],group,title,body,axis:record.axis,verified});
+        const source={seat:chapter.key,topic:record.id,name:chapter.name};
+        if(same)same.sources.push(source);
+        else next.push({id,sources:[source],group,title,body,axis:record.axis,verified});
       }
     }
     agreements=next;
@@ -168,9 +169,16 @@
     for(const [i,b] of results.entries()){
       const items=agreements.filter(a=>a.group===i);
       b.replaceChildren();
-      b.append(node('span',items[0]?.title||'لا يوجد اتفاق مرتبط'));
-      if(items.length)b.append(node('small','عرض الاتفاقات ('+items.length+')'));
-      b.disabled=!items.length;
+      const main=items[0],count=items.length;
+      const badge=node('span','');badge.className='total';
+      const unit=count===1?'اتفاق':count===2?'اتفاقان':count>=3&&count<=10?'اتفاقات':'اتفاقا';
+      badge.append(node('bdi',String(count)),node('small',unit));
+      b.append(badge,node('span',main?.title||'لا يوجد اتفاق مرتبط'));
+      b.disabled=!main;
+      b.dataset.record=main?.id||'';
+      const label=groups[i]+'، '+count+' '+unit;
+      b.setAttribute('aria-label',main?label+'، فتح '+main.title+' في مختبر الحلول، طاولة '+main.sources[0].name:label);
+      values[i].setAttribute('aria-label',label);
     }
     get('.browse').disabled=!agreements.length;
     get('.browse span').textContent=agreements.length?'كل الاتفاقات ('+agreements.length+')':'بانتظار الاتفاقات';
@@ -191,8 +199,13 @@
     for(const item of entries){
       const d=document.createElement('details');d.dataset.record=item.id;d.name='pride-agreement';
       const s=node('summary',item.title);
-      s.append(node('small',item.tables.map(t=>'طاولة '+t).join('، ')+' · '+(groups[item.group]||'دون تصنيف')));
+      s.append(node('small',item.sources.map(t=>'طاولة '+t.name).join('، ')+' · '+(groups[item.group]||'دون تصنيف')));
       d.append(s);if(item.verified)d.append(node('strong',item.axis));d.append(node('p',item.body));
+      for(const source of item.sources){
+        const go=node('button','فتح في مختبر الحلول · طاولة '+source.name);
+        go.type='button';go.className='lab-link';go.onclick=()=>openLab(source);
+        d.append(go);
+      }
       d.open=opened.includes(item.id);
       content.append(d);
     }
@@ -284,7 +297,7 @@
      if(el.tagName==='BUTTON')el.setAttribute('aria-pressed',String(+el.dataset.id===id));
    });
    clear.hidden=id===-1;
-      get('.browse').hidden=phase!==2;
+   get('.browse').hidden=phase!==2;
    status();
  }
  function visibleItems(){
@@ -342,11 +355,29 @@
  prev.onclick=()=>{stop();if(phase)move(phase-1,phase===2?selected:-1)};
  auto.onclick=play;
  clear.onclick=()=>{stop();emphasize(-1)};
- all('nav button').forEach(btn=>btn.onclick=()=>{stop();move(+btn.dataset.jump)});
+ let openPage,returnState;
+ function openLab(source){
+   stop();
+   returnState={step:phase,group:selected};
+   if(dialog.open)dialog.close();
+   window.ForumLab.jump(source?.seat,source?.topic);
+   openPage('cooperation-results');
+   window.ForumLab.reveal();
+ }
+ all('nav button').forEach(btn=>btn.onclick=()=>{
+   stop();
+   if(btn.dataset.jump==='2')openLab();
+   else move(+btn.dataset.jump);
+ });
  get('.map').addEventListener('click',event=>{
    const hit=event.target.closest('button[data-id]');if(!hit)return;
    stop();const id=Number(hit.dataset.id);
-   if(results.includes(hit)){emphasize(id);details(id);return}
+   if(results.includes(hit)){
+     const item=agreements.find(a=>a.id===hit.dataset.record);
+     if(item)openLab(item.sources[0]);
+     return;
+   }
+   if(phase===2&&values.includes(hit)&&!results[id].disabled){emphasize(id);details(id);return}
    if(phase===0)move(1,id);
    else if(phase===1&&values.includes(hit))move(2,id);
    else emphasize(selected===id?-1:id);
@@ -369,9 +400,19 @@
  }).observe(root);
  document.fonts.ready.then(fit);
  window.ForumPrideLinks={
+   bind(navigate){openPage=navigate},
+   back(){
+     const state=returnState||{step:2,group:-1};
+     openPage('pride-links');
+     move(state.step,state.group);
+     requestAnimationFrame(()=>get('nav [aria-current]').focus({preventScroll:true}));
+   },
    wall(lines){visibleCount=lines.length;grouped=matchWall(lines);refreshWords()},
    lab,connected,
    active(on){
+     if(!document.getElementById('cooperation-results').classList.contains('active')){
+       window.ForumLab?.clear();returnState=null;
+     }
      if(!on){stop();if(dialog.open)dialog.close();return}
      stop();move(0);fit();document.dispatchEvent(new Event('forum:links-open'));
    },

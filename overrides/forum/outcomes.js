@@ -52,6 +52,50 @@
   window.ForumOutcomeRecord=record;
   const includedInLab=record=>!(record.chapter==='1' && record.id==='M32');
   window.ForumLabIncludes=includedInLab;
+  // Address a result by its table and stable record ID, including shared axes.
+  const section=document.getElementById('cooperation-results');
+  let target=null;
+  function clear(){
+    target=null;
+    section?.querySelectorAll('.lab-return-row,.lab-head .lab-return').forEach(el=>el.remove());
+    section?.querySelectorAll('.lab-target').forEach(el=>el.classList.remove('lab-target'));
+  }
+  function jump(seat,topic){
+    clear();
+    target={seat,topic};
+  }
+  function reveal(){
+    if(!target||!section?.classList.contains('active'))return;
+    const pane=section.querySelector('.lab-axes');
+    if(!pane)return;
+    if(target.seat&&pane.dataset.table!==target.seat){
+      const button=Array.from(section.querySelectorAll('.lab-tables button')).find(b=>b.dataset.table===target.seat);
+      if(button){button.click();return}
+    }
+    const card=target.topic&&Array.from(pane.querySelectorAll('.outcome-record')).find(c=>c.dataset.labTopic===target.topic);
+    const anchor=card||section.querySelector('.lab-head');
+    if(!anchor||anchor.querySelector('.lab-return'))return;
+    const back=node('button','العودة إلى الاتفاقات','lab-return');
+    back.type='button';back.dataset.noEdit='';
+    back.onclick=()=>window.ForumPrideLinks.back();
+    if(card){
+      card.classList.add('lab-target');
+      const label=node('div','','lab-return-row');
+      label.dataset.noEdit='';
+      label.append(node('strong','مختبر الحلول · '+pane.querySelector('.lab-axis-head h2').textContent),back);
+      card.prepend(label);
+    }else anchor.append(back);
+    requestAnimationFrame(()=>{
+      if(!anchor.isConnected||!target||!section.classList.contains('active'))return;
+      const top=Math.max(0,...Array.from(document.querySelectorAll('.site-header,.programme-nav'))
+        .filter(el=>['fixed','sticky'].includes(getComputedStyle(el).position)&&el.offsetHeight)
+        .map(el=>el.getBoundingClientRect().bottom));
+      anchor.style.scrollMarginTop=(top+16)+'px';
+      anchor.scrollIntoView({block:'start',behavior:'instant'});
+      back.focus({preventScroll:true});
+    });
+  }
+  if(section)window.ForumLab={jump,reveal,clear,focus:()=>target?{tab:'agreements',topic:target.topic,...(target.seat?{seat:target.seat}:{})}:{}};
   function deck(root, chapters, records, options) {
     const nav=node('nav','','lab-tables'),pane=node('section','','lab-axes');
     nav.setAttribute('aria-label','اختيار الطاولة');
@@ -71,13 +115,17 @@
       heading.append(node('h2','طاولة '+chapter.name),node('p',chapter.members||''),node('small',number(rows.length)+' محاور'));
       heading.querySelector('h2').prepend(symbol('axis'));pane.replaceChildren(heading);
       rows.forEach((r,i)=>{
-        const card=record(r,options(r,chapter.key));card.querySelector('header').prepend(node('span',(r.chapter==='all'?'المحور المشترك':'المحور '+number(i+1)),'lab-index'));pane.append(card);
+        const card=record(r,options(r,chapter.key));card.dataset.labTopic=r.id;card.querySelector('header').prepend(node('span',(r.chapter==='all'?'المحور المشترك':'المحور '+number(i+1)),'lab-index'));pane.append(card);
       });
+      reveal();
     }
     chapters.forEach((c,i)=>{
       const b=node('button');b.type='button';b.dataset.table=c.key;
       const symbol=node('span',number(i+1),'lab-number');b.append(symbol,node('strong',c.name));
-      b.onclick=()=>{select(c);window.ForumEditor?.prepare()};nav.append(b);
+      b.onclick=()=>{
+        if(target&&(target.seat!==c.key||pane.dataset.table===c.key))clear();
+        select(c);window.ForumEditor?.prepare();
+      };nav.append(b);
     });
     return {select};
   }

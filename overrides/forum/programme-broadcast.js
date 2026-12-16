@@ -43,7 +43,10 @@
       focus.seat=find('.cws-seats [aria-current=true]')?.dataset.seat||find('#cc-table-nav [aria-current=true]')?.dataset.ccChapter;
       focus.topic=find('.cws-list [aria-current=true]')?.dataset.topic||find('#cc-chapter-items [aria-current=true]')?.dataset.ccOpen;
     }
-    if(page==='cooperation-results')focus.seat=find('#cooperation-results .lab-tables [aria-pressed=true]')?.dataset.table;
+    if(page==='cooperation-results'){
+      focus.seat=find('#cooperation-results .lab-tables [aria-pressed=true]')?.dataset.table;
+      Object.assign(focus,window.ForumLab?.focus());
+    }
     if(['support','policy','planning'].includes(key) && find('#support-dialog[open] iframe')){
       focus.media=key;
       try{focus.slide=find('#support-frame iframe').contentDocument.getElementById('count')?.textContent.split('/')[0].trim()}catch{}

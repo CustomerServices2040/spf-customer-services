@@ -113,8 +113,6 @@
 @media(prefers-reduced-motion:reduce){#majlis-pride-flow *{transition:none!important}}
 :host{display:block;min-width:0}
 #majlis-pride-flow .values button svg,#majlis-pride-flow footer svg{stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#majlis-pride-flow .map .results button{flex-direction:column;gap:3px;line-height:1.42}
-#majlis-pride-flow .results small{font-size:clamp(11px,1.3cqw,15px);font-weight:500;color:var(--tone)}
 #majlis-pride-flow .results button:disabled{cursor:default;opacity:.64}
 #majlis-pride-flow .missing{font-size:clamp(12px,1.5cqw,17px);color:var(--muted)}
 #majlis-pride-flow .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(16px,2.6cqw,30px);color:var(--gold)}
@@ -142,7 +140,6 @@
  #majlis-pride-flow .note .browse{padding:0 9px;min-height:36px}
  #majlis-pride-flow .stage{height:462px}
  #majlis-pride-flow .map .results button{font-size:clamp(11.5px,3.25cqw,15px)}
- #majlis-pride-flow .results small{font-size:11px}
  #majlis-pride-flow .map .word{font-size:calc(11px + var(--rank) * 2.4px)}
  #majlis-pride-flow[data-phase="1"] .map .word{font-size:calc(13px + var(--rank) * 4px)}
 }
@@ -177,3 +174,34 @@
  :host(:not([data-projector])) #majlis-pride-flow .map .results button{font-size:17px}
 }
 #majlis-pride-flow:not([data-phase="0"]) .map .word{height:100%}
+/* Counts share the color of the value connected to this result. */
+#majlis-pride-flow .map .results button{
+  flex-direction:row;gap:clamp(7px,1.05cqw,16px);padding:5px clamp(10px,1.2cqw,20px);
+  text-align:right;line-height:1.38;
+}
+#majlis-pride-flow .results button>span:last-child{flex:1;min-width:0}
+#majlis-pride-flow .results .total{
+  font-variant-numeric:tabular-nums;display:grid;place-items:center;align-content:center;
+  flex:none;width:clamp(54px,6cqw,94px);align-self:stretch;max-height:94px;
+  background:var(--tone);color:#34142b;border-radius:12px;line-height:1;
+}
+#majlis-pride-flow .results .total bdi{font:800 clamp(28px,min(3.5cqw,4.8vh),56px)/1.03 ForumPlex,Arial,sans-serif}
+#majlis-pride-flow .results .total small{font-size:clamp(12px,1.1cqw,17px);color:inherit;line-height:1.35;font-weight:700}
+#majlis-pride-flow .lab-link{color:#fff;background:#631a39;border-radius:12px;min-height:44px;padding:7px 15px;margin:0 0 10px 8px;font-weight:700}
+#majlis-pride-flow nav [data-jump="2"]:hover{text-decoration:underline;text-underline-offset:6px}
+@container(max-width:860px){
+ #majlis-pride-flow .map .results button{padding:4px 8px;gap:6px;font-size:clamp(13px,1.95cqw,16px)}
+ #majlis-pride-flow .results .total{width:46px;border-radius:9px}
+ #majlis-pride-flow .results .total bdi{font-size:28px}
+ #majlis-pride-flow .results .total small{font-size:11px}
+}
+@container(max-width:610px){
+ #majlis-pride-flow .map .results button{flex-direction:column;justify-content:center;gap:4px;padding:4px 6px;text-align:center;font-size:clamp(11.5px,3.35cqw,15px);line-height:1.35;height:96%}
+ #majlis-pride-flow .results button>span:last-child{flex:none}
+ #majlis-pride-flow .results .total{display:flex;align-items:center;align-self:center;justify-content:center;gap:5px;width:auto;min-width:85%;padding:1px 7px;border-radius:8px}
+ #majlis-pride-flow .results .total bdi{font-size:clamp(23px,6.6cqw,28px)}
+ #majlis-pride-flow .results .total small{font-size:11px}
+}
+@container(max-width:346px){
+ #majlis-pride-flow .stage{height:500px}
+}

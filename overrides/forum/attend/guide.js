@@ -457,7 +457,14 @@ function follow(){
     if(state.page==='cooperation'){
       choose('#cc-table-nav','cc-chapter',state.seat);choose('#cc-chapter-items','cc-open',state.topic);
     }
-    if(state.page==='cooperation-results')choose('.lab-tables','table',state.seat);
+    if(state.page==='cooperation-results'){
+      const lab=frame.contentWindow.ForumLab;
+      if(lab&&state.tab==='agreements'){
+        lab.jump(state.seat,state.topic);lab.reveal();
+      }else{
+        lab?.clear();choose('.lab-tables','table',state.seat);
+      }
+    }
   };
   focusView(f);
 }
