@@ -46,6 +46,7 @@ class Forum(unittest.TestCase):
         self.assertEqual(self.c.get(url).status_code,403)
         self.assertEqual(len(self.c.get(url,headers=host).json()['tables']),6)
         self.assertEqual(self.c.post(route,json={'action':'join','seat':1,'code':'bad'}).status_code,400)
+        self.assertEqual({k for k, ids in catalog().items() if 'M01' in ids}, {'2','3','5'})
         def seat(k):
             key=self.c.post(route,json={'action':'join','seat':k,'code':session['codes'][k]}).json()['key']
             h={'Authorization':'Bearer '+key,'Origin':FORUM_ORIGIN}
@@ -63,7 +64,7 @@ class Forum(unittest.TestCase):
         self.assertEqual(self.c.post(url,headers=host,json={'action':'publish','version':s['revision']}).status_code,200)
         public=self.c.get(route).json()
         self.assertNotIn('codes',public)
-        self.assertEqual(sum(len(t['entries']) for t in public['tables'].values()),44)
+        self.assertEqual(sum(len(t['entries']) for t in public['tables'].values()),41)
         new=self.c.post(url,headers=host,json={'action':'restart','version':public['revision']}).json()
         self.assertNotEqual(new['id'],session['id'])
         self.assertFalse(self.c.get(route).json()['published'])

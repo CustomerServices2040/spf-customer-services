@@ -109,9 +109,11 @@ function council(withJoin=false) {
   function draw(){
     list.replaceChildren();
     for(const src of window.ForumCouncilData.records){
-      if(select.value&&src.chapter!=='all'&&select.value!==src.chapter)continue;
+      if(select.value&&select.value!==src.chapter&&!src.sharedDivisions?.[select.value])continue;
       const r=Object.fromEntries(Object.entries(src).map(([key,v])=>[key,shared.value('council.'+src.id+'.'+key,v)]));
-      const entry=published?.[src.chapter==='all'?'1':src.chapter]?.entries[src.id];
+      const owner=select.value || (src.sharedDivisions ? Object.keys(src.sharedDivisions)[0] : src.chapter);
+      if(select.value && src.sharedDivisions)r.division=src.sharedDivisions[select.value];
+      const entry=published?.[owner]?.entries[src.id];
       if(entry)Object.assign(r,entry.changes);
       const d=create('details');d.dataset.topic=r.id;
       d.append(create('summary',r.axis),create('strong',r.division));

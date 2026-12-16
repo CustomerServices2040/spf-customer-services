@@ -18,7 +18,7 @@ EDITABLE=set('axis desc impact solution govWants owner priority kpi duration res
 
 def catalog():
     data=json.loads(DATA.read_text(encoding='utf-8').split('=',1)[1].strip().removesuffix(';'))
-    return {c['key']:[t['id'] for t in data['records'] if t['chapter'] in ('all',c['key'])]
+    return {c['key']:[t['id'] for t in data['records'] if t['chapter']==c['key'] or c['key'] in t.get('sharedDivisions',{})]
             for c in data['chapters'] if c['key']!='all'}
 
 def read(db):
@@ -43,12 +43,21 @@ def status(db):
 
 def install(app,store,auth,throttle,digest):
     groups=catalog()
+    shared = {}
+    for seat, ids in groups.items():
+        for topic in ids:
+            shared.setdefault(topic, []).append(seat)
+    shared = {topic: seats for topic, seats in shared.items() if len(seats) > 1}
+
     def hostkey(s):return digest('forum-council:'+s['id'])
     def seatkey(s,k):return hashlib.sha256((hostkey(s)+':'+k).encode()).hexdigest()
     def code(s,k):return str(int(digest('join:'+s['id']+':'+k)[:16],16)%1000000).zfill(6)
     def view(s,role):
         tables=s['tables'] if role=='host' or role=='screen' and s['published'] else (
             {role:s['tables'][role]} if role in groups else {})
+        tables = {seat: {**table, 'entries': {topic: item for topic, item in table['entries'].items()
+                                            if topic in groups[seat]}}
+                  for seat, table in tables.items()}
         result=dict(id=s['id'],layoutVersion='six-v2',role=role,revision=s['revision'],published=s['published'],tables=tables)
         if role=='host':result['codes']={k:code(s,k) for k in groups}
         return result
@@ -146,16 +155,15 @@ def install(app,store,auth,throttle,digest):
             elif role!='host':raise HTTPException(403,'هذه العملية مخصصة للميسر')
             elif action in ('approve','reopen') and table:
                 if table['version']!=version:raise HTTPException(409,'راجع أحدث ردود الطاولة')
-                if action=='approve' and set(table['entries'])!=set(groups[seat]):
+                if action=='approve' and not set(groups[seat]).issubset(table['entries']):
                     raise HTTPException(409,'لم تصل كل محاور الطاولة')
                 table['approved']=action=='approve'
                 table['version']+=1
             elif action=='publish':
                 if version!=s['revision'] or not all(t['approved'] for t in s['tables'].values()):
                     raise HTTPException(409,'راجع اعتماد جميع الطاولات قبل العرض')
-                common=set.intersection(*(set(ids) for ids in groups.values()))
-                for topic in common:
-                    if len({json.dumps(t['entries'][topic]['changes'],sort_keys=True) for t in s['tables'].values()})!=1:
+                for topic, seats in shared.items():
+                    if len({json.dumps(s['tables'][k]['entries'][topic]['changes'],sort_keys=True) for k in seats})!=1:
                         raise HTTPException(409,'وحدوا صياغة المحور المشترك قبل العرض')
                 s['published']=True
             else:raise HTTPException(400,'إجراء غير متاح')

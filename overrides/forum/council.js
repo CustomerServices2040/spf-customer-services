@@ -96,7 +96,7 @@
     return section;
   }
   function renderNav(a){
-    nav.replaceChildren(...chapters.map(c=>{const group=records.filter(r=>r.chapter===c.key), n=group.filter(r=>completed.has(r.id)).length;const label=c.key==='all'?'المحور المشترك لجميع الطاولات':c.name;
+    nav.replaceChildren(...chapters.map(c=>{const group=records.filter(r=>r.chapter===c.key), n=group.filter(r=>completed.has(r.id)).length;const label=c.key==='all'?'المحور المشترك بين الرؤية والوفاق والمشورة':c.name;
       const b=button(null,'ccChapter',c.key);b.setAttribute('aria-current',String(a.chapter===c.key));
       const caption=make('span','cc-table-caption',[el('b',label),el('span',c.members||'','cc-table-members'),el('small',num(n)+' من '+num(group.length)+' تم نقاشها')]);
       if(c.key==='all'){b.append(make('span','',[icon('people'),el('b',label)]),el('small',num(n)+' من '+num(group.length)+' تم نقاشها'));}

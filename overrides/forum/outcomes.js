@@ -89,8 +89,8 @@
   syncResults();
   function draw(){
     const active=root.querySelector('[aria-pressed="true"]')?.dataset.table;
-    const rows=key=>data.records.filter(r=>r.chapter===key||r.chapter==='all').map(src=>
-      ({...Object.fromEntries(Object.entries(src).map(([k,v])=>[k,typeof v==='string'?value(src,k):v])),...announced?.tables?.[key]?.entries?.[src.id]?.changes}));
+    const rows=key=>data.records.filter(r=>r.chapter===key||r.sharedDivisions?.[key]).map(src=>
+      ({...Object.fromEntries(Object.entries(src).map(([k,v])=>[k,k==='division'&&src.sharedDivisions?src.sharedDivisions[key]:typeof v==='string'?value(src,k):v])),...announced?.tables?.[key]?.entries?.[src.id]?.changes}));
     const view=deck(root,chapters,rows,(r,key)=>({approved:!!announced?.tables?.[key]?.entries?.[r.id] && announced.tables[key].approved}));
     view.select(chapters.find(c=>c.key===active)||chapters[0]);
     window.ForumEditor?.prepare();
