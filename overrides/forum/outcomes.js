@@ -50,6 +50,8 @@
     execution.append(dl.children.length?dl:node('p','تُستكمل التفاصيل عند اعتماد المخرج.'));more.append(execution);return card;
   }
   window.ForumOutcomeRecord=record;
+  const includedInLab=record=>!(record.chapter==='1' && record.id==='M32');
+  window.ForumLabIncludes=includedInLab;
   function deck(root, chapters, records, options) {
     const nav=node('nav','','lab-tables'),pane=node('section','','lab-axes');
     nav.setAttribute('aria-label','اختيار الطاولة');
@@ -62,7 +64,7 @@
     const number=n=>digits.format(n);
     function select(chapter){
       pane.dataset.table=chapter.key;
-      const rows=records(chapter.key);
+      const rows=records(chapter.key).filter(includedInLab);
       for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.table===chapter.key));
       const heading=node('header','','lab-axis-head');
       heading.dataset.noEdit='';

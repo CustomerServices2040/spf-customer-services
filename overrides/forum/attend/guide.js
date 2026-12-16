@@ -109,6 +109,7 @@ function council(withJoin=false) {
   function draw(){
     list.replaceChildren();
     for(const src of window.ForumCouncilData.records){
+      if(!withJoin&&!window.ForumLabIncludes(src))continue;
       if(select.value&&select.value!==src.chapter&&!src.sharedDivisions?.[select.value])continue;
       const r=Object.fromEntries(Object.entries(src).map(([key,v])=>[key,shared.value('council.'+src.id+'.'+key,v)]));
       const owner=select.value || (src.sharedDivisions ? Object.keys(src.sharedDivisions).find(key=>published?.[key]?.approved) || Object.keys(src.sharedDivisions)[0] : src.chapter);
