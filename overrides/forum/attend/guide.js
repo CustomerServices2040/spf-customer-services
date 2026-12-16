@@ -283,7 +283,7 @@ function updateBanner() {
 const programmeIcons = {
   welcome: 'badge', address: 'mic', pride: 'chat', map: 'map', support: 'table',
   journey: 'compass', simulation: 'table', coffee: 'coffee', consultation: 'chat',
-  prayer: 'moon', lab: 'light', planning: 'compass', harvest: 'leaf', lunch: 'lunch',
+  prayer: 'moon', lab: 'light', 'pride-links':'leaf', planning: 'compass', harvest: 'leaf', lunch: 'lunch',
   direction: 'compass', future: 'compass', policy: 'book', outcomes: 'book',
   honours: 'star', closing: 'flag', story: 'film', recap: 'book', end: 'flag'
 };
@@ -452,6 +452,7 @@ function follow(){
       if(el&&!el.matches('[aria-pressed=true],[aria-current=true],.active'))el.click();
     }
     if(state.page==='map'){choose('#gov-nav','gov',state.gov);choose('#gov-detail','tab',state.tab)}
+    if(state.page==='pride-links')frame.contentWindow.ForumPrideLinks?.follow(state);
     if(state.page==='future')choose('#future','axis',state.axis);
     if(state.page==='cooperation'){
       choose('#cc-table-nav','cc-chapter',state.seat);choose('#cc-chapter-items','cc-open',state.topic);

@@ -90,19 +90,23 @@
     loading=true;
     try{
       const r=await fetch(window.ARRIVAL_SERVICE_ORIGIN+'/api/forum-council',{cache:'no-store',signal:AbortSignal.timeout(8500)});
-      if(!r.ok)return;
+      if(!r.ok)throw Error();
       const next=await r.json();
-      if(announced?.id!==next.id||announced?.revision!==next.revision){announced=next;draw()}
-    }catch{}finally{loading=false}
+      if(!announced||announced.id!==next.id||announced.revision!==next.revision){announced=next;draw()}
+      window.ForumPrideLinks?.connected('lab',true);
+    }catch{window.ForumPrideLinks?.connected('lab',false)}finally{loading=false}
   }
   document.addEventListener('visibilitychange',syncResults);
-  setInterval(()=>{if(document.querySelector('#cooperation-results.active'))syncResults()},9000);
+  document.addEventListener('forum:links-open',syncResults);
+  setInterval(()=>{if(document.querySelector('#cooperation-results.active,#pride-links.active'))syncResults()},9000);
   syncResults();
   function draw(){
     const active=root.querySelector('[aria-pressed="true"]')?.dataset.table;
     const rows=key=>data.records.filter(r=>r.chapter===key||r.sharedDivisions?.[key]).map(src=>
       ({...Object.fromEntries(Object.entries(src).map(([k,v])=>[k,k==='division'&&src.sharedDivisions?src.sharedDivisions[key]:typeof v==='string'?value(src,k):v])),...announced?.tables?.[key]?.entries?.[src.id]?.changes}));
-    const view=deck(root,chapters,rows,(r,key)=>({seat:key,changes:announced?.tables?.[key]?.entries?.[r.id]?.changes,approved:!!announced?.tables?.[key]?.entries?.[r.id] && announced.tables[key].approved}));
+    const options=(r,key)=>({seat:key,changes:announced?.tables?.[key]?.entries?.[r.id]?.changes,approved:!!announced?.tables?.[key]?.entries?.[r.id] && announced.tables[key].approved});
+    if(announced)window.ForumPrideLinks?.lab(chapters,rows,options);
+    const view=deck(root,chapters,rows,options);
     view.select(chapters.find(c=>c.key===active)||chapters[0]);
     window.ForumEditor?.prepare();
   }

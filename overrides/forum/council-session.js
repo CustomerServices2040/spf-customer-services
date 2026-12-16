@@ -144,6 +144,10 @@
   function advance(seat,id){const assigned=topics(seat);const next=assigned.find(r=>!entry(seat,r.id));if(next){activeId=next.id;draw();}else{announce('اكتملت ردود الطاولة وأُرسلت للمنظمين للمراجعة والاعتماد.');}}
   function draw(){
     actions.querySelectorAll('[data-publish]').forEach(n=>n.remove());body.replaceChildren();
+    if(role==='screen'){
+      window.ForumPrideLinks?.lab(tables,k=>topics(k).map(r=>merged(k,r)),(r,k)=>({approved:!!state.tables[k]?.approved&&!!entry(k,r.id),changes:entry(k,r.id)?.changes}));
+      window.ForumPrideLinks?.connected('lab',true);
+    }
     if(role==='screen'&&!Object.keys(state.tables).length){body.append(el('h2','بانتظار اعتماد المحاور'),el('p','ستظهر الحلول هنا عند اعتماد أول طاولة.'));return;}
     const host=role==='host',screen=role==='screen',seat=host||screen?activeSeat:role,t=state.tables[seat];
     if(screen && window.ForumOutcomeDeck){
@@ -200,7 +204,7 @@
     }
     const nav=el('div',null,'cws-actions cws-step');const i=assigned.findIndex(x=>x.id===r.id);const prev=button('السابق',()=>{activeId=assigned[i-1].id;draw();});prev.disabled=i===0;const next=button('التالي',()=>{activeId=assigned[i+1].id;draw();});next.disabled=i===assigned.length-1;nav.append(prev,el('strong',(i+1)+' / '+assigned.length),next);main.append(nav);layout.append(side,main);body.append(layout);
   }
-  window.ForumEditor?.ready.then(()=>{if(state&&!editing)draw();});refresh();setInterval(()=>{if(!document.hidden&&surface.classList.contains('active')&&!state?.published)refresh();},4000);
+  window.ForumEditor?.ready.then(()=>{if(state&&!editing)draw();});refresh();setInterval(()=>{if(!document.hidden&&(surface.classList.contains('active')||role==='screen'&&document.querySelector('#pride-links.active'))&&!state?.published)refresh();},4000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 })();
 

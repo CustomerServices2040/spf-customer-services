@@ -37,6 +37,7 @@
       focus.gov=find('#gov-nav [data-gov][aria-pressed=true]')?.dataset.gov||'all';
       focus.tab=find('#gov-detail [data-tab].active')?.dataset.tab;
     }
+    if(page==='pride-links')Object.assign(focus,window.ForumPrideLinks?.focus());
     if(page==='future')focus.axis=find('#future [data-axis][aria-pressed=true]')?.dataset.axis;
     if(page==='cooperation'){
       focus.seat=find('.cws-seats [aria-current=true]')?.dataset.seat||find('#cc-table-nav [aria-current=true]')?.dataset.ccChapter;

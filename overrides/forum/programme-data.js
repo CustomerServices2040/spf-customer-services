@@ -80,6 +80,13 @@ window.ForumProgramme = [
       "time": "12:30–13:30"
     },
     {
+      "key": "pride-links",
+      "title": "من الاعتزاز إلى الاتفاق",
+      "detail": "كلمات جدار الاعتزاز وقيم الصندوق واتفاقات مختبر الحلول",
+      "page": "pride-links",
+      "direct": true
+    },
+    {
       "key": "planning",
       "title": "رسم الدرب",
       "detail": "لقاء مع دائرة التخطيط ومتابعة رؤية عمان 2040",
@@ -161,6 +168,13 @@ window.ForumProgramme = [
       "detail": "عرض مخرجات المختبر",
       "page": "cooperation-results",
       "time": "10:10–11:00"
+    },
+    {
+      "key": "pride-links",
+      "title": "من الاعتزاز إلى الاتفاق",
+      "detail": "كلمات جدار الاعتزاز وقيم الصندوق واتفاقات مختبر الحلول",
+      "page": "pride-links",
+      "direct": true
     },
     {
       "key": "direction",
