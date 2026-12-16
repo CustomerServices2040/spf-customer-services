@@ -38,6 +38,7 @@ window.ForumFilms = (() => {
       previous.disabled = next.disabled = true;
       count.textContent = '';
     }
+    video.loop = src === programme.intro.src;
     video.src = src;
     dialog.showModal();
     if (!document.fullscreenElement && player.requestFullscreen) {
