@@ -18,9 +18,22 @@ body.wall-focus #pride #answer-wall{height:max(300px,calc(100dvh - 205px))}
   border-radius:18px; background:#4e1c35; color:#fff9ef;
 }
 @layer busola {
-  #pride-results .wall-recap-heading h1 {margin:0;color:#fff9ef!important;font-size:clamp(30px,3.4vw,68px)!important}
+  #pride-results .wall-recap-heading h1 {margin:0;color:#fff9ef!important;font-size:clamp(32px,4.2vw,84px)!important;line-height:1.35!important}
   #pride-results .wall-recap-heading :is(span,p) {margin:0;color:#ffe2ae!important;font-size:clamp(16px,1.5vw,29px)!important}
 }
 #pride-results #answer-wall {height:clamp(350px,61dvh,880px)}
-body.presenting #pride-results #answer-wall {height:clamp(320px,70dvh,1200px)}
+body.presenting #pride-results.active {
+  display:flex;flex-direction:column;box-sizing:border-box;height:calc(100dvh - 2 * var(--edge,8px));
+}
+body.presenting #pride-results #wall-recap-content {flex:1;min-height:0}
+body.presenting #pride-results #answer-wall {height:100%}
+#pride-results #answer-wall {overflow:hidden}
+#pride-results .recap-cloud {
+  position:absolute;inset-inline:2.8%;top:50%;transform:translateY(-50%);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:.12em .55em;direction:rtl;
+}
+#pride-results .recap-cloud .orbit-word {
+  position:static;flex:none;max-width:100%;line-height:1.45;
+}
 #pride-results #answer-wall .wall-empty p {display:none}

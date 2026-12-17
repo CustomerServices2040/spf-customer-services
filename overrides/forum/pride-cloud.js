@@ -29,17 +29,46 @@
     controls.hidden=pages.length<2;
     wall.scrollTop=0;schedule();
   }
+  function wordElement(item,index){
+    const el=document.createElement('div');
+    el.className='orbit-word';el.dir='auto';el.textContent=item.text;
+    el.dataset.tone=index===0?0:1+item.seed%4;
+    return el;
+  }
+  function recapCloud(width,height){
+    const cloud=document.createElement('div');
+    cloud.className='recap-cloud';
+    // Put the most frequent words near the middle of the wrapping lines.
+    items.forEach((item,index)=>{
+      const el=wordElement(item,index);
+      el.style.fontSize=(1+0.58*Math.log2(item.count))+'em';
+      if(index%2===0)cloud.prepend(el);
+      else cloud.append(el);
+    });
+    wall.append(cloud);
+    let low=0,high=Math.min(104,width*.085,height*.20);
+    // Measure the Arabic glyphs after wrapping and fit all rows to one screen.
+    for(let i=0;i<12;i++){
+      const size=(low+high)/2;
+      cloud.style.fontSize=size+'px';
+      if(cloud.offsetHeight<=height*.94 && cloud.scrollWidth<=cloud.clientWidth+1)low=size;
+      else high=size;
+    }
+    cloud.style.fontSize=low+'px';
+  }
   function layout(){
     const W=wall.clientWidth,H=wall.clientHeight;
     if(!W||!H){lastWidth=lastHeight=0;return}
     lastWidth=W;lastHeight=H;
     pages=[];wall.replaceChildren();controls.hidden=true;clearTimeout(timer);
     if(!items.length){wall.append(empty);return}
+    if(wall.parentElement.id==='wall-recap-content'){
+      recapCloud(W,H);
+      return;
+    }
     const scale=W>=800 ? Math.min(2.6, W/525) : Math.min(1.35,Math.max(.75,Math.sqrt(W*H/400000)));
     for(const [i,item] of items.entries()){
-      const el=item.el=document.createElement('div');
-      el.className='orbit-word';el.dir='auto';el.textContent=item.text;
-      el.dataset.tone=i===0?0:1+item.seed%4;
+      const el=item.el=wordElement(item,i);
       const size=21+13*Math.log2(item.count);
       el.style.fontSize=(scale*size).toFixed(2)+'px';
       wall.append(el);
