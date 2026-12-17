@@ -102,7 +102,8 @@
     if(key.startsWith('ال'))known.set(key.slice(2),word);
   }
   function tokenize(value){
-    const tokens=value.normalize('NFKC').match(/[\p{L}\p{M}ـ]+/gu)||[];
+    // Split the joined spelling before looking for the complete expression.
+    const tokens=value.normalize('NFKC').replace(/خدم[ةه][ًٌٍَُِّْ]*المجتمع/gu,'خدمة المجتمع').match(/[\p{L}\p{M}ـ]+/gu)||[];
     return tokens.map(raw=>{
       let key=normalize(raw);
       const forms=[key,key.replace(/^[وف]/,''),key.replace(/^[وف]?[بكل](?=ال)/,''),key.replace(/^[وف]?لل/,'ال')];
@@ -118,7 +119,8 @@
       const word=tokens[i];if(!word)continue;
       const pair=tokens[i+1] && phraseKey(word.key)+' '+phraseKey(tokens[i+1].key);
       if(pair&&phrases.has(pair)){found.set(pair,phrases.get(pair));i++}
-      else found.set(word.key,word.label);
+      // A standalone audience label adds no separate theme to the wall.
+      else if(phraseKey(word.key)!=='مجتمع')found.set(word.key,word.label);
     }
     return found;
   }
