@@ -205,3 +205,39 @@
 @container(max-width:346px){
  #majlis-pride-flow .stage{height:500px}
 }
+
+/* Use the same cascade layer as the shared theme so its 16px button rule
+   cannot flatten the wall's frequency scale or the hall presentation. */
+@layer busola {
+  #majlis-pride-flow[data-phase="0"] .cloudrow button.word {
+    font-size:calc(var(--cloud-fit,1) * clamp(22px,calc(4.1cqw + var(--rank) * 2.9cqw),118px)) !important;
+    line-height:1.25 !important;
+    color:var(--tone) !important;
+    font-weight:800 !important;
+  }
+  #majlis-pride-flow .cloudrow {flex:none}
+  #majlis-pride-flow .cloudrow .word span {line-height:1.25}
+  @container (min-width:850px) {
+    :host(:not([data-projector])) #majlis-pride-flow .stage {min-height:clamp(455px,39cqw,760px)}
+    #majlis-pride-flow nav [data-jump] {font-size:clamp(20px,2cqw,36px) !important}
+    #majlis-pride-flow:not([data-phase="0"]) .map .word {
+      font-size:clamp(20px,calc(1.95cqw + var(--rank) * .6cqw),48px) !important;
+      line-height:1.2 !important;
+    }
+    #majlis-pride-flow .map .values button {
+      font-size:clamp(28px,3.1cqw,64px) !important;
+      line-height:1.22 !important;
+    }
+    #majlis-pride-flow .values svg {width:.85em;height:.85em}
+    #majlis-pride-flow .map .results button {
+      font-size:clamp(23px,2.3cqw,46px) !important;
+      font-weight:700 !important;
+      line-height:1.24 !important;
+    }
+    #majlis-pride-flow[data-phase="2"] .map {grid-template-columns:26% 6% 20% 5% 43%}
+    #majlis-pride-flow .results .total small {font-size:clamp(14px,1.1cqw,21px) !important}
+    #majlis-pride-flow .detail-head strong,
+    #majlis-pride-flow .accords summary {font-size:clamp(24px,2.1cqw,40px) !important}
+    #majlis-pride-flow .accords p {font-size:clamp(25px,2.4cqw,44px) !important;line-height:1.55 !important}
+  }
+}

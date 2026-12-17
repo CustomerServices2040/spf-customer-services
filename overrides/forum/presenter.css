@@ -164,3 +164,22 @@
     }
   }
 }
+
+@layer busola {
+  #cooperation-results .outcome-record .outcome-agreed:not(.is-pending) {
+    background:var(--table-ink,#28483c) !important;
+    color:#fff !important;
+  }
+  #cooperation-results .outcome-record .outcome-agreed:not(.is-pending) > h3 {
+    color:#fff3d6 !important;
+    font-size:clamp(19px,1.9vw,34px) !important;
+  }
+  #cooperation-results .outcome-record .outcome-agreed:not(.is-pending) > p {
+    color:#fff !important;
+    font-size:clamp(25px,3.55vw,76px) !important;
+    font-weight:700 !important;
+    line-height:1.48 !important;
+    overflow-wrap:break-word;
+  }
+  #cooperation-results .lab-original > p {--bs-type-body:clamp(19px,2.05vw,38px)}
+}

@@ -4,7 +4,7 @@
  const host=document.getElementById('pride-links');
  if(!host)return;
  const shadow=host.attachShadow({mode:'open'});
- shadow.innerHTML=`<link rel="stylesheet" href="pride-links.css?v=lab-count-2">
+ shadow.innerHTML=`<link rel="stylesheet" href="pride-links.css?v=hall-type-1">
 <div id="majlis-pride-flow" lang="ar" dir="rtl" data-phase="0" aria-label="من الاعتزاز إلى الاتفاق">
   <header>
     <div class="brand">ملتقى دوائر المحافظات <b></b> مجلس المشورة</div>
@@ -233,17 +233,17 @@
  }
  function fit(){
    if(phase!==0||!list.clientWidth)return;
-   words.forEach(w=>w.style.removeProperty('font-size'));
+   list.style.removeProperty('--cloud-fit');
    let ratio=1;
    for(const r of list.children){
      const gap=parseFloat(getComputedStyle(r).columnGap)||0;
      const total=Array.from(r.children).reduce((n,e)=>n+e.offsetWidth,0);
      ratio=Math.min(ratio,(r.clientWidth-gap*(r.children.length-1)-8)/Math.max(1,total));
    }
-   const freeHeight=list.clientHeight-(list.children.length-1)*(parseFloat(getComputedStyle(list).rowGap)||0);
+   const freeHeight=list.clientHeight-16-(list.children.length-1)*(parseFloat(getComputedStyle(list).rowGap)||0);
    const required=Array.from(list.children).reduce((sum,row)=>sum+row.offsetHeight,0);
    if(required)ratio=Math.min(ratio,freeHeight/required);
-   if(ratio<1)words.filter(w=>!w.hidden).forEach(w=>w.style.fontSize=(parseFloat(getComputedStyle(w).fontSize)*ratio)+'px');
+   if(ratio<1)list.style.setProperty('--cloud-fit',String(Math.max(0,ratio)));
  }
  function emphasize(id){
    selected=id;
@@ -266,7 +266,7 @@
    (get('.map').getAnimations?.({subtree:true})||[]).forEach(anim=>anim.cancel());
    phase=to;root.dataset.phase=String(phase);
    if(to===0)cloud();
-   else if(old===0){words.forEach(w=>w.style.removeProperty('font-size'));list.replaceChildren(...words,...missing)}
+   else if(old===0){list.style.removeProperty('--cloud-fit');list.replaceChildren(...words,...missing)}
    all('nav button').forEach((btn,i)=>{if(i===to)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current')});
    all('nav>span').forEach((span,i)=>span.classList.toggle('lit',to>i));
    prev.disabled=to===0;

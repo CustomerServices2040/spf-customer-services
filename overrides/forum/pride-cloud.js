@@ -33,7 +33,7 @@
     lastWidth=W;lastHeight=H;
     pages=[];wall.replaceChildren();controls.hidden=true;clearTimeout(timer);
     if(!items.length){wall.append(empty);return}
-    const scale=Math.min(1.35,Math.max(.75,Math.sqrt(W*H/400000)));
+    const scale=W>=800 ? Math.min(2.6, W/525) : Math.min(1.35,Math.max(.75,Math.sqrt(W*H/400000)));
     for(const [i,item] of items.entries()){
       const el=item.el=document.createElement('div');
       el.className='orbit-word';el.dir='auto';el.textContent=item.text;
