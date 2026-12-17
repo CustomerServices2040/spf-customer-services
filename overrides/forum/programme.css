@@ -318,3 +318,13 @@ html[data-forum-appearance] #programme-slide .caption-slide .slide-copy p {
 #cooperation-results button.lab-return{background:#ffe1a6!important;color:#46162c!important;border:1px solid #ba8e4d;font:700 clamp(14px,1.18vw,21px)/1.6 ForumPlex,Tahoma,sans-serif;min-height:44px;border-radius:12px;padding:6px 16px;cursor:pointer}
 #cooperation-results .lab-head:has(.lab-return){flex-wrap:wrap}
 #cooperation-results .lab-head .lab-return{margin-inline-start:auto}
+
+#film-tour-start {display:none}
+body:has([data-day="2"][aria-pressed="true"]) #film-tour-start {
+  display:inline-flex; margin-inline-end:12px; margin-block:4px; padding:9px 16px;
+  background:#234a3a; border-color:#234a3a; color:#fff; font-weight:700;
+}
+#film-tour-next {margin-inline-start:auto; color:#fff; background:#294536;
+  border:1px solid #93ac9d; border-radius:12px; padding:8px 14px; font:inherit; cursor:pointer}
+#film-tour-next[hidden] {display:none}
+#film-player header {flex-wrap:wrap}
