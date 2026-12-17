@@ -1,6 +1,8 @@
 // Pack measured Arabic text boxes along a spiral. Never crop a response to fit.
 (() => {
   const wall=document.getElementById('answer-wall');
+  const originalPanel=wall.parentElement;
+  const originalFooter=wall.nextElementSibling;
   const empty=wall.firstElementChild.cloneNode(true);
   const controls=document.createElement('div');
   controls.className='orbit-controls';controls.hidden=true;wall.after(controls);
@@ -124,7 +126,13 @@
     }
     return found;
   }
-  window.ForumCloud={update(values){
+  window.ForumCloud={showResultsOnly(on){
+    const panel=on ? document.getElementById('wall-recap-content') : originalPanel;
+    if(wall.parentElement===panel)return;
+    panel.insertBefore(wall,on ? null : originalFooter);
+    wall.after(controls);
+    redraw();
+  },update(values){
     const unique=new Map();
     for(const value of values){
       for(const [key,text] of keywords(value)){

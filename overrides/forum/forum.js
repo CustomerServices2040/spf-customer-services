@@ -35,7 +35,8 @@ function drawSessionControls(){
  $$('[data-session-stage]').forEach(button=>button.onclick=()=>activityCommand('stage',Number(button.dataset.sessionStage)));
  $('#session-stage-name').textContent=stages[Number(state.stage)||0];$('#reveal-update').disabled=Boolean(state.reveal);$('#reveal-update').textContent=state.reveal?'تم إظهار التحديث':'إظهار التحديث على الشاشة';
 }
-function navigate(id){if(!$('#'+id)?.classList.contains('page'))return;page=id;$$('.page').forEach(el=>el.classList.toggle('active',el.id===id));$$('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);b.setAttribute('aria-current',b.dataset.page===id?'page':'false')});window.scrollTo(0,0);window.ForumPrideLinks?.active(id==='pride-links');if(id==='pride'||id==='pride-links')poll();}
+const wallPages=new Set(['pride','pride-results','pride-links']);
+function navigate(id){if(!$('#'+id)?.classList.contains('page'))return;page=id;$$('.page').forEach(el=>el.classList.toggle('active',el.id===id));$$('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);b.setAttribute('aria-current',b.dataset.page===id?'page':'false')});window.scrollTo(0,0);window.ForumCloud.showResultsOnly(id==='pride-results');window.ForumPrideLinks?.active(id==='pride-links');if(wallPages.has(id))poll();}
 const programme=window.createForumProgramme(navigate);
 window.ForumPrideLinks?.bind(programme.openPage);
 $$('[data-go]').forEach(b=>b.onclick=()=>programme.openPage(b.dataset.go));
@@ -109,7 +110,29 @@ function drawWall(){
  window.ForumCloud.update(visible);
  window.ForumPrideLinks?.wall(visible);
 }
-let polling=false;async function poll(){if(!room||polling||(params.has('follow')&&page!=='pride'&&page!=='pride-links'))return;polling=true;try{const id=room,native=nativeWall;const r=await fetch((native?wallService+'/api/forum-pride/':API+'/api/rooms/')+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(room!==id||native!==nativeWall)return;live=native?{...live,...data,serverTime:Date.now()}:data;clockSkew=data.serverTime-Date.now();drawWall();window.ForumPrideLinks?.connected('wall',true);drawActivity();clock();drawSessionControls();$('#connection').textContent='متصل · تظهر الإجابات فور إرسالها';}catch{window.ForumPrideLinks?.connected('wall',false);$('#connection').textContent='تعذر الاتصال · تبقى آخر نتائج معروضة، ونعيد المحاولة تلقائيًا';}finally{polling=false}}
+let polling=false;
+async function poll(){
+ if(!room||polling||(params.has('follow')&&!wallPages.has(page)))return;
+ polling=true;
+ try{
+  const id=room,native=nativeWall;
+  const url=(native?wallService+'/api/forum-pride/':API+'/api/rooms/')+encodeURIComponent(id);
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(room!==id||native!==nativeWall)return;
+  live=native?{...live,...data,serverTime:Date.now()}:data;
+  clockSkew=data.serverTime-Date.now();drawWall();
+  const total=Number($('#answer-count').textContent).toLocaleString('ar-OM-u-nu-arab');
+  $('#wall-recap-status').textContent='عدد المشاركات · '+total;
+  window.ForumPrideLinks?.connected('wall',true);drawActivity();clock();drawSessionControls();
+  $('#connection').textContent='متصل · تظهر الإجابات فور إرسالها';
+ }catch{
+  $('#wall-recap-status').textContent='تعذر تحديث النتائج';
+  window.ForumPrideLinks?.connected('wall',false);
+  $('#connection').textContent='تعذر الاتصال · تبقى آخر نتائج معروضة، ونعيد المحاولة تلقائيا';
+ }finally{polling=false}
+}
 
 $('#manage-session').onclick=()=>{drawSessionControls();const panel=$('#session-panel');if(panel.showModal)panel.showModal();else panel.setAttribute('open','')};
 $('#setup-live-room').onclick=()=>document.getElementById('manage-all').click();$('#create-session').onclick=createSession;$('#new-session').onclick=createSession;

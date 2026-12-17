@@ -1,13 +1,26 @@
-#pride #answer-wall{display:block;position:relative;isolation:isolate;flex:none;box-sizing:border-box;width:100%;height:clamp(420px,60dvh,800px);max-height:none;padding:0;overflow:auto;border-radius:22px;background:radial-gradient(ellipse closest-side,#fffdf8 30%,transparent 99%),repeating-radial-gradient(ellipse closest-side,#b79c6826 0 1px,transparent 2px 24%),linear-gradient(140deg,#edf6f2,#fffaf0 52%,#faeef2)}
+:is(#pride,#pride-results) #answer-wall{display:block;position:relative;isolation:isolate;flex:none;box-sizing:border-box;width:100%;height:clamp(420px,60dvh,800px);max-height:none;padding:0;overflow:auto;border-radius:22px;background:radial-gradient(ellipse closest-side,#fffdf8 30%,transparent 99%),repeating-radial-gradient(ellipse closest-side,#b79c6826 0 1px,transparent 2px 24%),linear-gradient(140deg,#edf6f2,#fffaf0 52%,#faeef2)}
 body.wall-focus #pride #answer-wall{height:max(300px,calc(100dvh - 205px))}
-#pride .orbit-word{position:absolute;box-sizing:border-box;max-width:88%;width:max-content;text-align:center;line-height:1.52;font-weight:750;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#27594d}
-#pride .orbit-word[data-tone="0"]{color:#79223f;font-weight:900}
-#pride .orbit-word[data-tone="2"]{color:#90621c}
-#pride .orbit-word[data-tone="3"]{color:#075e68}
-#pride .orbit-word[data-tone="4"]{color:#654263}
-#pride .orbit-word bdi{display:inline-block;font-size:.58em;vertical-align:middle;margin-inline-start:.42em;border-radius:1em;background:#f3e5cb;color:#714e17;padding:0 .48em;direction:ltr}
-#pride .orbit-controls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}
-#pride .orbit-controls button{background:#285447;color:white;font:inherit;font-size:14px;border:0;border-radius:24px;padding:7px 12px;cursor:pointer}
-#pride .orbit-controls[hidden],#pride .orbit-word[hidden]{display:none!important}
-@media(prefers-reduced-motion:no-preference){#pride .orbit-word{animation:orbit-in .38s ease-out}}
+:is(#pride,#pride-results) .orbit-word{position:absolute;box-sizing:border-box;max-width:88%;width:max-content;text-align:center;line-height:1.52;font-weight:750;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#27594d}
+:is(#pride,#pride-results) .orbit-word[data-tone="0"]{color:#79223f;font-weight:900}
+:is(#pride,#pride-results) .orbit-word[data-tone="2"]{color:#90621c}
+:is(#pride,#pride-results) .orbit-word[data-tone="3"]{color:#075e68}
+:is(#pride,#pride-results) .orbit-word[data-tone="4"]{color:#654263}
+:is(#pride,#pride-results) .orbit-word bdi{display:inline-block;font-size:.58em;vertical-align:middle;margin-inline-start:.42em;border-radius:1em;background:#f3e5cb;color:#714e17;padding:0 .48em;direction:ltr}
+:is(#pride,#pride-results) .orbit-controls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+:is(#pride,#pride-results) .orbit-controls button{background:#285447;color:white;font:inherit;font-size:14px;border:0;border-radius:24px;padding:7px 12px;cursor:pointer}
+:is(#pride,#pride-results) .orbit-controls[hidden],:is(#pride,#pride-results) .orbit-word[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){:is(#pride,#pride-results) .orbit-word{animation:orbit-in .38s ease-out}}
 @keyframes orbit-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+
+#pride-results .wall-recap-heading {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  padding:clamp(15px,2vw,32px) clamp(18px,3vw,52px); margin:0 0 12px;
+  border-radius:18px; background:#4e1c35; color:#fff9ef;
+}
+@layer busola {
+  #pride-results .wall-recap-heading h1 {margin:0;color:#fff9ef!important;font-size:clamp(30px,3.4vw,68px)!important}
+  #pride-results .wall-recap-heading :is(span,p) {margin:0;color:#ffe2ae!important;font-size:clamp(16px,1.5vw,29px)!important}
+}
+#pride-results #answer-wall {height:clamp(350px,61dvh,880px)}
+body.presenting #pride-results #answer-wall {height:clamp(320px,70dvh,1200px)}
+#pride-results #answer-wall .wall-empty p {display:none}
