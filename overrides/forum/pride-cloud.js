@@ -62,7 +62,7 @@
     lastWidth=W;lastHeight=H;
     pages=[];wall.replaceChildren();controls.hidden=true;clearTimeout(timer);
     if(!items.length){wall.append(empty);return}
-    if(wall.parentElement.id==='wall-recap-content'){
+    if(wall.parentElement.id==='wall-recap-content'||wall.parentElement===originalPanel){
       recapCloud(W,H);
       return;
     }

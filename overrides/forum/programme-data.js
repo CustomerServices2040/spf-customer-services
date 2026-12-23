@@ -80,6 +80,13 @@ window.ForumProgramme = [
       "time": "12:30–13:30"
     },
     {
+      "key": "pride-results",
+      "title": "نتائج جدار الاعتزاز",
+      "detail": "كلمات المشاركين في جدار الاعتزاز",
+      "page": "pride-results",
+      "direct": true
+    },
+    {
       "key": "pride-links",
       "title": "من الاعتزاز إلى الاتفاق",
       "detail": "كلمات جدار الاعتزاز وقيم الصندوق واتفاقات مختبر الحلول",

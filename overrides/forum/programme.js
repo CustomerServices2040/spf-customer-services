@@ -146,7 +146,7 @@ window.createForumProgramme = function (showPage) {
     const i=sequence.findIndex(item=>item.hash===requested);
     if(i>=0)go(i);else if(requested && (requested in labels))openPage(requested);else go(0);
   }
-  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(+b.dataset.day!==day){selectDay(+b.dataset.day);go(0);}});
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(+b.dataset.day!==day){const keep=sequence[at]?.page;selectDay(+b.dataset.day);if(keep==='pride'||keep==='pride-results')openPage('pride-results');else if(keep==='pride-links')openPage(keep);else go(0);}});
   document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.page));
   document.querySelectorAll('[data-extra-slide]').forEach(b=>b.onclick=()=>{dialog.close();go(at,'screen-'+b.dataset.extraSlide);});
   $('prev-slot').onclick=()=>step(-1);$('next-slot').onclick=()=>step(1);

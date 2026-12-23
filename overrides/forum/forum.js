@@ -3,15 +3,37 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},remove(k){try{localStorage.removeItem(k)}catch{}}};
 // Public session identifier only; organizer credentials remain private.
 const defaultRoom='4afd88e2-80f1-4f19-825b-b3cd5bd46a3e';
-const params=new URLSearchParams(location.search);let room=params.get('room')||defaultRoom||storage.get('spf-forum-room')||'',page='arrival-reception',gov='all',govTab='work',certPage=0,lastWall='',lastActivity='',clockSkew=0,localActivityView=null,localPath=0,reflectionIndex=0,hostSignature='',previousStage=-1,previousView='',suggestedView='scenario';
+const params=new URLSearchParams(location.search);let room=params.get('room')||storage.get('spf-forum-organizer-wall')||defaultRoom,page='arrival-reception',gov='all',govTab='work',certPage=0,lastWall='',lastActivity='',clockSkew=0,localActivityView=null,localPath=0,reflectionIndex=0,hostSignature='',previousStage=-1,previousView='',suggestedView='scenario';
 let live={state:{stage:0,view:'scenario',reveal:false,timerRemaining:300,timerRunning:false},answers:[],accepting:false};
 const wallService='https://busola-arrival-e038.onrender.com';
 let nativeWall=!params.has('room')||room===defaultRoom||params.get('wall')==='1';
 const API=window.FORUM_API_BASE||'';let hostToken=room?sessionStorage.getItem('spf-host-'+room)||'':'';
 if(room)storage.set('spf-forum-room',room);
+// Store the most recent successfully retrieved public wall, per session.
+const wallCacheKey=()=> 'spf-forum-wall-v1:'+room;
+let wallSavedAt=0;
+function restoreWall(){
+  wallSavedAt=0;live.answers=[];
+  if(nativeWall){
+    try{
+      const saved=JSON.parse(storage.get(wallCacheKey())||'null');
+      if(saved && Array.isArray(saved.answers) && saved.answers.every(a=>typeof a.text==='string')){
+        live.answers=saved.answers;wallSavedAt=Number(saved.at)||0;
+      }
+    }catch{}
+  }
+  lastWall='';drawWall();wallStatus(false);
+}
+function wallStatus(online){
+  const total=Number($('#answer-count').textContent).toLocaleString('ar-OM-u-nu-arab');
+  const label='عدد المشاركات · '+total;
+  $('#wall-recap-status').textContent=online?label:wallSavedAt?label+' · آخر نتائج محفوظة':'جار تحميل النتائج…';
+  $('#connection').textContent=online?(live.accepting?'متصل · تظهر الإجابات فور إرسالها':'الاستقبال متوقف · النتائج محفوظة ومتاحة'):(wallSavedAt?'عرض آخر نتائج محفوظة · جار التحديث':'جار الاتصال بالجدار…');
+  window.ForumPrideLinks?.connected('wall',online||Boolean(wallSavedAt));
+}
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),3500)}
 function setRoom(id,token=''){
- lastWall='';window.ForumPrideLinks?.wall([]);nativeWall=false;room=id;hostToken=token;storage.set('spf-forum-room',id);if(token)sessionStorage.setItem('spf-host-'+id,token);
+ nativeWall=false;room=id;hostToken=token;restoreWall();storage.set('spf-forum-room',id);if(token)sessionStorage.setItem('spf-host-'+id,token);
  const url=new URL(location.href);url.searchParams.set('room',id);history.replaceState(null,'',url.pathname+url.search+location.hash);qr();drawSessionControls();
 }
 async function createSession(){
@@ -112,7 +134,7 @@ function drawWall(){
 }
 let polling=false;
 async function poll(){
- if(!room||polling||(params.has('follow')&&!wallPages.has(page)))return;
+ if(!room||polling)return;
  polling=true;
  try{
   const id=room,native=nativeWall;
@@ -121,16 +143,17 @@ async function poll(){
   if(!response.ok)throw Error();
   const data=await response.json();
   if(room!==id||native!==nativeWall)return;
+  if(!Array.isArray(data.answers)||!data.answers.every(a=>a && typeof a.text==='string'))throw Error('Invalid wall response');
   live=native?{...live,...data,serverTime:Date.now()}:data;
-  clockSkew=data.serverTime-Date.now();drawWall();
-  const total=Number($('#answer-count').textContent).toLocaleString('ar-OM-u-nu-arab');
-  $('#wall-recap-status').textContent='عدد المشاركات · '+total;
-  window.ForumPrideLinks?.connected('wall',true);drawActivity();clock();drawSessionControls();
-  $('#connection').textContent='متصل · تظهر الإجابات فور إرسالها';
+  if(native){wallSavedAt=Date.now();storage.set(wallCacheKey(),JSON.stringify({answers:data.answers,at:wallSavedAt,revision:data.revision}));}
+  clockSkew=live.serverTime-Date.now();drawWall();wallStatus(true);
+  drawActivity();clock();drawSessionControls();
  }catch{
-  $('#wall-recap-status').textContent='تعذر تحديث النتائج';
-  window.ForumPrideLinks?.connected('wall',false);
-  $('#connection').textContent='تعذر الاتصال · تبقى آخر نتائج معروضة، ونعيد المحاولة تلقائيا';
+  wallStatus(false);
+  if(!wallSavedAt){
+    $('#wall-recap-status').textContent='تعذر تحديث النتائج · نعيد المحاولة تلقائيا';
+    $('#connection').textContent='تعذر الاتصال · نعيد المحاولة تلقائيا';
+  }
  }finally{polling=false}
 }
 
@@ -139,13 +162,15 @@ $('#setup-live-room').onclick=()=>document.getElementById('manage-all').click();
 $('#accept-answers').onclick=()=>hostSend({action:'accepting',value:true});$('#stop-answers').onclick=()=>hostSend({action:'accepting',value:false});
 $('#timer-start').onclick=()=>activityCommand('start');$('#timer-pause').onclick=()=>activityCommand('pause');$('#timer-restart').onclick=()=>activityCommand('restart');
 $('#reveal-update').onclick=()=>activityCommand('reveal');$('#reset-activity').onclick=()=>activityCommand('reset');
-document.addEventListener('forum:content-applied',()=>{drawGov();drawActivity(true)});qr();drawWall();drawActivity();clock();drawSessionControls();window.ForumEditor.prepare();programme.start();poll();
+document.addEventListener('forum:content-applied',()=>{drawGov();drawActivity(true)});qr();restoreWall();drawActivity();clock();drawSessionControls();window.ForumEditor.prepare();programme.start();poll();
 async function syncOrganizerRoom(){
  if(params.has('room') || document.hidden)return;
  try{
    const r=await fetch(window.ARRIVAL_SERVICE_ORIGIN+'/api/forum-room',{cache:'no-store'});
    if(!r.ok)return;const {id}=await r.json();
-   if(id && (id!==room||!nativeWall)){lastWall='';window.ForumPrideLinks?.wall([]);nativeWall=true;room=id;hostToken='';storage.set('spf-forum-room',id);qr();poll();}
+   if(id){storage.set('spf-forum-organizer-wall',id);
+    if(id!==room||!nativeWall){nativeWall=true;room=id;hostToken='';storage.set('spf-forum-room',id);restoreWall();qr();poll();}
+  }
  }catch{}
 }
 syncOrganizerRoom();setInterval(syncOrganizerRoom,15000);setInterval(()=>{if(!document.hidden)poll()},2500);setInterval(clock,250);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});

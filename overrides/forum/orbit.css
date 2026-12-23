@@ -28,12 +28,12 @@ body.presenting #pride-results.active {
 body.presenting #pride-results #wall-recap-content {flex:1;min-height:0}
 body.presenting #pride-results #answer-wall {height:100%}
 #pride-results #answer-wall {overflow:hidden}
-#pride-results .recap-cloud {
+:is(#pride,#pride-results) .recap-cloud {
   position:absolute;inset-inline:2.8%;top:50%;transform:translateY(-50%);
   display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
   gap:.12em .55em;direction:rtl;
 }
-#pride-results .recap-cloud .orbit-word {
+:is(#pride,#pride-results) .recap-cloud .orbit-word {
   position:static;flex:none;max-width:100%;line-height:1.45;
 }
 #pride-results #answer-wall .wall-empty p {display:none}
