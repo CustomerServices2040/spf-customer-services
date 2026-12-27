@@ -100,3 +100,30 @@
  #in-person .ip-figure h3{font-size:16px!important}
 }
 }
+
+/* Allow for the sticky masthead on direct links. Keep the complete report
+   together on presentation screens, preserving normal flow at high zoom. */
+@layer inPerson {
+ #in-person{scroll-margin-top:calc(var(--presentation-header-height,122px) + var(--presentation-nav-height,86px) + 24px)!important}
+ @media (min-width:1100px) and (max-height:1150px){
+  #in-person{--ip-gap:clamp(12px,1.4vh,16px);--ip-pad:clamp(12px,1.6vh,18px);padding-block:var(--ip-pad)!important}
+  #in-person .ip-heading>div>span{display:none}
+  #in-person .ip-heading h2{font-size:clamp(27px,3.2vh,34px)!important}
+  #in-person .ip-grid>div{gap:clamp(8px,1vh,12px)}
+  #in-person .ip-people{width:min(36%,16vh)}
+  #in-person .ip-figure bdi{font-size:clamp(54px,7.3vh,82px)!important}
+  #in-person .ip-stats{padding-top:8px}
+  #in-person .ip-stats bdi{font-size:clamp(24px,3vh,32px)}
+  #in-person .ip-ring{width:min(32%,14.2vh);min-width:116px}
+  #in-person .ip-ring bdi{font-size:clamp(20px,2.5vh,27px)}
+  #in-person .ip-split li{padding-block:6px}
+  #in-person .ip-mix p{padding-top:6px}
+  #in-person .ip-rank ol{gap:clamp(6px,.8vh,10px)}
+  #in-person .ip-rank li{row-gap:2px}
+  #in-person .ip-track{height:6px}
+  #in-person .ip-result>div{display:flex;align-items:center;gap:12px}
+  #in-person .ip-result svg{width:48px}
+  #in-person .ip-result bdi{font-size:clamp(40px,5.6vh,58px)}
+  #in-person .ip-sla{padding-block:6px}
+ }
+}
