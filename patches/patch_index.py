@@ -211,6 +211,8 @@ replace_required('10 · محفظة التطوير', '11 · محفظة التطو
 replace_required('11 · الريادة والشراكة المجتمعية', '12 · الريادة والشراكة المجتمعية')
 
 # Quarterly KPI cards use a visual journey: Q1 -> net change -> Q2.
+import in_person as visits
+
 performance_section = '''        <section class="section-block performance-priority" id="performance">
           <div class="section-heading">
             <div><span class="section-kicker">08 · الأداء والمؤشرات</span><h2>المؤشر الرئيسي للمديرية ثم الأداء التشغيلي وحجم الأعمال</h2></div>
@@ -262,13 +264,14 @@ performance_section = '''        <section class="section-block performance-prior
           </div>
 
           <div class="performance-tier-heading workload-heading"><div><span>المستوى الثالث</span><h3>حجم الأعمال المنجزة حسب قناة تقديم الخدمة</h3></div><small>يناير–نوفمبر 2026</small></div>
-          <div class="workload-overview">
-            <article class="workload-total"><svg class="summary-icon"><use href="#pi-layers"/></svg><span>إجمالي الأعمال المتاحة</span><strong>812,369</strong><small>3,693 يوميا تقديريا (220 يوم) · إجمالي جزئي لنقص بيانات المساعد الذكي</small></article>
-            <article class="channel-share"><div class="performance-share-ring" style="--share:55.9"><svg class="ring-icon"><use href="#pi-digital"/></svg><b>55.9%</b></div><div><span>القنوات الرقمية</span><strong>453,921</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
-            <article class="channel-share physical-share"><div class="performance-share-ring" style="--share:44.1"><svg class="ring-icon"><use href="#pi-building"/></svg><b>44.1%</b></div><div><span>القنوات غير الرقمية</span><strong>358,448</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
+''' + f'''          <div class="workload-overview">
+            <article class="workload-total"><svg class="summary-icon"><use href="#pi-layers"/></svg><span>إجمالي الأعمال المنجزة</span><strong>{visits.TOTAL:,}</strong><small>{visits.DAILY:,} يوميا تقديريا على أساس 220 يوم عمل · المساعد الذكي حتى سبتمبر</small></article>
+            <article class="channel-share"><div class="performance-share-ring" style="--share:{visits.DIGITAL_PCT}"><svg class="ring-icon"><use href="#pi-digital"/></svg><b>{visits.DIGITAL_PCT}%</b></div><div><span>القنوات الرقمية</span><strong>{visits.DIGITAL:,}</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
+            <article class="channel-share physical-share"><div class="performance-share-ring" style="--share:{visits.PHYSICAL_PCT}"><svg class="ring-icon"><use href="#pi-building"/></svg><b>{visits.PHYSICAL_PCT}%</b></div><div><span>القنوات غير الرقمية</span><strong>{visits.PHYSICAL:,}</strong><small>من إجمالي الأعمال المتاحة</small></div></article>
           </div>
 
-          <div class="workload-groups">
+          <a href="#in-person" class="ip-link"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 6 0 0 1 16 0v3"/></svg><span>منها <bdi>{visits.VISITS:,}</bdi> زيارة عبر الحضور الشخصي ضمن القنوات غير الرقمية</span><em>عرض التفاصيل ←</em></a>
+''' + '''          <div class="workload-groups">
             <article class="workload-group branches-workload">
               <div class="workload-group-head"><div class="icon-title"><svg class="card-icon"><use href="#pi-building"/></svg><div><span>دوائر ومنافذ المحافظات</span><h3>الوصول والخدمات المباشرة</h3></div></div><b>7 مؤشرات</b></div>
               <div class="workload-metrics visual-metrics"><div style="--v:100"><span>الزيارات لدوائر ومنافذ المحافظات</span><strong>245,917</strong><i></i><small>1,118 يوميا (تقديري)</small></div><div style="--v:20"><span>عدد التقييم عبر QR الإجادة المؤسسية</span><strong>48,165</strong><i></i><small>تقييم وزارة العمل</small></div><div style="--v:16"><span>الخدمات الميدانية</span><strong>40,136</strong><i></i><small>182 يوميا (تقديري)</small></div><div style="--v:2"><span>الخدمات الاستباقية</span><strong>5,549</strong><i></i><small>25 يوميا (تقديري)</small></div><div style="--v:12"><span>الخدمات الذاتية</span><strong>29,788</strong><i></i><small>135 يوميا (تقديري)</small></div><div style="--v:1"><span>الأنشطة والفعاليات</span><strong>483</strong><i></i><small>44 شهريا</small></div><div class="branch-whatsapp-metric"><img src="assets/channels/whatsapp.png" alt="واتساب"><span>الخدمات المقدمة عبر واتساب دوائر المحافظات</span><strong>36,575</strong><small>يناير–نوفمبر 2026 · الطلبات المسجلة</small></div></div>
@@ -336,7 +339,7 @@ tajawob_section = '''        <section class="section-block tajawob-updated" id="
 
 text, tajawob_replacements = re.subn(
     r'        <section class="section-block" id="tajawob">.*?        </section>',
-    tajawob_section,
+    tajawob_section + visits.render_in_person(),
     text,
     count=1,
     flags=re.S,
@@ -610,6 +613,9 @@ for asset in [
 text = re.sub(r'href="assets/styles.css(?:\?v=[^"]*)?"', f'href="assets/styles.css?v={asset_revision}"', text)
 text = re.sub(r'href="assets/exhibition.css(?:\?v=[^"]*)?"', f'href="assets/exhibition.css?v={asset_revision}"', text)
 text = re.sub(r'src="assets/work-tracker.html(?:\?v=[^"]*)?"', f'src="assets/work-tracker.html?v={asset_revision}"', text)
+app_script = f'  <script src="assets/app.js?v={asset_revision}"></script>'
+replace_required(app_script, f'  <script src="assets/in-person.js?v={asset_revision}"></script>\n' + app_script)
+text = text.replace('</head>', f'  <link rel="stylesheet" href="assets/in-person.css?v={asset_revision}" />\n</head>', 1)
 contact_center_script = f'  <script src="assets/contact-center.js?v={asset_revision}"></script>'
 exhibition_script = f'  <script src="assets/exhibition.js?v={asset_revision}"></script>'
 if exhibition_script not in text:
@@ -637,16 +643,29 @@ text = text.replace('</body>', ux_script + '\n</body>', 1)
 
 text = re.sub(r'<script>\(function\(\)\{function c\(\).*?</script>', '', text, flags=re.S)
 
-# September 2026 aggregate visuals and monthly source details.
-text = text.replace('--share:62', '--share:55.9').replace('--share:38', '--share:44.1')
-text = text.replace('width:62%', 'width:55.9%')
+# Keep the initial render consistent with dashboard-edits.json while it loads.
+for old, new in {
+    '452,453': f'{visits.TOTAL:,}', '3,428': f'{visits.DAILY:,}',
+    '279,580': f'{visits.DIGITAL:,}', '172,873': f'{visits.PHYSICAL:,}',
+    'رقمي 62%': f'رقمي {visits.DIGITAL_PCT}%',
+    'غير رقمي 38%': f'غير رقمي {visits.PHYSICAL_PCT}%',
+    'width:62%': f'width:{visits.DIGITAL_PCT}%',
+    '62% من الخدمات رقمية، مقابل 38%': f'{visits.DIGITAL_PCT}% من الخدمات رقمية، مقابل {visits.PHYSICAL_PCT}%',
+    '<strong>62%</strong><span>رقمي': f'<strong>{visits.DIGITAL_PCT}%</strong><span>رقمي',
+    'خدمة خلال ستة أشهر عبر مختلف القنوات': 'يناير–نوفمبر 2026 · المساعد الذكي حتى سبتمبر',
+    'متعاملًا في يوم العمل عبر القنوات': 'متوسط تقديري وفق 220 يوم عمل',
+    'متعاملًا في يوم العمل</small>': 'متوسط تقديري وفق 220 يوم عمل</small>',
+    'كم متعاملًا نخدم يوميًا؟': 'كم خدمة ننجز يوميا؟',
+    'كم خدمة أنجزنا؟': 'إجمالي الأعمال المنجزة',
+}.items():
+    text = text.replace(old, new)
 text = text.replace('style="--rate:98"', 'style="--rate:98.4"', 1)
 text = text.replace('style="--rate:96"', 'style="--rate:96.9"', 1)
 text = text.replace('style="--rate:65"', 'style="--rate:66.7"', 1)
 text = text.replace('style="--rate:99"', 'style="--rate:98.8"', 1)
 text = text.replace('--year-rate:97.8', '--year-rate:98.2').replace('data-rate="97.8%"', 'data-rate="98.2%"').replace('data-growth="↑ 61.2%"', 'data-growth="↑ 109.4%"')
 
-text = text.replace('<div class="share-ring">', '<div class="share-ring" style="background:conic-gradient(#3A564C 54%,#e6ece8 0)">')
+text = text.replace('<div class="share-ring">', f'<div class="share-ring" style="background:radial-gradient(circle,#244f42 56%,transparent 57%),conic-gradient(#cca862 {visits.DIGITAL_PCT}%,#ffffff33 0)">')
 # Compact smart contact center and source-backed future project overview.
 replace_required('<div class="smart-progress"><strong>95%</strong><small>نسبة إنجاز المشروع</small></div>', '')
 future_groups = [
