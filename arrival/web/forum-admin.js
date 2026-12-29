@@ -20,6 +20,7 @@
     $('controls').hidden=$('logout').hidden=false;$('login').hidden=true;
     $('reset-section').hidden=!['organizer','gates'].includes(role);
     $('roster').hidden=$('feedback-export').hidden=role!=='organizer';
+    $('feedback-role-note').hidden=role==='organizer';
     $('arrival-state').textContent=arrival?'التسجيل مفتوح':'التسجيل مغلق';gate('arrival',arrival,'تسجيل الوصول');
     $('pride-state').textContent=room?(room.accepting?'الجدار يستقبل الإجابات':'استقبال الإجابات مغلق'):'تعذر التحقق من الجلسة';
     if(room)$('pride-state').textContent+=' · '+room.count+' من '+room.capacity;

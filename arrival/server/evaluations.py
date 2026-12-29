@@ -1,12 +1,41 @@
 """Anonymous, idempotent forum feedback. Only the organizer can retrieve responses."""
 import json
 import uuid
+from io import BytesIO
+from urllib.parse import quote
 from .core import participation_revision
 from fastapi import HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 PATH = '/api/forum-evaluations'
 FORUM_ORIGIN = 'https://customerservices2040.github.io'
+
+
+DAY_COLUMNS = [
+    [
+        "الأهداف والتسلسل: وضوح أهداف اليوم الأول، وترابط فقراته وتسلسلها.",
+        "ملاءمة الموضوعات: ارتباط الموضوعات المطروحة بأولويات العمل وطبيعة المسؤوليات القيادية.",
+        "التواصل وبناء التوافق: إسهام فقرات التفاعل في تعزيز التواصل وبناء أرضية مشتركة بين القيادات.",
+        "جودة الحوار: وضوح محاور النقاش، وفاعلية إدارته، وإتاحة المجال لتبادل وجهات النظر.",
+        "من النقاش إلى الحلول: قدرة الجلسات على تحويل النقاشات إلى مقترحات عملية قابلة للتنفيذ والمتابعة.",
+        "التنظيم: ملاءمة الوقت والمكان والتجهيزات، وتوزيع الجلسات والاستراحات.",
+        "الدعم المؤسسي: وضوح ما قدّمه مسؤولو الصندوق من إجابات ودعم لاحتياجات المحافظات.",
+        "التقييم العام لليوم الأول: رضاكم العام عن اليوم الأول ومدى تحقيقه أهدافه.",
+        "ما مقترحاتكم لتطوير محاور النقاش أو آلية إدارتها في المرات القادمة؟"
+    ],
+    [
+        "وضوح رحلة الملتقى: وضوح أهداف الملتقى ومراحله وما تحقق فيه، من خلال ما عُرض في اليوم الثاني.",
+        "وضوح التوجهات: وضوح التوجهات المستقبلية والأولويات المؤسسية المطروحة ووضوح تعقيب الإدارة العليا وتوجيهاتها على المخرجات.",
+        "جودة المخرجات: وضوح المخرجات المعروضة، وواقعيتها، وجاهزيتها للاعتماد والتنفيذ.",
+        "ملاءمة المحتوى: ارتباط ما عُرض بأولويات العمل وطبيعة المسؤوليات القيادية.",
+        "التواصل وتبادل الخبرات: إتاحة الملتقى فرصة للتواصل وتبادل الخبرات بين القيادات.",
+        "التنظيم: ملاءمة المكان والتجهيزات، والالتزام بالوقت.",
+        "الالتزام بالتطبيق: وضوح دوري في تنفيذ المخرجات ومتابعتها في محافظتي أو مديرتي/دائرتي.",
+        "التقييم العام للفعالية: رضاكم العام عن الملتقى، ومدى تحقيقه أهدافه وتعزيزه تكامل الأدوار.",
+        "ما أبرز ما استفدتم منه في اليوم الثاني؟",
+        "ما أهم مقترح لديكم لتطوير النسخ القادمة من ملتقى «المجلس»؟"
+    ]
+]
 
 
 def evaluation_open(db,day):
@@ -83,3 +112,50 @@ def install(app, store, auth, throttle):
                     'comments': json.loads(r['comments'])} for r in rows]
         return JSONResponse(records, headers={'Content-Disposition': 'attachment; filename="forum-evaluations.json"'})
 
+
+    @app.get('/api/admin/forum-evaluations/{day}.xlsx')
+    def export_day(req: Request, day: int):
+        auth(req, 'organizer')
+        if day not in (1, 2):
+            raise HTTPException(404)
+        from openpyxl import Workbook
+        from openpyxl.styles import Alignment, Font, PatternFill
+        from openpyxl.utils import get_column_letter
+
+        with store.db() as db:
+            rows = db.execute(
+                'SELECT attendance,scores,comments FROM forum_evaluations WHERE day=? ORDER BY rowid',
+                (day,),
+            ).fetchall()
+        book = Workbook()
+        sheet = book.active
+        sheet.title = 'إجابات المشاركين'
+        sheet.sheet_view.rightToLeft = True
+        headers = ['رقم الرد'] + (['أيام الحضور'] if day == 2 else []) + DAY_COLUMNS[day - 1]
+        sheet.append(headers)
+        for number, row in enumerate(rows, 1):
+            values = [number]
+            if day == 2:
+                values.append({'both': 'اليومان', 'second': 'اليوم الثاني فقط'}.get(row['attendance']))
+            scores = json.loads(row['scores'])
+            values.extend('لا ينطبق' if value is None else value for value in scores)
+            values.extend(json.loads(row['comments']))
+            sheet.append(values)
+            for cell in sheet[sheet.max_row]:
+                if isinstance(cell.value, str):
+                    cell.data_type = 's'
+                cell.alignment = Alignment(wrap_text=True, vertical='top', readingOrder=2)
+        for index, cell in enumerate(sheet[1], 1):
+            cell.font = Font(name='Arial', bold=True, color='FFFFFF')
+            cell.fill = PatternFill('solid', fgColor='185760')
+            cell.alignment = Alignment(wrap_text=True, vertical='center', horizontal='center')
+            sheet.column_dimensions[get_column_letter(index)].width = 15 if index == 1 else 40
+        sheet.row_dimensions[1].height = 90
+        sheet.freeze_panes = 'B2'
+        sheet.auto_filter.ref = sheet.dimensions
+        result = BytesIO()
+        book.save(result)
+        name = 'نتائج-تقييم-اليوم-' + ('الأول' if day == 1 else 'الثاني') + '.xlsx'
+        return Response(result.getvalue(), media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                        headers={'Content-Disposition': "attachment; filename*=UTF-8''" + quote(name),
+                                 'Cache-Control': 'private, no-store'})
